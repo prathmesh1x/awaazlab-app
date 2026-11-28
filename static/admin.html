@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AwaazLab Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f2f6;--ink:#241a2b;--mute:#6f6377;--plum:#6b2d5c;--plum2:#4f1f44;--card:#fff;--line:#e6dbe4;--ok:#1e7e4f;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Hind,system-ui,sans-serif;line-height:1.5}
+h1,h2,h3{font-family:Fraunces,serif;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:20px 18px 60px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:600;background:var(--plum);color:#fff;cursor:pointer;text-decoration:none;font-size:14px}
+.btn:hover{background:var(--plum2)}
+.btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--plum)}
+input,textarea,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;margin:6px 0 12px}
+label{font-weight:600;font-size:14px;display:block}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.row-item{border:1px solid var(--line);border-radius:12px;padding:12px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0}
+.chk input{width:auto;margin:0}
+#status{font-weight:600;min-height:22px;margin-top:8px}
+.ok{color:var(--ok)}.err{color:var(--err)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div>
+      <h1 style="color:var(--plum2);font-size:28px">AwaazLab Admin CMS</h1>
+      <small style="color:var(--mute)">Edit anything below &amp; publish live to all visitors</small>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="btn ghost" href="/" target="_blank">View Live Site ↗</a>
+      <button class="btn ghost" id="logoutBtn" style="display:none">Log out</button>
+    </div>
+  </nav>
+
+  <!-- Login Card -->
+  <div class="card" id="loginCard" style="max-width:420px;margin:40px auto">
+    <h2 style="margin-bottom:10px;color:var(--plum2)">Admin Login</h2>
+    <form id="loginForm">
+      <label>Admin Email</label>
+      <input id="em" type="email" required placeholder="admin@example.com">
+      <label>Password</label>
+      <input id="pw" type="password" required placeholder="Password">
+      <button class="btn" type="submit" style="width:100%">Log in to Admin Panel</button>
+      <div id="loginMsg" class="err" style="margin-top:10px;font-size:14px"></div>
+    </form>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dash" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <h2>1. Brand, Banner &amp; Hero</h2>
+        <button class="btn" id="publishBtn">Publish Live Changes</button>
+      </div>
+      <div id="status"></div>
+      <div class="grid2">
+        <div><label>Brand Name</label><input id="f_brand"></div>
+        <div><label>Footer Text</label><input id="f_footer"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="f_banner_on"> Show Top Announcement Banner</label>
+      <input id="f_banner_text" placeholder="Banner announcement text...">
+      <div class="grid2">
+        <div><label>Hero Headline</label><input id="f_hero_title"></div>
+        <div><label>Hero Subtitle</label><input id="f_hero_sub"></div>
+      </div>
+      <div class="grid2">
+        <div><label>Default Hindi Sample</label><textarea id="f_hi" rows="2"></textarea></div>
+        <div><label>Default English Sample</label><textarea id="f_en" rows="2"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:12px">2. Voices Control</h2>
+      <div class="grid3" id="voicesBox"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:12px">3. Plans &amp; Daily Limits</h2>
+      <div class="grid3" id="plansBox"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:12px">4. Users &amp; Quota Management</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>User ID</th><th>Plan</th><th>Used Today</th><th>Date</th><th>Change Plan</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let sb=null,session=null,settings=null;
+
+function setStatus(msg,ok=true){$("status").textContent=msg;$("status").className=ok?"ok":"err"}
+
+function renderEditor(s){
+  settings=structuredClone(s);
+  $("f_brand").value=s.brand||"";
+  $("f_footer").value=s.footer||"";
+  $("f_banner_on").checked=Boolean(s.banner&&s.banner.enabled);
+  $("f_banner_text").value=(s.banner&&s.banner.text)||"";
+  $("f_hero_title").value=s.hero_title||"";
+  $("f_hero_sub").value=s.hero_subtitle||"";
+  $("f_hi").value=(s.samples&&s.samples.hi)||"";
+  $("f_en").value=(s.samples&&s.samples.en)||"";
+
+  $("voicesBox").innerHTML=(s.voices||[]).map((v,i)=>`
+    <div class="row-item">
+      <label class="chk"><input type="checkbox" data-vi="${i}" class="v-on" ${v.enabled?"checked":""}> ${v.name}</label>
+      <input data-vi="${i}" class="v-desc" value="${v.desc}" placeholder="Tone">
+    </div>`).join("");
+
+  $("plansBox").innerHTML=Object.entries(s.plans||{}).map(([k,p])=>`
+    <div class="row-item">
+      <label class="chk"><input type="checkbox" data-pk="${k}" class="p-on" ${p.enabled!==false?"checked":""}> ${k.toUpperCase()}</label>
+      <label>Price</label><input data-pk="${k}" class="p-price" value="${p.price}">
+      <label>Daily Char Limit</label><input type="number" data-pk="${k}" class="p-limit" value="${p.limit}">
+      <label>Button Text</label><input data-pk="${k}" class="p-cta" value="${p.cta||""}">
+    </div>`).join("");
+}
+
+async function loadAdminData(){
+  const meRes=await fetch("/api/me",{headers:{Authorization:"Bearer "+session.access_token}});
+  if(!meRes.ok){$("loginMsg").textContent="Session expired.";return}
+  const me=await meRes.json();
+  if(!me.is_admin){$("loginMsg").textContent="Access denied: this account is not an Admin.";return}
+
+  $("loginCard").style.display="none";
+  $("dash").style.display="block";
+  $("logoutBtn").style.display="inline-block";
+
+  const [sRes,uRes]=await Promise.all([
+    fetch("/api/settings"),
+    fetch("/api/admin/users",{headers:{Authorization:"Bearer "+session.access_token}})
+  ]);
+  renderEditor(await sRes.json());
+  if(uRes.ok){
+    const {users}=await uRes.json();
+    $("usersBody").innerHTML=users.map(u=>`
+      <tr>
+        <td style="font-family:monospace;font-size:12px">${u.user_id}</td>
+        <td><b>${u.plan.toUpperCase()}</b></td>
+        <td>${u.chars_used}</td>
+        <td>${u.usage_date}</td>
+        <td>
+          <select data-uid="${u.user_id}" class="u-plan">
+            <option value="free" ${u.plan==="free"?"selected":""}>Free</option>
+            <option value="pro" ${u.plan==="pro"?"selected":""}>Pro</option>
+            <option value="yearly" ${u.plan==="yearly"?"selected":""}>Yearly</option>
+          </select>
+        </td>
+      </tr>`).join("");
+  }
+}
+
+$("usersBody").addEventListener("change",async e=>{
+  const sel=e.target.closest(".u-plan");if(!sel)return;
+  const r=await fetch(`/api/admin/users/${sel.dataset.uid}`,{
+    method:"PATCH",
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+    body:JSON.stringify({plan:sel.value})
+  });
+  setStatus(r.ok?"User plan updated live!":"Failed to update user plan.",r.ok);
+});
+
+$("publishBtn").onclick=async()=>{
+  settings.brand=$("f_brand").value.trim();
+  settings.footer=$("f_footer").value.trim();
+  settings.banner={enabled:$("f_banner_on").checked,text:$("f_banner_text").value.trim()};
+  settings.hero_title=$("f_hero_title").value.trim();
+  settings.hero_subtitle=$("f_hero_sub").value.trim();
+  settings.samples={hi:$("f_hi").value,en:$("f_en").value};
+
+  document.querySelectorAll(".v-on").forEach(el=>{settings.voices[+el.dataset.vi].enabled=el.checked});
+  document.querySelectorAll(".v-desc").forEach(el=>{settings.voices[+el.dataset.vi].desc=el.value.trim()});
+  document.querySelectorAll(".p-on").forEach(el=>{settings.plans[el.dataset.pk].enabled=el.checked});
+  document.querySelectorAll(".p-price").forEach(el=>{settings.plans[el.dataset.pk].price=el.value.trim()});
+  document.querySelectorAll(".p-limit").forEach(el=>{settings.plans[el.dataset.pk].limit=Number(el.value)||500});
+  document.querySelectorAll(".p-cta").forEach(el=>{settings.plans[el.dataset.pk].cta=el.value.trim()});
+
+  setStatus("Publishing...");
+  const r=await fetch("/api/admin/settings",{
+    method:"PUT",
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+    body:JSON.stringify(settings)
+  });
+  if(r.ok)setStatus("Published live! Refresh the main site to see changes immediately.");
+  else{const j=await r.json().catch(()=>({}));setStatus(j.detail||"Publish failed.",false)}
+};
+
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  $("loginMsg").textContent="";
+  const r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  if(r.error){$("loginMsg").textContent=r.error.message;return}
+  session=r.data.session;loadAdminData();
+};
+
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+addEventListener("load",async()=>{
+  const c=await fetch("/config").then(r=>r.json());
+  if(c.url&&c.key){
+    sb=supabase.createClient(c.url,c.key);
+    session=(await sb.auth.getSession()).data.session;
+    if(session)loadAdminData();
+  }
+});
+</script>
+</body>
+</html>
