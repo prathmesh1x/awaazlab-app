@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
 <title>AwaazLab — Minimalist AI Voice Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,6 +127,7 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
   <div class="nav-r">
     <span class="plan-pill" id="who"></span>
     <a class="btn ghost sm" id="adminLink" href="/admin" style="display:none">Admin Panel</a>
+    <button class="btn ghost sm" id="installBtn" style="display:none">Install App</button>
     <button class="btn ghost sm" id="authBtn">Log in</button>
   </div>
 </nav>
@@ -613,6 +619,21 @@ addEventListener("load",async()=>{
     }
   }catch(e){}
 });
+
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;
+  const b=$("installBtn");if(b)b.style.display="inline-flex";
+});
+if($("installBtn"))$("installBtn").onclick=async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;$("installBtn").style.display="none";
+};
+window.addEventListener("appinstalled",()=>{const b=$("installBtn");if(b)b.style.display="none"});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{})}
+
 </script>
 </body>
 </html>
