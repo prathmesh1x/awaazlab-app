@@ -287,6 +287,16 @@ async def serve_admin():
     return FileResponse(STATIC_DIR / "admin.html")
 
 
+@app.get("/manifest.json")
+async def serve_manifest():
+    return FileResponse(STATIC_DIR / "manifest.json", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+async def serve_sw():
+    return FileResponse(STATIC_DIR / "sw.js", media_type="application/javascript")
+
+
 @app.get("/config")
 async def get_config():
     return {"url": SUPABASE_URL, "key": SUPABASE_ANON_KEY}
