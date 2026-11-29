@@ -153,6 +153,7 @@ th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
           <label class="chk"><input type="checkbox" id="v_speed"> Show Speed Slider</label>
           <label class="chk"><input type="checkbox" id="v_dl"> Show MP3 Download</label>
           <label class="chk"><input type="checkbox" id="v_plans"> Show Plans Section</label>
+          <label class="chk"><input type="checkbox" id="v_demo"> Show Paid Voice Demo</label>
         </div>
       </div>
     </div>
@@ -218,6 +219,7 @@ function renderVoicesEditor(){
       </div>
       <label>Tone</label><input data-vi="${i}" class="v-desc" value="${v.desc}">
       <label>Pitch (Hz)</label><input type="number" data-vi="${i}" class="v-pitch" value="${v.pitch||0}">
+      <label class="chk"><input type="checkbox" data-vi="${i}" class="v-pro" ${v.pro_only?"checked":""}> 🔒 Paid Only (Pro)</label>
     </div>`).join("");
 }
 
@@ -227,7 +229,7 @@ function renderEditor(s){
   $("f_plum").value=(s.colors&&s.colors.plum)||"#09090b";$("f_sun").value=(s.colors&&s.colors.sun)||"#2563eb";$("f_bg").value=(s.colors&&s.colors.bg)||"#ffffff";
   $("f_banner_on").checked=Boolean(s.banner&&s.banner.enabled);$("f_banner_text").value=(s.banner&&s.banner.text)||"";
   $("f_maint_on").checked=Boolean(s.maintenance&&s.maintenance.enabled);$("f_maint_msg").value=(s.maintenance&&s.maintenance.message)||"";
-  $("v_speed").checked=!(s.visibility&&s.visibility.speed===false);$("v_dl").checked=!(s.visibility&&s.visibility.download===false);$("v_plans").checked=!(s.visibility&&s.visibility.plans===false);
+  $("v_speed").checked=!(s.visibility&&s.visibility.speed===false);$("v_dl").checked=!(s.visibility&&s.visibility.download===false);$("v_plans").checked=!(s.visibility&&s.visibility.plans===false);$("v_demo").checked=!(s.visibility&&s.visibility.demo===false);
   $("f_hero_title").value=s.hero_title||"";$("f_hero_sub").value=s.hero_subtitle||"";
   $("f_cta").value=s.ctaLabel||"Generate voice";$("f_footer").value=s.footer||"";
   $("f_hi").value=(s.samples&&s.samples.hi)||"";$("f_en").value=(s.samples&&s.samples.en)||"";
@@ -240,13 +242,14 @@ async function saveAllSettings(){
   settings.colors={plum:$("f_plum").value,sun:$("f_sun").value,bg:$("f_bg").value};
   settings.banner={enabled:$("f_banner_on").checked,text:$("f_banner_text").value.trim()};
   settings.maintenance={enabled:$("f_maint_on").checked,message:$("f_maint_msg").value.trim()};
-  settings.visibility={speed:$("v_speed").checked,download:$("v_dl").checked,plans:$("v_plans").checked};
+  settings.visibility={speed:$("v_speed").checked,download:$("v_dl").checked,plans:$("v_plans").checked,demo:$("v_demo").checked};
   settings.hero_title=$("f_hero_title").value.trim();settings.hero_subtitle=$("f_hero_sub").value.trim();
   settings.ctaLabel=$("f_cta").value.trim();settings.footer=$("f_footer").value.trim();
   settings.samples={...(settings.samples||{}),hi:$("f_hi").value,en:$("f_en").value};
   document.querySelectorAll(".v-on").forEach(el=>{if(settings.voices[+el.dataset.vi])settings.voices[+el.dataset.vi].enabled=el.checked});
   document.querySelectorAll(".v-desc").forEach(el=>{if(settings.voices[+el.dataset.vi])settings.voices[+el.dataset.vi].desc=el.value.trim()});
   document.querySelectorAll(".v-pitch").forEach(el=>{if(settings.voices[+el.dataset.vi])settings.voices[+el.dataset.vi].pitch=Number(el.value)||0});
+  document.querySelectorAll(".v-pro").forEach(el=>{if(settings.voices[+el.dataset.vi])settings.voices[+el.dataset.vi].pro_only=el.checked});
   document.querySelectorAll(".p-on").forEach(el=>{if(settings.plans[el.dataset.pk])settings.plans[el.dataset.pk].enabled=el.checked});
   document.querySelectorAll(".p-name").forEach(el=>{if(settings.plans[el.dataset.pk])settings.plans[el.dataset.pk].name=el.value.trim()});
   document.querySelectorAll(".p-price").forEach(el=>{if(settings.plans[el.dataset.pk])settings.plans[el.dataset.pk].price=el.value.trim()});
@@ -322,6 +325,7 @@ async function loadAdminData(){
           <td style="display:flex;gap:6px">
             <select data-uid="${u.user_id}" class="u-plan" style="width:auto;margin:0;padding:4px">${planOpts}</select>
             <button class="btn ghost sm u-rst" data-uid="${u.user_id}">Reset</button>
+            <button class="btn ghost sm u-drst" data-uid="${u.user_id}">Reset Demo</button>
             <button class="btn ghost sm u-blk" data-uid="${u.user_id}" data-b="${!u.is_blocked}">${u.is_blocked?"Unblock":"Block"}</button>
           </td>
         </tr>`).join("");
@@ -343,6 +347,7 @@ $("usersBody").onchange=async e=>{
 $("usersBody").onclick=async e=>{
   const r=e.target.closest(".u-rst");
   if(r){await fetch(`/api/admin/users/${r.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({reset_quota:true})});setStatus("Quota reset!");loadAdminData();return}
+  const dr=e.target.closest(".u-drst");if(dr){await fetch(`/api/admin/users/${dr.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({reset_demo:true})});setStatus("Demo reset!");loadAdminData();return}
   const b=e.target.closest(".u-blk");
   if(b){await fetch(`/api/admin/users/${b.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({is_blocked:b.dataset.b==="true"})});setStatus("User status updated!");loadAdminData()}
 };

@@ -30,12 +30,11 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0
 .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .btn.ghost:hover:not(:disabled){border-color:var(--ink)}
 .btn.accent{background:var(--sun);color:#fff}
-.btn.accent:hover:not(:disabled){opacity:.92}
 .btn.sm{padding:6px 11px;font-size:12.5px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 
-.hero{display:grid;gap:28px;padding:28px 0 40px}
-@media(min-width:860px){.hero{grid-template-columns:1fr 1.15fr;align-items:start;padding:44px 0 52px}}
+.hero{display:grid;gap:28px;padding:28px 0 36px}
+@media(min-width:860px){.hero{grid-template-columns:1fr 1.15fr;align-items:start;padding:44px 0 44px}}
 .hero h1{font-size:clamp(30px,5.2vw,48px);color:var(--ink)}
 .hero p{color:var(--mute);font-size:17px;max-width:36ch;margin:14px 0 0}
 
@@ -46,56 +45,64 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0
 
 .tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
 .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-.langs button,.voice{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 6px;color:var(--ink)}
+.langs button,.voice{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 6px;color:var(--ink);position:relative}
 .langs button[aria-pressed=true],.voice[aria-pressed=true]{border-color:var(--ink);background:#f4f4f5;font-weight:600}
 .voices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .voice small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.lock-tag{display:inline-block;font-size:10px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 5px;border-radius:999px;margin-left:4px}
+.voice.locked{background:#fafafa;color:var(--mute)}
 
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
 .chips span{font-size:12px;color:var(--mute);font-weight:600}
 .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink)}
 .chip:hover{border-color:var(--ink)}
 
-textarea,dialog,dialog input{background:#fff;color:var(--ink)}
-textarea{width:100%;min-height:126px;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;resize:vertical}
-textarea:focus{outline:2px solid var(--sun);border-color:transparent}
+textarea,dialog,dialog input,.demo-input{background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;resize:vertical}
+textarea:focus,.demo-input:focus{outline:2px solid var(--sun);border-color:transparent}
 .char-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:5px}
 .char-row .over{color:var(--err);font-weight:600}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-size:14px;color:var(--mute)}
 input[type=range]{flex:1;accent-color:var(--sun)}
 .go{width:100%;padding:12px;font-size:16px}
-#msg{margin-top:10px;font-size:13.5px;min-height:20px}
-#msg.err{color:var(--err);font-weight:500}
-#msg.ok{color:var(--ok);font-weight:500}
+#msg,#demoMsg{margin-top:10px;font-size:13.5px;min-height:20px}
+#msg.err,#demoMsg.err{color:var(--err);font-weight:500}
+#msg.ok,#demoMsg.ok{color:var(--ok);font-weight:500}
 
-/* Attractive Audio Result Card */
 #out{display:none;margin-top:14px;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:14px}
 .out-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .out-badge{font-size:12px;font-weight:600;background:#ecfdf5;color:var(--ok);padding:3px 9px;border-radius:999px}
 #out audio{width:100%;height:40px;margin-bottom:10px}
-.out-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Dedicated Paid Voice Demo Card */
+.demo-sec{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:22px;margin-bottom:40px}
+.demo-grid{display:grid;gap:12px;margin-top:14px}
+@media(min-width:720px){.demo-grid{grid-template-columns:1fr 1fr auto;align-items:end}}
+.demo-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+#demoOut{display:none;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+#demoOut audio{width:100%;height:38px}
 
 .plans{display:grid;gap:14px;padding-bottom:44px}
 @media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
 .plan.best{border:2px solid var(--ink);background:#fff}
-.plan b{font-family:var(--fh);font-size:28px;color:var(--ink)}
+.plan b{font-size:28px;color:var(--ink)}
 .plan ul{padding-left:18px;color:var(--mute);margin:10px 0 16px;font-size:14px}
 
 .hist{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:44px;display:none}
 .hist-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
 .hist-item:last-child{border-bottom:0}
 
-h2.sec{font-size:26px;margin-bottom:16px}
+h2.sec{font-size:26px;margin-bottom:14px}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;display:flex;justify-content:space-between}
 
-dialog{border:1px solid var(--line);border-radius:14px;padding:22px;width:min(92vw,390px);box-shadow:0 20px 50px rgba(0,0,0,.18)}
-dialog::backdrop{background:rgba(9,9,11,.52)}
+dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(92vw,400px);box-shadow:0 24px 55px rgba(9,9,11,.2)}
+dialog::backdrop{background:rgba(9,9,11,.55)}
 .dlg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .x-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;display:grid;place-items:center;line-height:1}
 .x-btn:hover{background:#f4f4f5}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-.auth-tabs button{border:1px solid var(--line);background:#fafafa;color:var(--mute);border-radius:8px;padding:7px;font-size:13px;font-weight:600}
+.auth-tabs button{border:1px solid var(--line);background:#fafafa;color:var(--mute);border-radius:8px;padding:8px;font-size:13px;font-weight:600}
 .auth-tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;font:inherit}
 .link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;font-weight:500}
@@ -171,12 +178,37 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
         <span class="out-badge">MP3 Ready</span>
       </div>
       <audio id="audio" controls></audio>
-      <div class="out-btns">
-        <a id="dl" class="btn accent" style="flex:1" download="voice.mp3">⬇ Download MP3</a>
-      </div>
+      <a id="dl" class="btn accent" style="width:100%" download="voice.mp3">⬇ Download MP3</a>
     </div>
   </div>
 </header>
+
+<!-- DEDICATED PAID VOICE DEMO SECTION (MAX 20 CHARS · LISTEN ONLY · 1 PER ACCOUNT) -->
+<section class="demo-sec" id="demoSec">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div>
+      <h2 class="sec" style="margin-bottom:4px">Try Paid Studio Voice (Free Demo)</h2>
+      <p style="margin:0;color:var(--mute);font-size:14px" id="demoSub">Test 1 realistic Pro voice (up to 20 characters · listen only, no download · 1 demo per account).</p>
+    </div>
+    <span class="plan-pill pro" style="display:inline-block" id="demoStatusPill">1 Free Demo Available</span>
+  </div>
+  <div class="demo-grid">
+    <div>
+      <label style="font-size:12.5px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px">Select Pro Voice</label>
+      <select id="demoVoice" class="demo-input"></select>
+    </div>
+    <div>
+      <label style="font-size:12.5px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px">Short Demo Text (<span id="demoCount">0 / 20</span>)</label>
+      <input id="demoText" class="demo-input" maxlength="20" placeholder="नमस्ते! मैं AwaazLab हूँ">
+    </div>
+    <button type="button" class="btn accent" id="demoPlayBtn">▶ Play Pro Demo</button>
+  </div>
+  <div id="demoMsg"></div>
+  <div id="demoOut" oncontextmenu="return false">
+    <div style="font-size:12.5px;color:var(--mute);margin-bottom:6px;font-weight:600">Preview Only (Download disabled on demo)</div>
+    <audio id="demoAudio" controls controlsList="nodownload noplaybackrate"></audio>
+  </div>
+</section>
 
 <div id="plansWrap">
   <h2 class="sec">Plans</h2>
@@ -192,10 +224,13 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
 <footer><span id="footerText">© AwaazLab</span><a href="/admin" class="link">Admin</a></footer>
 </div>
 
-<!-- LOGIN / OTP / FORGOT PASSWORD MODAL -->
+<!-- ATTRACTIVE LOGIN / OTP / FORGOT PASSWORD MODAL -->
 <dialog id="dlg">
   <div class="dlg-head">
-    <h3 id="dTitle">Log in</h3>
+    <div>
+      <h3 id="dTitle" style="font-size:22px">Welcome back</h3>
+      <small style="color:var(--mute)">Access your studio, history &amp; Pro voices</small>
+    </div>
     <button type="button" class="x-btn" id="dClose" aria-label="Close">✕</button>
   </div>
   <div class="auth-tabs" id="authTabs">
@@ -206,14 +241,13 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
   <input id="pw" type="password" placeholder="Password (min 6 chars)" autocomplete="current-password">
   <input id="otpBox" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP from email" style="display:none">
   <div id="dMsg" style="font-size:13.5px;min-height:20px;margin:4px 0;color:#dc2626"></div>
-  <button class="btn" style="width:100%" id="dGo">Log in</button>
+  <button class="btn" style="width:100%;padding:11px" id="dGo">Log in</button>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13.5px;flex-wrap:wrap;gap:8px">
     <span><span id="dAsk">New here?</span> <button class="link" id="dSwap">Create account</button></span>
     <button class="link" id="forgotBtn" style="color:var(--mute)">Forgot password?</button>
   </div>
 </dialog>
 
-<!-- RESET NEW PASSWORD MODAL -->
 <dialog id="resetDlg">
   <div class="dlg-head">
     <h3>Set New Password</h3>
@@ -235,7 +269,7 @@ const QUICK={
   ta:{greet:"வணக்கம்! இது AwaazLab தமிழ் குரல்.",yt:"எங்கள் சேனலுக்கு வரவேற்கிறோம்!",reel:"நில்லுங்கள்! இந்த ஒரு டிப்ஸ் உங்களுக்கு உதவும்."},
   bn:{greet:"নমস্কার! এটি AwaazLab বাংলা কণ্ঠস্বর।",yt:"আমাদের চ্যানেলে আপনাকে স্বাগতম!",reel:"থামুন! এই একটি ট্রিক আপনার অনেক সময় বাঁচাবে।"}
 };
-let SITE=null,ME=null,lang="hi",char="Rohan",sb=null,session=null,lastUrl=null;
+let SITE=null,ME=null,lang="hi",char="Rohan",sb=null,session=null,lastUrl=null,demoUrl=null;
 let authMode="pass",signup=false,otpSent=false,otpType="email";
 
 function applySite(s){
@@ -243,22 +277,39 @@ function applySite(s){
   const r=document.documentElement.style;
   if(s.colors){r.setProperty("--plum",s.colors.plum||"#09090b");r.setProperty("--sun",s.colors.sun||"#2563eb");r.setProperty("--bg",s.colors.bg||"#ffffff")}
   document.title=s.brand;
-  $("brandName").textContent=s.brand;
-  $("logoMark").textContent=s.logoMark||"अ";
-  $("heroTitle").textContent=s.hero_title;
-  $("heroSub").textContent=s.hero_subtitle;
-  $("go").textContent=s.ctaLabel||"Generate voice";
-  $("footerText").textContent=s.footer;
+  $("brandName").textContent=s.brand;$("logoMark").textContent=s.logoMark||"अ";
+  $("heroTitle").textContent=s.hero_title;$("heroSub").textContent=s.hero_subtitle;
+  $("go").textContent=s.ctaLabel||"Generate voice";$("footerText").textContent=s.footer;
   $("speedRow").style.display=(s.visibility&&s.visibility.speed===false)?"none":"flex";
   $("dl").style.display=(s.visibility&&s.visibility.download===false)?"none":"inline-flex";
   $("plansWrap").style.display=(s.visibility&&s.visibility.plans===false)?"none":"block";
+  $("demoSec").style.display=(s.visibility&&s.visibility.demo===false)?"none":"block";
+  const maxDemo=Number(s.demoMaxChars)||20;
+  $("demoText").maxLength=maxDemo;
+  $("demoCount").textContent=`${$("demoText").value.length} / ${maxDemo}`;
+  $("demoSub").textContent=`Test 1 realistic Pro voice (up to ${maxDemo} characters · listen only, no download · 1 demo per account).`;
+
   if(s.maintenance&&s.maintenance.enabled){$("maintBox").style.display="block";$("mainBody").style.display="none";$("maintMsg").textContent=s.maintenance.message||""}
   else{$("maintBox").style.display="none";$("mainBody").style.display="block"}
   if(s.banner&&s.banner.enabled){$("banner").style.display="block";$("banner").textContent=s.banner.text}else{$("banner").style.display="none"}
 
+  const isPaid=ME&&ME.plan!=="free";
   const active=(s.voices||[]).filter(v=>v.enabled);
-  if(active.length&&!active.some(v=>v.name===char))char=active[0].name;
-  $("voices").innerHTML=active.map(v=>`<button class="voice" aria-pressed="${v.name===char}" data-n="${v.name}">${v.name}<small>${v.desc}</small></button>`).join("");
+  const freeVoices=active.filter(v=>!v.pro_only);
+  if(active.length&&!active.some(v=>v.name===char))char=(freeVoices[0]||active[0]).name;
+
+  $("voices").innerHTML=active.map(v=>{
+    const locked=v.pro_only&&!isPaid;
+    return `<button class="voice ${locked?"locked":""}" aria-pressed="${v.name===char}" data-n="${v.name}" data-locked="${locked}">
+      ${v.name}${v.pro_only?`<span class="lock-tag">${locked?"🔒 PRO":"PRO"}</span>`:""}
+      <small>${v.desc}</small>
+    </button>`;
+  }).join("");
+
+  const proList=active.filter(v=>v.pro_only);
+  const demoChoices=proList.length?proList:active;
+  $("demoVoice").innerHTML=demoChoices.map(v=>`<option value="${v.name}">${v.name} (${v.desc})</option>`).join("");
+
   if(!$("text").value.trim()&&s.samples)$("text").value=s.samples[lang]||QUICK[lang].greet;
   updateCharInfo();
 
@@ -267,7 +318,7 @@ function applySite(s){
     return `<div class="plan ${k==='pro'?'best':''}">
       <h3>${p.name}</h3>
       <b>${p.price}<small>${p.period||''}</small></b>
-      <ul><li>${Number(p.limit).toLocaleString()} characters per day</li><li>All 6 Indian languages</li><li>Direct MP3 download</li></ul>
+      <ul><li>${Number(p.limit).toLocaleString()} characters per day</li><li>${k==="free"?"Standard AI voices":"Realistic Studio AI voices"}</li><li>Direct MP3 download</li></ul>
       ${k==="free"
         ? `<button class="btn ghost" style="width:100%" disabled>${isCurrent?"Current Plan":"Free Tier"}</button>`
         : `<button class="btn ${k==='pro'?'':'ghost'} pay-btn" style="width:100%" data-plan="${k}" ${isCurrent?"disabled":""}>${isCurrent?"Active Plan":"Upgrade via Razorpay"}</button>`}
@@ -281,23 +332,48 @@ function updateCharInfo(){
     const left=Math.max(ME.limit-ME.used,0);
     $("charInfo").textContent=`${len.toLocaleString()} / ${left.toLocaleString()} characters available`;
     $("charInfo").className=len>left?"over":"";
-  }else{
-    $("charInfo").textContent=`${len.toLocaleString()} characters`;
-    $("charInfo").className="";
-  }
+  }else{$("charInfo").textContent=`${len.toLocaleString()} characters`;$("charInfo").className=""}
 }
 
 $("text").oninput=updateCharInfo;
+$("demoText").oninput=()=>{$("demoCount").textContent=`${$("demoText").value.length} / ${$("demoText").maxLength}`};
 $("clearTextBtn").onclick=()=>{$("text").value="";updateCharInfo();$("text").focus()};
 $("speed").oninput=()=>{$("spdRead").textContent=(1+Number($("speed").value)/100).toFixed(2)+"x"};
-$("presets").onclick=e=>{
-  const b=e.target.closest(".chip");if(!b)return;
-  $("text").value=QUICK[lang][b.dataset.p];updateCharInfo();
+$("presets").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$("text").value=QUICK[lang][b.dataset.p];updateCharInfo()};
+
+$("voices").onclick=e=>{
+  const b=e.target.closest(".voice");if(!b)return;
+  if(b.dataset.locked==="true"){
+    setMsg(`🔒 ${b.dataset.n} is a Pro Studio Voice. Try it in the Demo section below or upgrade your plan!`,true);
+    $("plansWrap").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  char=b.dataset.n;applySite(SITE);
 };
-$("voices").onclick=e=>{const b=e.target.closest(".voice");if(!b)return;char=b.dataset.n;applySite(SITE)};
+
 $("lang").onclick=e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.v;
   [...$("lang").children].forEach(x=>x.setAttribute("aria-pressed",x===b));
   if(SITE&&SITE.samples)$("text").value=SITE.samples[lang]||QUICK[lang].greet;updateCharInfo()};
+
+$("demoPlayBtn").onclick=async()=>{
+  if(!session){$("demoMsg").textContent="Log in to listen to your 1 free Pro voice demo.";$("demoMsg").className="err";openDlg(false);return}
+  if(ME&&ME.demo_used){$("demoMsg").textContent="You have already used your 1 free Pro demo on this account. Upgrade below to unlock!";$("demoMsg").className="err";$("plansWrap").scrollIntoView({behavior:"smooth"});return}
+  const text=$("demoText").value.trim()||"नमस्ते!";
+  $("demoPlayBtn").disabled=true;$("demoMsg").textContent="Generating Pro demo...";$("demoMsg").className="ok";
+  try{
+    const r=await fetch("/api/demo-tts",{
+      method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+      body:JSON.stringify({text,lang,char:$("demoVoice").value})
+    });
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||"Demo failed")}
+    if(demoUrl)URL.revokeObjectURL(demoUrl);
+    demoUrl=URL.createObjectURL(await r.blob());
+    $("demoAudio").src=demoUrl;$("demoOut").style.display="block";$("demoAudio").play().catch(()=>{});
+    $("demoMsg").textContent="Playing Pro Voice Demo! Upgrade below to unlock full length & MP3 downloads.";
+    usage();
+  }catch(err){$("demoMsg").textContent=err.message;$("demoMsg").className="err"}
+  $("demoPlayBtn").disabled=false;
+};
 
 $("plans").onclick=async e=>{
   const b=e.target.closest(".pay-btn");if(!b)return;
@@ -310,7 +386,7 @@ $("plans").onclick=async e=>{
       key:ord.key_id,amount:ord.amount,currency:ord.currency,name:SITE.brand||"AwaazLab",description:`${plan.toUpperCase()} Plan`,order_id:ord.order_id,prefill:{email:ord.email},
       handler:async function(res){
         const vRes=await fetch("/api/payments/verify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({plan,...res})});
-        if(vRes.ok){setMsg(`Upgraded to ${plan.toUpperCase()}! Enjoy 10,000 chars/day.`);usage()}
+        if(vRes.ok){setMsg(`Upgraded to ${plan.toUpperCase()}! Pro voices are now unlocked.`);usage()}
         else setMsg("Payment verification failed.",true);
       }
     });
@@ -337,15 +413,13 @@ async function loadHistory(){
     }
   }catch(e){}
 }
-$("histList").onclick=e=>{
-  const b=e.target.closest(".reuse-btn");if(!b)return;
-  $("text").value=decodeURIComponent(b.dataset.t);updateCharInfo();window.scrollTo({top:0,behavior:"smooth"});
-};
+$("histList").onclick=e=>{const b=e.target.closest(".reuse-btn");if(!b)return;$("text").value=decodeURIComponent(b.dataset.t);updateCharInfo();window.scrollTo({top:0,behavior:"smooth"})};
 
 async function usage(){
   if(!session){
     ME=null;$("who").style.display="none";$("subCard").style.display="none";
     $("adminLink").style.display="none";$("histBox").style.display="none";
+    $("demoStatusPill").textContent="1 Free Demo Available";
     if(SITE)applySite(SITE);return;
   }
   $("who").style.display="inline-block";$("who").textContent=session.user.email;
@@ -362,6 +436,7 @@ async function usage(){
       $("subQuotaLabel").textContent=`${left.toLocaleString()} / ${ME.limit.toLocaleString()} chars left today`;
       $("subBar").style.width=pct+"%";
       $("adminLink").style.display=ME.is_admin?"inline-flex":"none";
+      $("demoStatusPill").textContent=ME.demo_used?"Demo Used (1/1)":"1 Free Demo Available";
       if(SITE)applySite(SITE);loadHistory();
     }
   }catch(e){}
@@ -375,16 +450,13 @@ function syncAuthUI(){
   $("otpBox").style.display=otpSent?"block":"none";
   $("forgotBtn").style.display=(authMode==="pass"&&!signup&&!otpSent)?"inline":"none";
   if(otpSent){$("dTitle").textContent="Verify OTP";$("dGo").textContent="Verify & Log in"}
-  else if(authMode==="otp"){$("dTitle").textContent="Email OTP Login";$("dGo").textContent="Send 6-digit OTP"}
-  else{$("dTitle").textContent=signup?"Create account":"Log in";$("dGo").textContent=signup?"Create account":"Log in"}
+  else if(authMode==="otp"){$("dTitle").textContent="Email OTP Login";$("dGo").textContent="Send OTP / Link"}
+  else{$("dTitle").textContent=signup?"Create account":"Welcome back";$("dGo").textContent=signup?"Create account":"Log in"}
   $("dAsk").textContent=signup?"Already have an account?":"New here?";
   $("dSwap").textContent=signup?"Log in":"Create account";
   $("pw").setAttribute("autocomplete",signup?"new-password":"current-password");
 }
-function openDlg(s){
-  signup=s;otpSent=false;$("otpBox").value="";$("dMsg").textContent="";$("dMsg").style.color="#dc2626";
-  syncAuthUI();if(!$("dlg").open)$("dlg").showModal();
-}
+function openDlg(s){signup=s;otpSent=false;$("otpBox").value="";$("dMsg").textContent="";$("dMsg").style.color="#dc2626";syncAuthUI();if(!$("dlg").open)$("dlg").showModal()}
 $("authTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;authMode=b.dataset.mode;otpSent=false;$("dMsg").textContent="";syncAuthUI()};
 $("dSwap").onclick=()=>{authMode="pass";openDlg(!signup)};
 $("dClose").onclick=()=>$("dlg").close();
@@ -410,13 +482,13 @@ $("dGo").onclick=async()=>{
       const {error}=await sb.auth.verifyOtp({email,token,type:otpType});
       if(error){$("dMsg").textContent=error.message}else{$("dlg").close()}
     }else if(authMode==="otp"){
-      const {error}=await sb.auth.signInWithOtp({email});
+      const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin}});
       if(error){$("dMsg").textContent=error.message}
-      else{otpSent=true;otpType="email";syncAuthUI();$("dMsg").style.color="#16a34a";$("dMsg").textContent="OTP sent! Enter the 6-digit code from your email."}
+      else{otpSent=true;otpType="email";syncAuthUI();$("dMsg").style.color="#16a34a";$("dMsg").textContent="Check your email! Click the login link or enter the OTP."}
     }else if(signup){
-      const {data,error}=await sb.auth.signUp({email,password});
+      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
       if(error){$("dMsg").textContent=error.message}
-      else if(!data.session){otpSent=true;otpType="signup";syncAuthUI();$("dMsg").style.color="#16a34a";$("dMsg").textContent="Enter the 6-digit OTP sent to your email to verify."}
+      else if(!data.session){$("dMsg").style.color="#16a34a";$("dMsg").textContent="Confirmation email sent! Click the link in your inbox."}
       else{$("dlg").close()}
     }else{
       const {error}=await sb.auth.signInWithPassword({email,password});
@@ -428,11 +500,9 @@ $("dGo").onclick=async()=>{
 
 $("rClose").onclick=()=>$("resetDlg").close();
 $("rSave").onclick=async()=>{
-  const np=$("newPw").value;
-  if(np.length<6){$("rMsg").textContent="Password must be at least 6 characters.";return}
+  const np=$("newPw").value;if(np.length<6){$("rMsg").textContent="Password must be at least 6 characters.";return}
   const {error}=await sb.auth.updateUser({password:np});
-  if(error){$("rMsg").textContent=error.message}
-  else{$("resetDlg").close();setMsg("Password updated successfully!")}
+  if(error){$("rMsg").textContent=error.message}else{$("resetDlg").close();setMsg("Password updated successfully!")}
 };
 
 $("go").onclick=async()=>{
@@ -450,20 +520,12 @@ $("go").onclick=async()=>{
     if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||"Could not create audio.")}
     if(lastUrl)URL.revokeObjectURL(lastUrl);
     lastUrl=URL.createObjectURL(await r.blob());
-    $("audio").src=lastUrl;
-    $("dl").href=lastUrl;
-    $("dl").download=`AwaazLab-${char}-${lang}.mp3`;
+    $("audio").src=lastUrl;$("dl").href=lastUrl;$("dl").download=`AwaazLab-${char}-${lang}.mp3`;
     $("outTitle").textContent=`${char} · ${lang.toUpperCase()} (${text.length} chars)`;
-    $("out").style.display="block";
-    $("audio").play().catch(()=>{});
-    setMsg("Voice generated! Play or download MP3 below.");
-    usage();
-  }catch(e){
-    setMsg(e.name==="AbortError"?"Request timed out. Please try again.":e.message,true);
-  }finally{
-    clearTimeout(timer);
-    $("go").disabled=false;$("go").textContent=(SITE&&SITE.ctaLabel)||"Generate voice";
-  }
+    $("out").style.display="block";$("audio").play().catch(()=>{});
+    setMsg("Voice generated! Play or download MP3 below.");usage();
+  }catch(e){setMsg(e.name==="AbortError"?"Request timed out. Please try again.":e.message,true)}
+  finally{clearTimeout(timer);$("go").disabled=false;$("go").textContent=(SITE&&SITE.ctaLabel)||"Generate voice"}
 };
 
 addEventListener("load",async()=>{
@@ -473,10 +535,7 @@ addEventListener("load",async()=>{
     if(c.url&&c.key&&window.supabase){
       sb=window.supabase.createClient(c.url.trim(),c.key.trim());
       session=(await sb.auth.getSession()).data.session;paintAuth();
-      sb.auth.onAuthStateChange((ev,sess)=>{
-        session=sess;paintAuth();
-        if(ev==="PASSWORD_RECOVERY")$("resetDlg").showModal();
-      });
+      sb.auth.onAuthStateChange((ev,sess)=>{session=sess;paintAuth();if(ev==="PASSWORD_RECOVERY")$("resetDlg").showModal()});
     }
   }catch(e){}
 });
