@@ -13,12 +13,13 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from razorpay_routes import router as rzp_router
+
 load_dotenv()
 
-SUPABASE_URL = "https://nqnvicmobsivmhumnrnj.supabase.co"
-SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "").strip()
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
-
+SUPABASE_URL = "".join(os.getenv("SUPABASE_URL", "").split()).rstrip("/")
+SUPABASE_ANON_KEY = "".join(os.getenv("SUPABASE_ANON_KEY", "").split())
+SUPABASE_SERVICE_ROLE_KEY = "".join(os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").split())
 ADMIN_EMAILS = {
     e.strip().lower()
     for e in os.getenv("ADMIN_EMAIL", "").split(",")
@@ -27,56 +28,51 @@ ADMIN_EMAILS = {
 
 DEFAULT_SETTINGS: dict[str, Any] = {
     "brand": "AwaazLab",
-    "banner": {"enabled": False, "text": "Welcome to AwaazLab! New Hindi voices are live."},
+    "logoMark": "अ",
+    "fontPair": "editorial",
+    "colors": {"plum": "#6b2d5c", "sun": "#f0a81c", "bg": "#f7f2f6"},
+    "badge": "AI Voice Studio",
+    "ctaLabel": "Generate voice",
+    "banner": {"enabled": False, "text": "New Indian language voices are live!"},
+    "maintenance": {"enabled": False, "message": "We are upgrading our voice servers. Back shortly."},
     "hero_title": "Type your text. Hear a natural voice.",
-    "hero_subtitle": "Six voices in Hindi and English. Generate, listen, and download as MP3.",
+    "hero_subtitle": "Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali.",
     "footer": "© AwaazLab",
+    "visibility": {"speed": True, "download": True, "plans": True, "history": True},
     "samples": {
         "hi": "नमस्ते! यह AwaazLab की आवाज़ है।",
         "en": "Hello! This is the AwaazLab voice.",
+        "mr": "नमस्कार! ही AwaazLab ची नैसर्गिक मराठी आवाज आहे.",
+        "gu": "નમસ્તે! આ AwaazLab નો કુદરતી ગુજરાતી અવાજ છે.",
+        "ta": "வணக்கம்! இது AwaazLab இன் இயற்கையான தமிழ் குரல்.",
+        "bn": "নমস্কার! এটি AwaazLab-এর প্রাকৃতিক বাংলা কণ্ঠস্বর।",
     },
     "voices": [
-        {"name": "Arjun", "desc": "deep", "enabled": True},
-        {"name": "Rohan", "desc": "neutral", "enabled": True},
-        {"name": "Kabir", "desc": "energetic", "enabled": True},
-        {"name": "Priya", "desc": "sweet", "enabled": True},
-        {"name": "Ananya", "desc": "lively", "enabled": True},
-        {"name": "Meera", "desc": "calm", "enabled": True},
+        {"name": "Arjun", "desc": "deep", "pitch": -8, "enabled": True},
+        {"name": "Rohan", "desc": "neutral", "pitch": 0, "enabled": True},
+        {"name": "Kabir", "desc": "energetic", "pitch": 4, "enabled": True},
+        {"name": "Priya", "desc": "sweet", "pitch": 6, "enabled": True},
+        {"name": "Ananya", "desc": "lively", "pitch": 10, "enabled": True},
+        {"name": "Meera", "desc": "calm", "pitch": 2, "enabled": True},
     ],
     "plans": {
-        "free": {"name": "Free", "price": "₹0", "period": "", "limit": 500, "cta": "Current default", "enabled": True},
-        "pro": {"name": "Pro", "price": "₹99", "period": "/month", "limit": 10000, "cta": "Coming soon", "enabled": True},
-        "yearly": {"name": "Yearly", "price": "₹999", "period": "/year", "limit": 10000, "cta": "Coming soon", "enabled": True},
+        "free": {"name": "Free", "price": "₹0", "period": "", "limit": 500, "enabled": True},
+        "pro": {"name": "Pro", "price": "₹99", "period": "/month", "limit": 10000, "enabled": True},
+        "yearly": {"name": "Yearly", "price": "₹999", "period": "/year", "limit": 10000, "enabled": True},
     },
 }
 
-VOICE_MAP = {
-    ("hi", "Arjun"): "hi-IN-MadhurNeural",
-    ("hi", "Rohan"): "hi-IN-MadhurNeural",
-    ("hi", "Kabir"): "hi-IN-MadhurNeural",
-    ("hi", "Priya"): "hi-IN-SwaraNeural",
-    ("hi", "Ananya"): "hi-IN-SwaraNeural",
-    ("hi", "Meera"): "hi-IN-SwaraNeural",
-    ("en", "Arjun"): "en-IN-PrabhatNeural",
-    ("en", "Rohan"): "en-IN-PrabhatNeural",
-    ("en", "Kabir"): "en-IN-PrabhatNeural",
-    ("en", "Priya"): "en-IN-NeerjaNeural",
-    ("en", "Ananya"): "en-IN-NeerjaNeural",
-    ("en", "Meera"): "en-IN-NeerjaNeural",
+LANG_VOICE_PAIRS = {
+    "hi": ("hi-IN-MadhurNeural", "hi-IN-SwaraNeural"),
+    "en": ("en-IN-PrabhatNeural", "en-IN-NeerjaNeural"),
+    "mr": ("mr-IN-ManoharNeural", "mr-IN-AarohiNeural"),
+    "gu": ("gu-IN-NiranjanNeural", "gu-IN-DhwaniNeural"),
+    "ta": ("ta-IN-ValluvarNeural", "ta-IN-PallaviNeural"),
+    "bn": ("bn-IN-BashkarNeural", "bn-IN-TanishaaNeural"),
 }
+FEMALE_VOICES = {"Priya", "Ananya", "Meera"}
 
-VOICE_PITCH = {
-    "Arjun": "-8Hz",
-    "Rohan": "+0Hz",
-    "Kabir": "+4Hz",
-    "Priya": "+6Hz",
-    "Ananya": "+10Hz",
-    "Meera": "+2Hz",
-}
-
-from razorpay_routes import router as rzp_router
-
-app = FastAPI(title="AwaazLab API & Admin CMS", version="2.0.0")
+app = FastAPI(title="AwaazLab Production API", version="3.0.0")
 app.include_router(rzp_router)
 
 app.add_middleware(
@@ -102,22 +98,21 @@ def sb_headers() -> dict[str, str]:
 
 class TTSRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=10000)
-    lang: Literal["hi", "en"] = "hi"
+    lang: Literal["hi", "en", "mr", "gu", "ta", "bn"] = "hi"
     char: str = "Rohan"
     speed: int = Field(0, ge=-40, le=40)
 
 
-class PlanUpdateRequest(BaseModel):
-    plan: Literal["free", "pro", "yearly"]
+class AdminUserPatch(BaseModel):
+    plan: Literal["free", "pro", "yearly"] | None = None
+    is_blocked: bool | None = None
+    reset_quota: bool = False
 
 
 async def get_current_user(authorization: str = Header(default="")) -> dict:
     if not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing or invalid Bearer token")
     token = authorization.removeprefix("Bearer ").strip()
-    if not SUPABASE_URL or not SUPABASE_ANON_KEY:
-        raise HTTPException(status_code=500, detail="Supabase is not configured on server")
-
     async with httpx.AsyncClient(timeout=10.0) as client:
         resp = await client.get(
             f"{SUPABASE_URL}/auth/v1/user",
@@ -132,7 +127,6 @@ async def require_admin(user: dict = Depends(get_current_user)) -> dict:
     email = (user.get("email") or "").lower()
     if email in ADMIN_EMAILS:
         return user
-    # Fallback: check is_admin column in user_usage
     async with httpx.AsyncClient(timeout=10.0) as client:
         resp = await client.get(
             f"{SUPABASE_URL}/rest/v1/user_usage",
@@ -172,23 +166,15 @@ async def get_or_init_usage(user_id: str) -> dict:
         if resp.status_code != 200:
             raise HTTPException(status_code=500, detail="Failed to query usage")
         rows = resp.json()
-
         if not rows:
-            new_row = {
-                "user_id": user_id,
-                "plan": "free",
-                "chars_used": 0,
-                "usage_date": today,
-            }
             ins = await client.post(
                 f"{SUPABASE_URL}/rest/v1/user_usage",
                 headers={**sb_headers(), "Prefer": "return=representation"},
-                json=new_row,
+                json={"user_id": user_id, "plan": "free", "chars_used": 0, "usage_date": today},
             )
             if ins.status_code not in (200, 201):
                 raise HTTPException(status_code=500, detail="Failed to initialize usage")
             return ins.json()[0]
-
         row = rows[0]
         if row.get("usage_date") != today:
             upd = await client.patch(
@@ -204,14 +190,9 @@ async def get_or_init_usage(user_id: str) -> dict:
         return row
 
 
-async def add_usage(user_id: str, new_total: int) -> None:
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        await client.patch(
-            f"{SUPABASE_URL}/rest/v1/user_usage",
-            params={"user_id": f"eq.{user_id}"},
-            headers=sb_headers(),
-            json={"chars_used": new_total, "usage_date": date.today().isoformat()},
-        )
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 
 @app.get("/")
@@ -250,31 +231,73 @@ async def update_live_settings(payload: dict[str, Any], _admin: dict = Depends(r
     return {"status": "published", "data": payload}
 
 
-@app.get("/api/admin/users")
-async def list_users(_admin: dict = Depends(require_admin)):
+@app.get("/api/admin/analytics")
+async def get_admin_analytics(_admin: dict = Depends(require_admin)):
     async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(
+        u_res = await client.get(
             f"{SUPABASE_URL}/rest/v1/user_usage",
-            params={"select": "user_id,plan,chars_used,usage_date,is_admin", "order": "usage_date.desc"},
+            params={"select": "*", "order": "usage_date.desc"},
             headers=sb_headers(),
         )
-    if resp.status_code != 200:
-        raise HTTPException(status_code=500, detail="Failed to fetch users")
-    return {"users": resp.json()}
+        t_res = await client.get(
+            f"{SUPABASE_URL}/rest/v1/subscriptions",
+            params={"select": "*", "order": "created_at.desc"},
+            headers=sb_headers(),
+        )
+    users = u_res.json() if u_res.status_code == 200 else []
+    txs = t_res.json() if t_res.status_code == 200 else []
+    captured = [t for t in txs if t.get("status") == "captured"]
+    return {
+        "users": users,
+        "transactions": txs,
+        "total_users": len(users),
+        "paid_users": sum(1 for u in users if u.get("plan") != "free"),
+        "total_revenue": sum(int(t.get("amount_inr", 0)) for t in captured),
+    }
 
 
 @app.patch("/api/admin/users/{user_id}")
-async def update_user_plan(user_id: str, body: PlanUpdateRequest, _admin: dict = Depends(require_admin)):
+async def admin_patch_user(user_id: str, body: AdminUserPatch, _admin: dict = Depends(require_admin)):
+    patch: dict[str, Any] = {}
+    if body.plan is not None:
+        patch["plan"] = body.plan
+    if body.is_blocked is not None:
+        patch["is_blocked"] = body.is_blocked
+    if body.reset_quota:
+        patch["chars_used"] = 0
+    if not patch:
+        raise HTTPException(status_code=400, detail="No fields to update")
     async with httpx.AsyncClient(timeout=10.0) as client:
         resp = await client.patch(
             f"{SUPABASE_URL}/rest/v1/user_usage",
             params={"user_id": f"eq.{user_id}"},
             headers={**sb_headers(), "Prefer": "return=representation"},
-            json={"plan": body.plan},
+            json=patch,
         )
     if resp.status_code != 200 or not resp.json():
         raise HTTPException(status_code=404, detail="User not found")
     return {"user": resp.json()[0]}
+
+
+@app.post("/api/admin/refund/{payment_id}")
+async def admin_refund_tx(payment_id: str, _admin: dict = Depends(require_admin)):
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.patch(
+            f"{SUPABASE_URL}/rest/v1/subscriptions",
+            params={"razorpay_payment_id": f"eq.{payment_id}"},
+            headers={**sb_headers(), "Prefer": "return=representation"},
+            json={"status": "refunded"},
+        )
+        if resp.status_code == 200 and resp.json():
+            uid = resp.json()[0].get("user_id")
+            if uid:
+                await client.patch(
+                    f"{SUPABASE_URL}/rest/v1/user_usage",
+                    params={"user_id": f"eq.{uid}"},
+                    headers=sb_headers(),
+                    json={"plan": "free"},
+                )
+    return {"status": "refunded"}
 
 
 @app.get("/api/me")
@@ -290,7 +313,19 @@ async def get_me(user: dict = Depends(get_current_user)):
         "used": row.get("chars_used", 0),
         "limit": limit,
         "is_admin": is_admin,
+        "is_blocked": bool(row.get("is_blocked")),
     }
+
+
+@app.get("/api/history")
+async def get_history(user: dict = Depends(get_current_user)):
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        resp = await client.get(
+            f"{SUPABASE_URL}/rest/v1/generations",
+            params={"user_id": f"eq.{user['id']}", "order": "created_at.desc", "limit": "10"},
+            headers=sb_headers(),
+        )
+    return {"items": resp.json() if resp.status_code == 200 else []}
 
 
 @app.post("/tts")
@@ -298,19 +333,22 @@ async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)
     text = req.text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Text cannot be empty")
-
     settings = await fetch_live_settings()
     row = await get_or_init_usage(user["id"])
+    if row.get("is_blocked"):
+        raise HTTPException(status_code=403, detail="Account blocked by admin")
     plan = row.get("plan", "free")
     limit = settings["plans"].get(plan, {}).get("limit", 500)
     used = row.get("chars_used", 0)
-
     if used + len(text) > limit:
         raise HTTPException(status_code=429, detail=f"Daily limit reached ({used}/{limit} chars).")
 
-    voice_id = VOICE_MAP.get((req.lang, req.char), "hi-IN-MadhurNeural" if req.lang == "hi" else "en-IN-PrabhatNeural")
+    male_v, female_v = LANG_VOICE_PAIRS.get(req.lang, LANG_VOICE_PAIRS["hi"])
+    voice_id = female_v if req.char in FEMALE_VOICES else male_v
+    v_obj = next((v for v in settings.get("voices", []) if v.get("name") == req.char), None)
+    pitch_hz = int(v_obj.get("pitch", 0)) if v_obj else 0
+    pitch_str = f"{pitch_hz:+d}Hz"
     rate_str = f"{req.speed:+d}%"
-    pitch_str = VOICE_PITCH.get(req.char, "+0Hz")
 
     audio_buffer = io.BytesIO()
     try:
@@ -322,7 +360,18 @@ async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)
         raise HTTPException(status_code=502, detail=f"TTS synthesis failed: {exc}") from exc
 
     audio_buffer.seek(0)
-    await add_usage(user["id"], used + len(text))
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        await client.patch(
+            f"{SUPABASE_URL}/rest/v1/user_usage",
+            params={"user_id": f"eq.{user['id']}"},
+            headers=sb_headers(),
+            json={"chars_used": used + len(text), "usage_date": date.today().isoformat()},
+        )
+        await client.post(
+            f"{SUPABASE_URL}/rest/v1/generations",
+            headers=sb_headers(),
+            json={"user_id": user["id"], "voice": req.char, "lang": req.lang, "chars": len(text), "preview": text[:80]},
+        )
 
     return StreamingResponse(
         audio_buffer,

@@ -1,17 +1,19 @@
 import hashlib
 import hmac
 import os
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+
 import httpx
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/api/payments", tags=["razorpay"])
 
-RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
-RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
-RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
-SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+RAZORPAY_KEY_ID = "".join(os.getenv("RAZORPAY_KEY_ID", "").split())
+RAZORPAY_KEY_SECRET = "".join(os.getenv("RAZORPAY_KEY_SECRET", "").split())
+RAZORPAY_WEBHOOK_SECRET = "".join(os.getenv("RAZORPAY_WEBHOOK_SECRET", "").split())
+SUPABASE_URL = "".join(os.getenv("SUPABASE_URL", "").split()).rstrip("/")
+SUPABASE_ANON_KEY = "".join(os.getenv("SUPABASE_ANON_KEY", "").split())
+SUPABASE_SERVICE_ROLE_KEY = "".join(os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").split())
 
 PLAN_PRICES_PAISE = {"pro": 9900, "yearly": 99900}
 
@@ -35,8 +37,22 @@ def sb_headers() -> dict[str, str]:
     }
 
 
+async def get_auth_user(authorization: str = Header(default="")) -> dict:
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Log in required before payment")
+    token = authorization.removeprefix("Bearer ").strip()
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{SUPABASE_URL}/auth/v1/user",
+            headers={"apikey": SUPABASE_ANON_KEY, "Authorization": f"Bearer {token}"},
+        )
+    if resp.status_code != 200:
+        raise HTTPException(status_code=401, detail="Invalid or expired session")
+    return resp.json()
+
+
 @router.post("/create-order")
-async def create_razorpay_order(body: CreateOrderReq):
+async def create_razorpay_order(body: CreateOrderReq, user: dict = Depends(get_auth_user)):
     amount = PLAN_PRICES_PAISE.get(body.plan)
     if not amount:
         raise HTTPException(status_code=400, detail="Invalid plan")
@@ -47,16 +63,26 @@ async def create_razorpay_order(body: CreateOrderReq):
         resp = await client.post(
             "https://api.razorpay.com/v1/orders",
             auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET),
-            json={"amount": amount, "currency": "INR", "notes": {"plan": body.plan}},
+            json={
+                "amount": amount,
+                "currency": "INR",
+                "notes": {"plan": body.plan, "user_id": user["id"], "email": user.get("email", "")},
+            },
         )
     if resp.status_code not in (200, 201):
         raise HTTPException(status_code=502, detail="Failed to create Razorpay order")
     order = resp.json()
-    return {"order_id": order["id"], "amount": amount, "currency": "INR", "key_id": RAZORPAY_KEY_ID}
+    return {
+        "order_id": order["id"],
+        "amount": amount,
+        "currency": "INR",
+        "key_id": RAZORPAY_KEY_ID,
+        "email": user.get("email", ""),
+    }
 
 
 @router.post("/verify")
-async def verify_razorpay_payment(body: VerifyPaymentReq, user_id: str = "", user_email: str = ""):
+async def verify_razorpay_payment(body: VerifyPaymentReq, user: dict = Depends(get_auth_user)):
     expected = hmac.new(
         RAZORPAY_KEY_SECRET.encode(),
         f"{body.razorpay_order_id}|{body.razorpay_payment_id}".encode(),
@@ -71,8 +97,8 @@ async def verify_razorpay_payment(body: VerifyPaymentReq, user_id: str = "", use
             f"{SUPABASE_URL}/rest/v1/subscriptions",
             headers=sb_headers(),
             json={
-                "user_id": user_id or None,
-                "user_email": user_email,
+                "user_id": user["id"],
+                "user_email": user.get("email", ""),
                 "plan": body.plan,
                 "amount_inr": amount_inr,
                 "razorpay_order_id": body.razorpay_order_id,
@@ -80,20 +106,20 @@ async def verify_razorpay_payment(body: VerifyPaymentReq, user_id: str = "", use
                 "status": "captured",
             },
         )
-        if user_id:
-            await client.patch(
-                f"{SUPABASE_URL}/rest/v1/user_usage",
-                params={"user_id": f"eq.{user_id}"},
-                headers=sb_headers(),
-                json={"plan": body.plan},
-            )
+        await client.patch(
+            f"{SUPABASE_URL}/rest/v1/user_usage",
+            params={"user_id": f"eq.{user['id']}"},
+            headers=sb_headers(),
+            json={"plan": body.plan},
+        )
     return {"status": "verified", "plan": body.plan}
 
 
 @router.post("/webhook")
 async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(default="")):
     raw = await request.body()
-    expected = hmac.new(RAZORPAY_WEBHOOK_SECRET.encode(), raw, hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, x_razorpay_signature):
-        raise HTTPException(status_code=400, detail="Invalid webhook signature")
+    if RAZORPAY_WEBHOOK_SECRET:
+        expected = hmac.new(RAZORPAY_WEBHOOK_SECRET.encode(), raw, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, x_razorpay_signature):
+            raise HTTPException(status_code=400, detail="Invalid webhook signature")
     return {"ok": True}
