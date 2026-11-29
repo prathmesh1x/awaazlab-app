@@ -1,3 +1,4 @@
+import base64
 import io
 import os
 from datetime import date, datetime, timezone
@@ -20,6 +21,8 @@ load_dotenv()
 SUPABASE_URL = "".join(os.getenv("SUPABASE_URL", "").split()).rstrip("/")
 SUPABASE_ANON_KEY = "".join(os.getenv("SUPABASE_ANON_KEY", "").split())
 SUPABASE_SERVICE_ROLE_KEY = "".join(os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").split())
+ELEVENLABS_API_KEY = "".join(os.getenv("ELEVENLABS_API_KEY", "").split())
+SARVAM_API_KEY = "".join(os.getenv("SARVAM_API_KEY", "").split())
 ADMIN_EMAILS = {
     e.strip().lower()
     for e in os.getenv("ADMIN_EMAIL", "").split(",")
@@ -35,10 +38,11 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "ctaLabel": "Generate voice",
     "banner": {"enabled": False, "text": "New Indian language voices are live!"},
     "maintenance": {"enabled": False, "message": "We are upgrading our voice servers. Back shortly."},
-    "hero_title": "Type your text. Hear a natural voice.",
+    "hero_title": "Text to natural speech. Instantly.",
     "hero_subtitle": "Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali.",
     "footer": "© AwaazLab",
-    "visibility": {"speed": True, "download": True, "plans": True, "history": True},
+    "visibility": {"speed": True, "download": True, "plans": True, "history": True, "demo": True},
+    "demoMaxChars": 20,
     "samples": {
         "hi": "नमस्ते! यह AwaazLab की आवाज़ है।",
         "en": "Hello! This is the AwaazLab voice.",
@@ -48,17 +52,17 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "bn": "নমস্কার! এটি AwaazLab-এর প্রাকৃতিক বাংলা কণ্ঠস্বর।",
     },
     "voices": [
-        {"name": "Arjun", "desc": "deep", "pitch": -8, "enabled": True},
-        {"name": "Rohan", "desc": "neutral", "pitch": 0, "enabled": True},
-        {"name": "Kabir", "desc": "energetic", "pitch": 4, "enabled": True},
-        {"name": "Priya", "desc": "sweet", "pitch": 6, "enabled": True},
-        {"name": "Ananya", "desc": "lively", "pitch": 10, "enabled": True},
-        {"name": "Meera", "desc": "calm", "pitch": 2, "enabled": True},
+        {"name": "Arjun", "desc": "deep", "pitch": -8, "enabled": True, "pro_only": False},
+        {"name": "Rohan", "desc": "neutral", "pitch": 0, "enabled": True, "pro_only": False},
+        {"name": "Kabir", "desc": "energetic", "pitch": 4, "enabled": True, "pro_only": True},
+        {"name": "Priya", "desc": "sweet", "pitch": 6, "enabled": True, "pro_only": False},
+        {"name": "Ananya", "desc": "lively", "pitch": 10, "enabled": True, "pro_only": True},
+        {"name": "Meera", "desc": "calm", "pitch": 2, "enabled": True, "pro_only": True},
     ],
     "plans": {
         "free": {"name": "Free", "price": "₹0", "period": "", "limit": 500, "enabled": True},
-        "pro": {"name": "Pro", "price": "₹99", "period": "/month", "limit": 10000, "enabled": True},
-        "yearly": {"name": "Yearly", "price": "₹999", "period": "/year", "limit": 10000, "enabled": True},
+        "pro": {"name": "Pro", "price": "₹99", "period": "/month", "limit": 1000, "enabled": True},
+        "yearly": {"name": "Yearly", "price": "₹999", "period": "/year", "limit": 1500, "enabled": True},
     },
 }
 
@@ -72,7 +76,28 @@ LANG_VOICE_PAIRS = {
 }
 FEMALE_VOICES = {"Priya", "Ananya", "Meera"}
 
-app = FastAPI(title="AwaazLab Production API", version="3.0.0")
+ELEVEN_VOICE_IDS = {
+    "Arjun": "pNInz6obpgDQGcFmaJgB",
+    "Rohan": "TxGEqnHWrfWFTfGW9XjX",
+    "Kabir": "VR6AewLTigWG4xSOukaG",
+    "Priya": "21m00Tcm4TlvDq8ikWAM",
+    "Ananya": "EXAVITQu4vr4xnSDxMaL",
+    "Meera": "MF3mGyEYCl7XYWbV9V6O",
+}
+SARVAM_SPEAKERS = {
+    "Arjun": "abhilash",
+    "Rohan": "karun",
+    "Kabir": "hitesh",
+    "Priya": "anushka",
+    "Ananya": "vidya",
+    "Meera": "manisha",
+}
+SARVAM_LANG_CODES = {
+    "hi": "hi-IN", "en": "en-IN", "mr": "mr-IN",
+    "gu": "gu-IN", "ta": "ta-IN", "bn": "bn-IN",
+}
+
+app = FastAPI(title="AwaazLab Production API", version="3.2.0")
 app.include_router(rzp_router)
 
 app.add_middleware(
@@ -103,10 +128,17 @@ class TTSRequest(BaseModel):
     speed: int = Field(0, ge=-40, le=40)
 
 
+class DemoTTSRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=25)
+    lang: Literal["hi", "en", "mr", "gu", "ta", "bn"] = "hi"
+    char: str = "Meera"
+
+
 class AdminUserPatch(BaseModel):
     plan: str | None = None
     is_blocked: bool | None = None
     reset_quota: bool = False
+    reset_demo: bool = False
 
 
 async def get_current_user(authorization: str = Header(default="")) -> dict:
@@ -190,6 +222,56 @@ async def get_or_init_usage(user_id: str) -> dict:
         return row
 
 
+async def synthesize_elevenlabs(text: str, char: str) -> bytes:
+    voice_id = ELEVEN_VOICE_IDS.get(char, ELEVEN_VOICE_IDS["Rohan"])
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        resp = await client.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}",
+            headers={"xi-api-key": ELEVENLABS_API_KEY, "Content-Type": "application/json"},
+            json={"text": text, "model_id": "eleven_multilingual_v2"},
+        )
+    if resp.status_code != 200:
+        raise RuntimeError(f"ElevenLabs error {resp.status_code}")
+    return resp.content
+
+
+async def synthesize_sarvam(text: str, lang: str, char: str, speed: int = 0) -> bytes:
+    speaker = SARVAM_SPEAKERS.get(char, "karun")
+    pace = max(0.5, min(2.0, 1.0 + speed / 100.0))
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        resp = await client.post(
+            "https://api.sarvam.ai/text-to-speech",
+            headers={"api-subscription-key": SARVAM_API_KEY, "Content-Type": "application/json"},
+            json={
+                "inputs": [text[:500]],
+                "target_language_code": SARVAM_LANG_CODES.get(lang, "hi-IN"),
+                "speaker": speaker,
+                "pace": pace,
+                "model": "bulbul:v2",
+                "enable_preprocessing": True,
+            },
+        )
+    if resp.status_code != 200:
+        raise RuntimeError(f"Sarvam error {resp.status_code}")
+    audios = resp.json().get("audios") or []
+    if not audios:
+        raise RuntimeError("Empty audio from Sarvam")
+    return base64.b64decode(audios[0])
+
+
+async def synthesize_edge(text: str, lang: str, char: str, speed: int, settings: dict) -> bytes:
+    male_v, female_v = LANG_VOICE_PAIRS.get(lang, LANG_VOICE_PAIRS["hi"])
+    voice_id = female_v if char in FEMALE_VOICES else male_v
+    v_obj = next((v for v in settings.get("voices", []) if v.get("name") == char), None)
+    pitch_hz = int(v_obj.get("pitch", 0)) if v_obj else 0
+    buf = io.BytesIO()
+    communicate = edge_tts.Communicate(text=text, voice=voice_id, rate=f"{speed:+d}%", pitch=f"{pitch_hz:+d}Hz")
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            buf.write(chunk["data"])
+    return buf.getvalue()
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
@@ -234,16 +316,8 @@ async def update_live_settings(payload: dict[str, Any], _admin: dict = Depends(r
 @app.get("/api/admin/analytics")
 async def get_admin_analytics(_admin: dict = Depends(require_admin)):
     async with httpx.AsyncClient(timeout=10.0) as client:
-        u_res = await client.get(
-            f"{SUPABASE_URL}/rest/v1/user_usage",
-            params={"select": "*", "order": "usage_date.desc"},
-            headers=sb_headers(),
-        )
-        t_res = await client.get(
-            f"{SUPABASE_URL}/rest/v1/subscriptions",
-            params={"select": "*", "order": "created_at.desc"},
-            headers=sb_headers(),
-        )
+        u_res = await client.get(f"{SUPABASE_URL}/rest/v1/user_usage", params={"select": "*", "order": "usage_date.desc"}, headers=sb_headers())
+        t_res = await client.get(f"{SUPABASE_URL}/rest/v1/subscriptions", params={"select": "*", "order": "created_at.desc"}, headers=sb_headers())
     users = u_res.json() if u_res.status_code == 200 else []
     txs = t_res.json() if t_res.status_code == 200 else []
     captured = [t for t in txs if t.get("status") == "captured"]
@@ -265,6 +339,8 @@ async def admin_patch_user(user_id: str, body: AdminUserPatch, _admin: dict = De
         patch["is_blocked"] = body.is_blocked
     if body.reset_quota:
         patch["chars_used"] = 0
+    if body.reset_demo:
+        patch["demo_used"] = False
     if not patch:
         raise HTTPException(status_code=400, detail="No fields to update")
     async with httpx.AsyncClient(timeout=10.0) as client:
@@ -314,6 +390,7 @@ async def get_me(user: dict = Depends(get_current_user)):
         "limit": limit,
         "is_admin": is_admin,
         "is_blocked": bool(row.get("is_blocked")),
+        "demo_used": bool(row.get("demo_used")),
     }
 
 
@@ -328,6 +405,58 @@ async def get_history(user: dict = Depends(get_current_user)):
     return {"items": resp.json() if resp.status_code == 200 else []}
 
 
+@app.post("/api/demo-tts")
+async def generate_paid_voice_demo(req: DemoTTSRequest, user: dict = Depends(get_current_user)):
+    text = req.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Enter demo text first")
+    settings = await fetch_live_settings()
+    if settings.get("visibility", {}).get("demo") is False:
+        raise HTTPException(status_code=403, detail="Paid voice demo is currently disabled")
+
+    max_demo = int(settings.get("demoMaxChars", 20))
+    if len(text) > max_demo:
+        raise HTTPException(status_code=400, detail=f"Demo is limited to {max_demo} characters.")
+
+    row = await get_or_init_usage(user["id"])
+    if row.get("is_blocked"):
+        raise HTTPException(status_code=403, detail="Account blocked by admin")
+    if row.get("demo_used"):
+        raise HTTPException(status_code=403, detail="You already used your 1 free Pro demo on this account. Upgrade to unlock unlimited Pro voices!")
+
+    audio_bytes: bytes | None = None
+    media_type = "audio/mpeg"
+    if ELEVENLABS_API_KEY:
+        try:
+            audio_bytes = await synthesize_elevenlabs(text, req.char)
+        except Exception:
+            audio_bytes = None
+    elif SARVAM_API_KEY:
+        try:
+            audio_bytes = await synthesize_sarvam(text, req.lang, req.char, 0)
+            media_type = "audio/wav"
+        except Exception:
+            audio_bytes = None
+
+    if audio_bytes is None:
+        audio_bytes = await synthesize_edge(text, req.lang, req.char, 0, settings)
+
+    # Mark demo_used = True for this account permanently (across all characters)
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        await client.patch(
+            f"{SUPABASE_URL}/rest/v1/user_usage",
+            params={"user_id": f"eq.{user['id']}"},
+            headers=sb_headers(),
+            json={"demo_used": True},
+        )
+
+    return StreamingResponse(
+        io.BytesIO(audio_bytes),
+        media_type=media_type,
+        headers={"Content-Disposition": "inline"},
+    )
+
+
 @app.post("/tts")
 async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)):
     text = req.text.strip()
@@ -338,28 +467,38 @@ async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)
     if row.get("is_blocked"):
         raise HTTPException(status_code=403, detail="Account blocked by admin")
     plan = row.get("plan", "free")
+
+    # Enforce pro_only voice lock on backend
+    v_obj = next((v for v in settings.get("voices", []) if v.get("name") == req.char), None)
+    if plan == "free" and v_obj and v_obj.get("pro_only"):
+        raise HTTPException(status_code=403, detail=f"{req.char} is a Pro voice. Please upgrade your plan to unlock it.")
+
     limit = settings["plans"].get(plan, {}).get("limit", 500)
     used = row.get("chars_used", 0)
     if used + len(text) > limit:
         raise HTTPException(status_code=429, detail=f"Daily limit reached ({used}/{limit} chars).")
 
-    male_v, female_v = LANG_VOICE_PAIRS.get(req.lang, LANG_VOICE_PAIRS["hi"])
-    voice_id = female_v if req.char in FEMALE_VOICES else male_v
-    v_obj = next((v for v in settings.get("voices", []) if v.get("name") == req.char), None)
-    pitch_hz = int(v_obj.get("pitch", 0)) if v_obj else 0
-    pitch_str = f"{pitch_hz:+d}Hz"
-    rate_str = f"{req.speed:+d}%"
+    audio_bytes: bytes | None = None
+    media_type = "audio/mpeg"
+    if plan != "free":
+        if ELEVENLABS_API_KEY:
+            try:
+                audio_bytes = await synthesize_elevenlabs(text, req.char)
+            except Exception:
+                audio_bytes = None
+        elif SARVAM_API_KEY:
+            try:
+                audio_bytes = await synthesize_sarvam(text, req.lang, req.char, req.speed)
+                media_type = "audio/wav"
+            except Exception:
+                audio_bytes = None
 
-    audio_buffer = io.BytesIO()
-    try:
-        communicate = edge_tts.Communicate(text=text, voice=voice_id, rate=rate_str, pitch=pitch_str)
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                audio_buffer.write(chunk["data"])
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"TTS synthesis failed: {exc}") from exc
+    if audio_bytes is None:
+        try:
+            audio_bytes = await synthesize_edge(text, req.lang, req.char, req.speed, settings)
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"TTS synthesis failed: {exc}") from exc
 
-    audio_buffer.seek(0)
     async with httpx.AsyncClient(timeout=8.0) as client:
         await client.patch(
             f"{SUPABASE_URL}/rest/v1/user_usage",
@@ -373,8 +512,9 @@ async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)
             json={"user_id": user["id"], "voice": req.char, "lang": req.lang, "chars": len(text), "preview": text[:80]},
         )
 
+    ext = "wav" if media_type == "audio/wav" else "mp3"
     return StreamingResponse(
-        audio_buffer,
-        media_type="audio/mpeg",
-        headers={"Content-Disposition": f'inline; filename="{req.char}.mp3"'},
+        io.BytesIO(audio_bytes),
+        media_type=media_type,
+        headers={"Content-Disposition": f'inline; filename="{req.char}.{ext}"'},
     )
