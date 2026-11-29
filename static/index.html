@@ -3,62 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AwaazLab — Natural Indian AI Voices</title>
+<title>AwaazLab — Minimalist AI Voice Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Hind:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
-:root{--bg:#f7f2f6;--ink:#241a2b;--mute:#6f6377;--plum:#6b2d5c;--plum2:#4f1f44;--sun:#f0a81c;--card:#fff;--line:#e6dbe4;--fh:Fraunces,Georgia,serif;--fb:Hind,system-ui,sans-serif}
+:root{--bg:#ffffff;--ink:#09090b;--mute:#71717a;--plum:#09090b;--plum2:#27272a;--sun:#2563eb;--card:#fafafa;--line:#e4e4e7;--ok:#16a34a;--err:#dc2626;--fh:Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.55}
-h1,h2,h3{font-family:var(--fh);line-height:1.15;margin:0}
+h1,h2,h3{font-family:var(--fh);line-height:1.15;margin:0;letter-spacing:-.02em}
 button,select{font:inherit}
 button{cursor:pointer}
-.banner{display:none;background:var(--plum);color:#fff;text-align:center;padding:8px 14px;font-size:14px;font-weight:600}
-.maint{display:none;max-width:520px;margin:48px auto;background:var(--card);border:2px solid var(--sun);border-radius:18px;padding:32px;text-align:center}
+.banner{display:none;background:var(--plum);color:#fff;text-align:center;padding:8px 14px;font-size:13.5px;font-weight:600}
+.maint{display:none;max-width:520px;margin:48px auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:32px;text-align:center}
 .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:10px;flex-wrap:wrap}
-.logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--fh);font-weight:700;font-size:22px;color:var(--plum)}
-.mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--plum),var(--sun));color:#fff;display:grid;place-items:center;font-size:15px}
-.nav-r{display:flex;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
-.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:600;background:var(--plum);color:#fff;text-decoration:none}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--fh);font-weight:700;font-size:20px;color:var(--ink)}
+.mark{width:28px;height:28px;border-radius:6px;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:14px}
+.nav-r{display:flex;align-items:center;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.plan-pill{display:none;background:#f4f4f5;border:1px solid var(--line);color:var(--ink);padding:5px 11px;border-radius:999px;font-weight:600;font-size:12.5px}
+.plan-pill.pro{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+
+.btn{border:0;border-radius:8px;padding:9px 16px;font-weight:600;background:var(--plum);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn:hover:not(:disabled){background:var(--plum2)}
-.btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--plum)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--ink)}
+.btn.accent{background:var(--sun);color:#fff}
+.btn.accent:hover:not(:disabled){opacity:.92}
+.btn.sm{padding:6px 11px;font-size:12.5px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
-.hero{display:grid;gap:26px;padding:22px 0 40px}
-@media(min-width:860px){.hero{grid-template-columns:1fr 1.15fr;align-items:start;padding:42px 0 56px}}
-.hero h1{font-size:clamp(32px,6vw,52px);color:var(--plum2)}
-.hero p{color:var(--mute);font-size:18px;max-width:36ch;margin:14px 0 0}
-.tool{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(107,45,92,.1)}
+
+.hero{display:grid;gap:28px;padding:28px 0 40px}
+@media(min-width:860px){.hero{grid-template-columns:1fr 1.15fr;align-items:start;padding:44px 0 52px}}
+.hero h1{font-size:clamp(30px,5.2vw,48px);color:var(--ink)}
+.hero p{color:var(--mute);font-size:17px;max-width:36ch;margin:14px 0 0}
+
+.sub-card{display:none;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.sub-top{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;margin-bottom:8px}
+.bar-bg{height:7px;background:#e4e4e7;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--sun);width:0%;transition:width .25s}
+
+.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
 .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-.langs button,.voice{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 6px;color:var(--ink)}
-.langs button[aria-pressed=true],.voice[aria-pressed=true]{border-color:var(--plum);background:#f4e8f1;font-weight:600}
+.langs button,.voice{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 6px;color:var(--ink)}
+.langs button[aria-pressed=true],.voice[aria-pressed=true]{border-color:var(--ink);background:#f4f4f5;font-weight:600}
 .voices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .voice small{display:block;color:var(--mute);font-size:12px;font-weight:400}
-textarea,dialog,dialog input{background:var(--card);color:var(--ink)}
-textarea{width:100%;min-height:130px;border:1.5px solid var(--line);border-radius:10px;padding:12px;font:inherit;resize:vertical}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-size:14px;color:var(--mute)}
-input[type=range]{flex:1;accent-color:var(--plum)}
-.go{width:100%;padding:13px;font-size:17px}
-#msg{margin-top:10px;font-size:14px;min-height:20px}
-#msg.err{color:#b3261e}
-#out{display:none;margin-top:12px}
-#out audio{width:100%}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.chips span{font-size:12px;color:var(--mute);font-weight:600}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink)}
+.chip:hover{border-color:var(--ink)}
+
+textarea,dialog,dialog input{background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:126px;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;resize:vertical}
+textarea:focus{outline:2px solid var(--sun);border-color:transparent}
+.char-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:5px}
+.char-row .over{color:var(--err);font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-size:14px;color:var(--mute)}
+input[type=range]{flex:1;accent-color:var(--sun)}
+.go{width:100%;padding:12px;font-size:16px}
+#msg{margin-top:10px;font-size:13.5px;min-height:20px}
+#msg.err{color:var(--err);font-weight:500}
+#msg.ok{color:var(--ok);font-weight:500}
+
+/* Attractive Audio Result Card */
+#out{display:none;margin-top:14px;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:14px}
+.out-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.out-badge{font-size:12px;font-weight:600;background:#ecfdf5;color:var(--ok);padding:3px 9px;border-radius:999px}
+#out audio{width:100%;height:40px;margin-bottom:10px}
+.out-btns{display:flex;gap:8px;flex-wrap:wrap}
+
 .plans{display:grid;gap:14px;padding-bottom:44px}
 @media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.plan.best{border:2px solid var(--plum)}
-.plan b{font-family:var(--fh);font-size:30px;color:var(--plum2)}
-.plan ul{padding-left:18px;color:var(--mute);margin:10px 0 16px}
-.hist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:44px;display:none}
-.hist-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-h2.sec{font-size:30px;margin-bottom:16px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.plan.best{border:2px solid var(--ink);background:#fff}
+.plan b{font-family:var(--fh);font-size:28px;color:var(--ink)}
+.plan ul{padding-left:18px;color:var(--mute);margin:10px 0 16px;font-size:14px}
+
+.hist{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:44px;display:none}
+.hist-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
+.hist-item:last-child{border-bottom:0}
+
+h2.sec{font-size:26px;margin-bottom:16px}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;display:flex;justify-content:space-between}
-dialog{border:0;border-radius:16px;padding:22px;width:min(92vw,380px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
-dialog::backdrop{background:rgba(36,26,43,.55)}
-dialog input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px;margin:6px 0;font:inherit}
-.link{background:none;border:0;color:var(--plum);text-decoration:underline;padding:0}
+
+dialog{border:1px solid var(--line);border-radius:14px;padding:22px;width:min(92vw,390px);box-shadow:0 20px 50px rgba(0,0,0,.18)}
+dialog::backdrop{background:rgba(9,9,11,.52)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.x-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;display:grid;place-items:center;line-height:1}
+.x-btn:hover{background:#f4f4f5}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.auth-tabs button{border:1px solid var(--line);background:#fafafa;color:var(--mute);border-radius:8px;padding:7px;font-size:13px;font-weight:600}
+.auth-tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;font:inherit}
+.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;font-weight:500}
 </style>
 </head>
 <body>
@@ -67,23 +107,32 @@ dialog input{width:100%;border:1.5px solid var(--line);border-radius:10px;paddin
 <nav>
   <span class="logo"><span class="mark" id="logoMark">अ</span><span id="brandName">AwaazLab</span></span>
   <div class="nav-r">
-    <span id="who"></span>
-    <a class="btn ghost" id="adminLink" href="/admin" style="display:none">Admin Panel</a>
-    <button class="btn ghost" id="authBtn">Log in</button>
+    <span class="plan-pill" id="who"></span>
+    <a class="btn ghost sm" id="adminLink" href="/admin" style="display:none">Admin Panel</a>
+    <button class="btn ghost sm" id="authBtn">Log in</button>
   </div>
 </nav>
 
 <div class="maint" id="maintBox">
-  <h2 style="color:var(--plum2);margin-bottom:8px">Maintenance Mode</h2>
+  <h2 style="margin-bottom:8px">Maintenance Mode</h2>
   <p id="maintMsg" style="color:var(--mute)"></p>
 </div>
 
 <div id="mainBody">
 <header class="hero">
   <div>
-    <h1 id="heroTitle">Type your text. Hear a natural voice.</h1>
+    <h1 id="heroTitle">Text to natural speech. Instantly.</h1>
     <p id="heroSub">Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali.</p>
+
+    <div class="sub-card" id="subCard">
+      <div class="sub-top">
+        <span id="subPlanLabel">FREE PLAN</span>
+        <span id="subQuotaLabel" style="color:var(--mute)">500 chars left today</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="subBar"></div></div>
+    </div>
   </div>
+
   <div class="tool">
     <div class="langs" id="lang">
       <button aria-pressed="true" data-v="hi">Hindi</button>
@@ -94,11 +143,38 @@ dialog input{width:100%;border:1.5px solid var(--line);border-radius:10px;paddin
       <button aria-pressed="false" data-v="bn">Bengali</button>
     </div>
     <div class="voices" id="voices"></div>
-    <textarea id="text" maxlength="10000" aria-label="Text to convert"></textarea>
-    <div class="row" id="speedRow"><span>Speed</span><input type="range" id="speed" min="-40" max="40" value="0"></div>
+
+    <div class="chips" id="presets">
+      <span>Quick Samples:</span>
+      <button type="button" class="chip" data-p="greet">Greeting</button>
+      <button type="button" class="chip" data-p="yt">YouTube Intro</button>
+      <button type="button" class="chip" data-p="reel">Reel Hook</button>
+    </div>
+
+    <textarea id="text" maxlength="10000" aria-label="Text to convert" placeholder="Type or paste your text here..."></textarea>
+    <div class="char-row">
+      <span id="charInfo">0 characters</span>
+      <button type="button" class="link" id="clearTextBtn" style="font-size:12px">Clear</button>
+    </div>
+
+    <div class="row" id="speedRow">
+      <span>Speed</span>
+      <input type="range" id="speed" min="-40" max="40" value="0">
+      <span id="spdRead" style="min-width:46px;text-align:right">1.0x</span>
+    </div>
     <button class="btn go" id="go">Generate voice</button>
     <div id="msg" role="status"></div>
-    <div id="out"><audio id="audio" controls></audio><br><a id="dl" class="btn ghost" style="display:inline-block;margin-top:8px" download="voice.mp3">Download MP3</a></div>
+
+    <div id="out">
+      <div class="out-head">
+        <strong id="outTitle" style="font-size:14px">Audio Ready</strong>
+        <span class="out-badge">MP3 Ready</span>
+      </div>
+      <audio id="audio" controls></audio>
+      <div class="out-btns">
+        <a id="dl" class="btn accent" style="flex:1" download="voice.mp3">⬇ Download MP3</a>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -108,7 +184,7 @@ dialog input{width:100%;border:1.5px solid var(--line);border-radius:10px;paddin
 </div>
 
 <section class="hist" id="histBox">
-  <h3 style="margin-bottom:10px;color:var(--plum2)">Your Recent Generations</h3>
+  <h3 style="margin-bottom:10px">Your Recent Generations</h3>
   <div id="histList"></div>
 </section>
 </div>
@@ -116,28 +192,56 @@ dialog input{width:100%;border:1.5px solid var(--line);border-radius:10px;paddin
 <footer><span id="footerText">© AwaazLab</span><a href="/admin" class="link">Admin</a></footer>
 </div>
 
+<!-- LOGIN / OTP / FORGOT PASSWORD MODAL -->
 <dialog id="dlg">
-  <h3 id="dTitle">Log in</h3>
+  <div class="dlg-head">
+    <h3 id="dTitle">Log in</h3>
+    <button type="button" class="x-btn" id="dClose" aria-label="Close">✕</button>
+  </div>
+  <div class="auth-tabs" id="authTabs">
+    <button type="button" aria-pressed="true" data-mode="pass">Password</button>
+    <button type="button" aria-pressed="false" data-mode="otp">Email OTP</button>
+  </div>
   <input id="em" type="email" placeholder="Email" autocomplete="email">
-  <input id="pw" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password">
-  <div id="dMsg" style="font-size:14px;min-height:20px;margin:4px 0"></div>
+  <input id="pw" type="password" placeholder="Password (min 6 chars)" autocomplete="current-password">
+  <input id="otpBox" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP from email" style="display:none">
+  <div id="dMsg" style="font-size:13.5px;min-height:20px;margin:4px 0;color:#dc2626"></div>
   <button class="btn" style="width:100%" id="dGo">Log in</button>
-  <p style="font-size:14px;margin:12px 0 0"><span id="dAsk">New here?</span> <button class="link" id="dSwap">Create account</button></p>
-  <p style="margin:8px 0 0"><button class="link" id="dClose">Close</button></p>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13.5px;flex-wrap:wrap;gap:8px">
+    <span><span id="dAsk">New here?</span> <button class="link" id="dSwap">Create account</button></span>
+    <button class="link" id="forgotBtn" style="color:var(--mute)">Forgot password?</button>
+  </div>
+</dialog>
+
+<!-- RESET NEW PASSWORD MODAL -->
+<dialog id="resetDlg">
+  <div class="dlg-head">
+    <h3>Set New Password</h3>
+    <button type="button" class="x-btn" id="rClose" aria-label="Close">✕</button>
+  </div>
+  <input id="newPw" type="password" placeholder="New password (min 6 chars)" autocomplete="new-password">
+  <div id="rMsg" style="font-size:13.5px;min-height:20px;margin:4px 0;color:#dc2626"></div>
+  <button class="btn" style="width:100%" id="rSave">Update Password</button>
 </dialog>
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let SITE=null,ME=null,lang="hi",char="Rohan",sb=null,session=null,signup=false,lastUrl=null;
+const QUICK={
+  hi:{greet:"नमस्ते! यह AwaazLab की आवाज़ है।",yt:"स्वागत है आपका हमारे चैनल पर! आज हम एक शानदार टॉपिक पर बात करेंगे।",reel:"रुकिए! यह एक ट्रिक आपका बहुत सारा समय बचा सकती है।"},
+  en:{greet:"Hello! This is the AwaazLab voice.",yt:"Welcome back to the channel! Let's dive right into today's video.",reel:"Stop scrolling! Here is one simple trick you need to know."},
+  mr:{greet:"नमस्कार! ही AwaazLab ची मराठी आवाज आहे.",yt:"आमच्या चॅनेलवर तुमचे स्वागत आहे!",reel:"थांबा! ही एक खास ट्रिक तुमचा वेळ वाचवेल."},
+  gu:{greet:"નમસ્તે! આ AwaazLab નો ગુજરાતી અવાજ છે.",yt:"અમારી ચેનલમાં તમારું સ્વાગત છે!",reel:"રોકાઓ! આ એક ટ્રિક તમારો સમય બચાવશે."},
+  ta:{greet:"வணக்கம்! இது AwaazLab தமிழ் குரல்.",yt:"எங்கள் சேனலுக்கு வரவேற்கிறோம்!",reel:"நில்லுங்கள்! இந்த ஒரு டிப்ஸ் உங்களுக்கு உதவும்."},
+  bn:{greet:"নমস্কার! এটি AwaazLab বাংলা কণ্ঠস্বর।",yt:"আমাদের চ্যানেলে আপনাকে স্বাগতম!",reel:"থামুন! এই একটি ট্রিক আপনার অনেক সময় বাঁচাবে।"}
+};
+let SITE=null,ME=null,lang="hi",char="Rohan",sb=null,session=null,lastUrl=null;
+let authMode="pass",signup=false,otpSent=false,otpType="email";
 
 function applySite(s){
   SITE=s;
   const r=document.documentElement.style;
-  if(s.colors){r.setProperty("--plum",s.colors.plum||"#6b2d5c");r.setProperty("--sun",s.colors.sun||"#f0a81c");r.setProperty("--bg",s.colors.bg||"#f7f2f6")}
-  if(s.fontPair==="modern"){r.setProperty("--fh","Inter,sans-serif");r.setProperty("--fb","Inter,sans-serif")}
-  else if(s.fontPair==="classic"){r.setProperty("--fh","Georgia,serif");r.setProperty("--fb","Georgia,serif")}
-  else{r.setProperty("--fh","Fraunces,Georgia,serif");r.setProperty("--fb","Hind,sans-serif")}
+  if(s.colors){r.setProperty("--plum",s.colors.plum||"#09090b");r.setProperty("--sun",s.colors.sun||"#2563eb");r.setProperty("--bg",s.colors.bg||"#ffffff")}
   document.title=s.brand;
   $("brandName").textContent=s.brand;
   $("logoMark").textContent=s.logoMark||"अ";
@@ -146,7 +250,7 @@ function applySite(s){
   $("go").textContent=s.ctaLabel||"Generate voice";
   $("footerText").textContent=s.footer;
   $("speedRow").style.display=(s.visibility&&s.visibility.speed===false)?"none":"flex";
-  $("dl").style.display=(s.visibility&&s.visibility.download===false)?"none":"inline-block";
+  $("dl").style.display=(s.visibility&&s.visibility.download===false)?"none":"inline-flex";
   $("plansWrap").style.display=(s.visibility&&s.visibility.plans===false)?"none":"block";
   if(s.maintenance&&s.maintenance.enabled){$("maintBox").style.display="block";$("mainBody").style.display="none";$("maintMsg").textContent=s.maintenance.message||""}
   else{$("maintBox").style.display="none";$("mainBody").style.display="block"}
@@ -155,53 +259,57 @@ function applySite(s){
   const active=(s.voices||[]).filter(v=>v.enabled);
   if(active.length&&!active.some(v=>v.name===char))char=active[0].name;
   $("voices").innerHTML=active.map(v=>`<button class="voice" aria-pressed="${v.name===char}" data-n="${v.name}">${v.name}<small>${v.desc}</small></button>`).join("");
-  if(!$("text").value.trim()&&s.samples)$("text").value=s.samples[lang]||"";
+  if(!$("text").value.trim()&&s.samples)$("text").value=s.samples[lang]||QUICK[lang].greet;
+  updateCharInfo();
 
   $("plans").innerHTML=Object.entries(s.plans||{}).filter(([,p])=>p.enabled!==false).map(([k,p])=>{
     const isCurrent=ME&&ME.plan===k;
     return `<div class="plan ${k==='pro'?'best':''}">
       <h3>${p.name}</h3>
       <b>${p.price}<small>${p.period||''}</small></b>
-      <ul><li>${Number(p.limit).toLocaleString()} characters per day</li><li>All 6 Indian languages</li><li>MP3 download</li></ul>
+      <ul><li>${Number(p.limit).toLocaleString()} characters per day</li><li>All 6 Indian languages</li><li>Direct MP3 download</li></ul>
       ${k==="free"
-        ? `<button class="btn ghost" disabled>${isCurrent?"Current Plan":"Free Tier"}</button>`
-        : `<button class="btn ${k==='pro'?'':'ghost'} pay-btn" data-plan="${k}" ${isCurrent?"disabled":""}>${isCurrent?"Active Plan":"Upgrade via Razorpay"}</button>`}
+        ? `<button class="btn ghost" style="width:100%" disabled>${isCurrent?"Current Plan":"Free Tier"}</button>`
+        : `<button class="btn ${k==='pro'?'':'ghost'} pay-btn" style="width:100%" data-plan="${k}" ${isCurrent?"disabled":""}>${isCurrent?"Active Plan":"Upgrade via Razorpay"}</button>`}
     </div>`;
   }).join("");
 }
 
+function updateCharInfo(){
+  const len=$("text").value.length;
+  if(ME){
+    const left=Math.max(ME.limit-ME.used,0);
+    $("charInfo").textContent=`${len.toLocaleString()} / ${left.toLocaleString()} characters available`;
+    $("charInfo").className=len>left?"over":"";
+  }else{
+    $("charInfo").textContent=`${len.toLocaleString()} characters`;
+    $("charInfo").className="";
+  }
+}
+
+$("text").oninput=updateCharInfo;
+$("clearTextBtn").onclick=()=>{$("text").value="";updateCharInfo();$("text").focus()};
+$("speed").oninput=()=>{$("spdRead").textContent=(1+Number($("speed").value)/100).toFixed(2)+"x"};
+$("presets").onclick=e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  $("text").value=QUICK[lang][b.dataset.p];updateCharInfo();
+};
 $("voices").onclick=e=>{const b=e.target.closest(".voice");if(!b)return;char=b.dataset.n;applySite(SITE)};
 $("lang").onclick=e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.v;
   [...$("lang").children].forEach(x=>x.setAttribute("aria-pressed",x===b));
-  if(SITE&&SITE.samples)$("text").value=SITE.samples[lang]||""};
+  if(SITE&&SITE.samples)$("text").value=SITE.samples[lang]||QUICK[lang].greet;updateCharInfo()};
 
 $("plans").onclick=async e=>{
   const b=e.target.closest(".pay-btn");if(!b)return;
   if(!session){setMsg("Log in first to upgrade your plan.",true);openDlg(false);return}
-  const plan=b.dataset.plan;
-  b.disabled=true;setMsg("Creating Razorpay order...");
+  const plan=b.dataset.plan;b.disabled=true;setMsg("Creating Razorpay order...");
   try{
-    const ordRes=await fetch("/api/payments/create-order",{
-      method:"POST",
-      headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
-      body:JSON.stringify({plan})
-    });
-    const ord=await ordRes.json();
-    if(!ordRes.ok)throw new Error(ord.detail||"Order creation failed");
+    const ordRes=await fetch("/api/payments/create-order",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({plan})});
+    const ord=await ordRes.json();if(!ordRes.ok)throw new Error(ord.detail||"Order creation failed");
     const rzp=new Razorpay({
-      key:ord.key_id,
-      amount:ord.amount,
-      currency:ord.currency,
-      name:SITE.brand||"AwaazLab",
-      description:`${plan.toUpperCase()} Plan`,
-      order_id:ord.order_id,
-      prefill:{email:ord.email},
+      key:ord.key_id,amount:ord.amount,currency:ord.currency,name:SITE.brand||"AwaazLab",description:`${plan.toUpperCase()} Plan`,order_id:ord.order_id,prefill:{email:ord.email},
       handler:async function(res){
-        const vRes=await fetch("/api/payments/verify",{
-          method:"POST",
-          headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
-          body:JSON.stringify({plan,...res})
-        });
+        const vRes=await fetch("/api/payments/verify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({plan,...res})});
         if(vRes.ok){setMsg(`Upgraded to ${plan.toUpperCase()}! Enjoy 10,000 chars/day.`);usage()}
         else setMsg("Payment verification failed.",true);
       }
@@ -211,7 +319,7 @@ $("plans").onclick=async e=>{
   b.disabled=false;
 };
 
-function setMsg(t,err){$("msg").textContent=t;$("msg").className=err?"err":""}
+function setMsg(t,err){$("msg").textContent=t;$("msg").className=err?"err":"ok"}
 async function loadHistory(){
   if(!session){$("histBox").style.display="none";return}
   try{
@@ -220,56 +328,142 @@ async function loadHistory(){
       const {items}=await r.json();
       if(items&&items.length){
         $("histBox").style.display="block";
-        $("histList").innerHTML=items.map(i=>`<div class="hist-item"><span><b>${i.voice}</b> (${i.lang.toUpperCase()}) — ${i.preview}</span><span style="color:var(--mute)">${i.chars} chars</span></div>`).join("");
+        $("histList").innerHTML=items.map(i=>`
+          <div class="hist-item">
+            <div><b>${i.voice}</b> (${i.lang.toUpperCase()}) · <span style="color:var(--mute)">${i.chars} chars</span><div style="color:var(--mute);font-size:12.5px">${i.preview}</div></div>
+            <button type="button" class="btn ghost sm reuse-btn" data-t="${encodeURIComponent(i.preview)}">Reuse</button>
+          </div>`).join("");
       }
     }
   }catch(e){}
 }
+$("histList").onclick=e=>{
+  const b=e.target.closest(".reuse-btn");if(!b)return;
+  $("text").value=decodeURIComponent(b.dataset.t);updateCharInfo();window.scrollTo({top:0,behavior:"smooth"});
+};
+
 async function usage(){
-  if(!session){ME=null;$("who").textContent="";$("adminLink").style.display="none";$("histBox").style.display="none";if(SITE)applySite(SITE);return}
-  $("who").textContent=session.user.email;
+  if(!session){
+    ME=null;$("who").style.display="none";$("subCard").style.display="none";
+    $("adminLink").style.display="none";$("histBox").style.display="none";
+    if(SITE)applySite(SITE);return;
+  }
+  $("who").style.display="inline-block";$("who").textContent=session.user.email;
   try{
     const r=await fetch("/api/me",{headers:{Authorization:"Bearer "+session.access_token}});
     if(r.ok){
       ME=await r.json();
-      $("who").textContent=`${ME.plan.toUpperCase()}: ${Math.max(ME.limit-ME.used,0)} of ${ME.limit} left`;
-      $("adminLink").style.display=ME.is_admin?"inline-block":"none";
-      if(SITE)applySite(SITE);
-      loadHistory();
+      const left=Math.max(ME.limit-ME.used,0);
+      const pct=Math.min(100,Math.round((ME.used/Math.max(ME.limit,1))*100));
+      $("who").textContent=`${ME.plan.toUpperCase()} · ${left.toLocaleString()} left`;
+      $("who").className=`plan-pill ${ME.plan!=="free"?"pro":""}`;
+      $("subCard").style.display="block";
+      $("subPlanLabel").textContent=`${ME.plan.toUpperCase()} PLAN`;
+      $("subQuotaLabel").textContent=`${left.toLocaleString()} / ${ME.limit.toLocaleString()} chars left today`;
+      $("subBar").style.width=pct+"%";
+      $("adminLink").style.display=ME.is_admin?"inline-flex":"none";
+      if(SITE)applySite(SITE);loadHistory();
     }
   }catch(e){}
 }
 function paintAuth(){$("authBtn").textContent=session?"Log out":"Log in";usage()}
 $("authBtn").onclick=async()=>{if(session){await sb.auth.signOut();return}openDlg(false)};
-function openDlg(s){signup=s;$("dTitle").textContent=s?"Create account":"Log in";$("dGo").textContent=s?"Create account":"Log in";
-  $("dAsk").textContent=s?"Already have an account?":"New here?";$("dSwap").textContent=s?"Log in":"Create account";
-  $("dMsg").textContent="";if(!$("dlg").open)$("dlg").showModal()}
-$("dSwap").onclick=()=>openDlg(!signup);
+
+function syncAuthUI(){
+  [...$("authTabs").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===authMode)));
+  $("pw").style.display=(authMode==="pass"&&!otpSent)?"block":"none";
+  $("otpBox").style.display=otpSent?"block":"none";
+  $("forgotBtn").style.display=(authMode==="pass"&&!signup&&!otpSent)?"inline":"none";
+  if(otpSent){$("dTitle").textContent="Verify OTP";$("dGo").textContent="Verify & Log in"}
+  else if(authMode==="otp"){$("dTitle").textContent="Email OTP Login";$("dGo").textContent="Send 6-digit OTP"}
+  else{$("dTitle").textContent=signup?"Create account":"Log in";$("dGo").textContent=signup?"Create account":"Log in"}
+  $("dAsk").textContent=signup?"Already have an account?":"New here?";
+  $("dSwap").textContent=signup?"Log in":"Create account";
+  $("pw").setAttribute("autocomplete",signup?"new-password":"current-password");
+}
+function openDlg(s){
+  signup=s;otpSent=false;$("otpBox").value="";$("dMsg").textContent="";$("dMsg").style.color="#dc2626";
+  syncAuthUI();if(!$("dlg").open)$("dlg").showModal();
+}
+$("authTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;authMode=b.dataset.mode;otpSent=false;$("dMsg").textContent="";syncAuthUI()};
+$("dSwap").onclick=()=>{authMode="pass";openDlg(!signup)};
 $("dClose").onclick=()=>$("dlg").close();
+$("dlg").onclick=e=>{if(e.target===$("dlg"))$("dlg").close()};
+
+$("forgotBtn").onclick=async()=>{
+  if(!sb){$("dMsg").textContent="Login not configured.";return}
+  const email=$("em").value.trim();if(!email){$("dMsg").textContent="Enter your email above first.";return}
+  $("dMsg").style.color="#16a34a";$("dMsg").textContent="Sending password reset link...";
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+  if(error){$("dMsg").style.color="#dc2626";$("dMsg").textContent=error.message}
+  else{$("dMsg").style.color="#16a34a";$("dMsg").textContent="Reset link sent! Check your email inbox."}
+};
+
 $("dGo").onclick=async()=>{
   if(!sb){$("dMsg").textContent="Login is not configured.";return}
-  const email=$("em").value.trim(),password=$("pw").value;$("dGo").disabled=true;
-  const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  const email=$("em").value.trim(),password=$("pw").value,token=$("otpBox").value.trim();
+  if(!email){$("dMsg").textContent="Enter your email.";return}
+  $("dMsg").style.color="#dc2626";$("dMsg").textContent="";$("dGo").disabled=true;
+  try{
+    if(otpSent){
+      if(!token){$("dMsg").textContent="Enter the 6-digit OTP from your email.";$("dGo").disabled=false;return}
+      const {error}=await sb.auth.verifyOtp({email,token,type:otpType});
+      if(error){$("dMsg").textContent=error.message}else{$("dlg").close()}
+    }else if(authMode==="otp"){
+      const {error}=await sb.auth.signInWithOtp({email});
+      if(error){$("dMsg").textContent=error.message}
+      else{otpSent=true;otpType="email";syncAuthUI();$("dMsg").style.color="#16a34a";$("dMsg").textContent="OTP sent! Enter the 6-digit code from your email."}
+    }else if(signup){
+      const {data,error}=await sb.auth.signUp({email,password});
+      if(error){$("dMsg").textContent=error.message}
+      else if(!data.session){otpSent=true;otpType="signup";syncAuthUI();$("dMsg").style.color="#16a34a";$("dMsg").textContent="Enter the 6-digit OTP sent to your email to verify."}
+      else{$("dlg").close()}
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error){$("dMsg").textContent=error.message}else{$("dlg").close()}
+    }
+  }catch(err){$("dMsg").textContent=err.message}
   $("dGo").disabled=false;
-  if(r.error){$("dMsg").textContent=r.error.message;return}
-  if(signup&&!r.data.session){$("dMsg").textContent="Check your email to confirm, then log in.";return}
-  $("dlg").close();
+};
+
+$("rClose").onclick=()=>$("resetDlg").close();
+$("rSave").onclick=async()=>{
+  const np=$("newPw").value;
+  if(np.length<6){$("rMsg").textContent="Password must be at least 6 characters.";return}
+  const {error}=await sb.auth.updateUser({password:np});
+  if(error){$("rMsg").textContent=error.message}
+  else{$("resetDlg").close();setMsg("Password updated successfully!")}
 };
 
 $("go").onclick=async()=>{
   if(!session){setMsg("Log in to generate a voice.",true);openDlg(false);return}
   const text=$("text").value.trim();if(!text){setMsg("Enter some text first.",true);return}
-  $("go").disabled=true;setMsg("Generating voice...");
+  if(ME&&text.length>Math.max(ME.limit-ME.used,0)){setMsg("Daily character limit exceeded. Upgrade plan below.",true);return}
+  $("go").disabled=true;$("go").textContent="Generating...";setMsg("Creating MP3 audio...");
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),45000);
   try{
-    const r=await fetch("/tts",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
-      body:JSON.stringify({text,lang,char,speed:+$("speed").value})});
+    const r=await fetch("/tts",{
+      method:"POST",signal:ctrl.signal,
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+      body:JSON.stringify({text,lang,char,speed:+$("speed").value})
+    });
     if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||"Could not create audio.")}
     if(lastUrl)URL.revokeObjectURL(lastUrl);
     lastUrl=URL.createObjectURL(await r.blob());
-    $("audio").src=lastUrl;$("dl").href=lastUrl;$("dl").download=char+".mp3";
-    $("out").style.display="block";$("audio").play().catch(()=>{});setMsg("");usage();
-  }catch(e){setMsg(e.message,true)}
-  $("go").disabled=false;
+    $("audio").src=lastUrl;
+    $("dl").href=lastUrl;
+    $("dl").download=`AwaazLab-${char}-${lang}.mp3`;
+    $("outTitle").textContent=`${char} · ${lang.toUpperCase()} (${text.length} chars)`;
+    $("out").style.display="block";
+    $("audio").play().catch(()=>{});
+    setMsg("Voice generated! Play or download MP3 below.");
+    usage();
+  }catch(e){
+    setMsg(e.name==="AbortError"?"Request timed out. Please try again.":e.message,true);
+  }finally{
+    clearTimeout(timer);
+    $("go").disabled=false;$("go").textContent=(SITE&&SITE.ctaLabel)||"Generate voice";
+  }
 };
 
 addEventListener("load",async()=>{
@@ -279,7 +473,10 @@ addEventListener("load",async()=>{
     if(c.url&&c.key&&window.supabase){
       sb=window.supabase.createClient(c.url.trim(),c.key.trim());
       session=(await sb.auth.getSession()).data.session;paintAuth();
-      sb.auth.onAuthStateChange((_e,sess)=>{session=sess;paintAuth()});
+      sb.auth.onAuthStateChange((ev,sess)=>{
+        session=sess;paintAuth();
+        if(ev==="PASSWORD_RECOVERY")$("resetDlg").showModal();
+      });
     }
   }catch(e){}
 });
