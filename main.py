@@ -29,8 +29,8 @@ ADMIN_EMAILS = {
 DEFAULT_SETTINGS: dict[str, Any] = {
     "brand": "AwaazLab",
     "logoMark": "अ",
-    "fontPair": "editorial",
-    "colors": {"plum": "#6b2d5c", "sun": "#f0a81c", "bg": "#f7f2f6"},
+    "fontPair": "modern",
+    "colors": {"plum": "#09090b", "sun": "#2563eb", "bg": "#ffffff"},
     "badge": "AI Voice Studio",
     "ctaLabel": "Generate voice",
     "banner": {"enabled": False, "text": "New Indian language voices are live!"},
@@ -104,7 +104,7 @@ class TTSRequest(BaseModel):
 
 
 class AdminUserPatch(BaseModel):
-    plan: Literal["free", "pro", "yearly"] | None = None
+    plan: str | None = None
     is_blocked: bool | None = None
     reset_quota: bool = False
 

@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import os
+import re
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
@@ -14,8 +15,6 @@ RAZORPAY_WEBHOOK_SECRET = "".join(os.getenv("RAZORPAY_WEBHOOK_SECRET", "").split
 SUPABASE_URL = "".join(os.getenv("SUPABASE_URL", "").split()).rstrip("/")
 SUPABASE_ANON_KEY = "".join(os.getenv("SUPABASE_ANON_KEY", "").split())
 SUPABASE_SERVICE_ROLE_KEY = "".join(os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").split())
-
-PLAN_PRICES_PAISE = {"pro": 9900, "yearly": 99900}
 
 
 class CreateOrderReq(BaseModel):
@@ -37,6 +36,27 @@ def sb_headers() -> dict[str, str]:
     }
 
 
+async def get_plan_amount_paise(plan_key: str) -> int:
+    defaults = {"pro": 9900, "yearly": 99900}
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.get(
+                f"{SUPABASE_URL}/rest/v1/site_settings",
+                params={"id": "eq.1", "select": "data"},
+                headers=sb_headers(),
+            )
+            if resp.status_code == 200 and resp.json():
+                plans = resp.json()[0]["data"].get("plans", {})
+                p = plans.get(plan_key)
+                if p:
+                    digits = re.sub(r"[^0-9]", "", str(p.get("price", "0")))
+                    if digits:
+                        return int(digits) * 100
+    except Exception:
+        pass
+    return defaults.get(plan_key, 0)
+
+
 async def get_auth_user(authorization: str = Header(default="")) -> dict:
     if not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Log in required before payment")
@@ -53,9 +73,9 @@ async def get_auth_user(authorization: str = Header(default="")) -> dict:
 
 @router.post("/create-order")
 async def create_razorpay_order(body: CreateOrderReq, user: dict = Depends(get_auth_user)):
-    amount = PLAN_PRICES_PAISE.get(body.plan)
-    if not amount:
-        raise HTTPException(status_code=400, detail="Invalid plan")
+    amount = await get_plan_amount_paise(body.plan)
+    if amount <= 0:
+        raise HTTPException(status_code=400, detail="Invalid or free plan")
     if not RAZORPAY_KEY_ID or not RAZORPAY_KEY_SECRET:
         raise HTTPException(status_code=500, detail="Razorpay keys not configured")
 
@@ -91,7 +111,7 @@ async def verify_razorpay_payment(body: VerifyPaymentReq, user: dict = Depends(g
     if not hmac.compare_digest(expected, body.razorpay_signature):
         raise HTTPException(status_code=400, detail="Invalid Razorpay signature")
 
-    amount_inr = PLAN_PRICES_PAISE.get(body.plan, 9900) // 100
+    amount_inr = (await get_plan_amount_paise(body.plan)) // 100
     async with httpx.AsyncClient(timeout=10.0) as client:
         await client.post(
             f"{SUPABASE_URL}/rest/v1/subscriptions",
