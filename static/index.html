@@ -94,7 +94,13 @@ input[type=range]{flex:1;accent-color:var(--sun)}
 .hist-item:last-child{border-bottom:0}
 
 h2.sec{font-size:26px;margin-bottom:14px}
-footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;display:flex;justify-content:space-between}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.footer-links{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.footer-links button{background:none;border:none;padding:0;font:inherit;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.footer-links button:hover{color:var(--ink)}
+.policy-body{max-height:60vh;overflow-y:auto;font-size:14px;line-height:1.65;color:var(--mute);padding-right:4px}
+.policy-body h4{color:var(--ink);margin:14px 0 4px;font-size:14px;font-weight:700}
+.policy-body p{margin:0 0 10px}
 
 dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(92vw,400px);box-shadow:0 24px 55px rgba(9,9,11,.2)}
 dialog::backdrop{background:rgba(9,9,11,.55)}
@@ -221,7 +227,16 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
 </section>
 </div>
 
-<footer><span id="footerText">© AwaazLab</span><a href="/admin" class="link">Admin</a></footer>
+<footer>
+  <span id="footerText">© AwaazLab</span>
+  <div class="footer-links">
+    <button type="button" onclick="openPolicy('contact')">Contact Us</button>
+    <button type="button" onclick="openPolicy('privacy')">Privacy Policy</button>
+    <button type="button" onclick="openPolicy('terms')">Terms &amp; Conditions</button>
+    <button type="button" onclick="openPolicy('refund')">Refund Policy</button>
+    <a href="/admin" class="link">Admin</a>
+  </div>
+</footer>
 </div>
 
 <!-- ATTRACTIVE LOGIN / OTP / FORGOT PASSWORD MODAL -->
@@ -253,6 +268,14 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
   </div>
 </dialog>
 
+
+<dialog id="policyDlg" style="max-width:540px">
+  <div class="dlg-head">
+    <h3 id="pTitle">Policy</h3>
+    <button type="button" class="close-x" id="pClose" aria-label="Close">✕</button>
+  </div>
+  <div id="pBody" class="policy-body"></div>
+</dialog>
 <dialog id="resetDlg">
   <div class="dlg-head">
     <h3>Set New Password</h3>
@@ -507,6 +530,47 @@ $("dGo").onclick=async()=>{
   }catch(err){$("dMsg").textContent=err.message}
   $("dGo").disabled=false;
 };
+
+
+const POLICIES={
+  contact:{
+    title:"Contact Us",
+    html:`<p>Have questions about plans, billing, or voice generation on <strong>AwaazLab</strong>?</p>
+    <h4>Support Details</h4>
+    <p><strong>Business Name:</strong> AwaazLab<br><strong>Website:</strong> https://awaazlabs.in<br><strong>Support Email:</strong> prathmeshchindhe2008@gmail.com<br><strong>Location:</strong> Pune, Maharashtra, India<br><strong>Support Hours:</strong> Monday to Saturday, 10:00 AM – 7:00 PM IST (Response within 24–48 hours)</p>`
+  },
+  privacy:{
+    title:"Privacy Policy",
+    html:`<p>AwaazLab ("we", "our") respects your privacy. This policy explains how we handle data on <strong>https://awaazlabs.in</strong>.</p>
+    <h4>1. Information We Collect</h4>
+    <p>When you sign up via Email or Google Sign-In, we collect your email address and basic profile identifier through Supabase Authentication, along with your text-to-speech usage count and generation history.</p>
+    <h4>2. Payments &amp; Voice Processing</h4>
+    <p>Payments are processed securely by Razorpay; we do not store your card, UPI, or bank credentials on our servers. Text submitted for speech synthesis is sent only to our voice providers to return your MP3 audio.</p>
+    <h4>3. Data Retention &amp; Deletion</h4>
+    <p>We do not sell your personal data. You can request account or history deletion anytime by emailing <strong>prathmeshchindhe2008@gmail.com</strong>.</p>`
+  },
+  terms:{
+    title:"Terms & Conditions",
+    html:`<p>By accessing or using <strong>AwaazLab</strong> (https://awaazlabs.in), you agree to these terms.</p>
+    <h4>1. Service &amp; Plans</h4>
+    <p>AwaazLab provides AI Text-to-Speech services in Indian languages. Daily character quotas, available voices, and pricing are displayed on the site and apply per active plan.</p>
+    <h4>2. Acceptable Use</h4>
+    <p>You may not use AwaazLab to generate deceptive impersonations, hate speech, harassment, illegal content, or automated spam. Accounts violating these rules may be suspended.</p>
+    <h4>3. Governing Law</h4>
+    <p>These terms are governed by the laws of India, with jurisdiction in Pune, Maharashtra.</p>`
+  },
+  refund:{
+    title:"Refund & Cancellation Policy",
+    html:`<p>AwaazLab offers digital SaaS subscriptions and daily character quotas that are provisioned immediately upon payment.</p>
+    <h4>1. Cancellations</h4>
+    <p>Plans do not auto-renew unless explicitly stated. You may stop using or renewing your plan at any time; active benefits continue until the end of the paid validity period.</p>
+    <h4>2. Refunds</h4>
+    <p>Refunds are issued within <strong>5–7 business days</strong> to your original payment method in cases of duplicate charges, failed transactions where your account was debited, or unresolved technical downtime within 7 days of purchase. Email <strong>prathmeshchindhe2008@gmail.com</strong> with your Razorpay Payment ID.</p>`
+  }
+};
+window.openPolicy=k=>{const p=POLICIES[k];if(!p)return;$("pTitle").textContent=p.title;$("pBody").innerHTML=p.html;$("policyDlg").showModal()};
+$("pClose").onclick=()=>$("policyDlg").close();
+$("policyDlg").onclick=e=>{if(e.target===$("policyDlg"))$("policyDlg").close()};
 
 $("rClose").onclick=()=>$("resetDlg").close();
 $("rSave").onclick=async()=>{
