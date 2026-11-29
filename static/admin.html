@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AwaazLab Admin Panel</title>
+<title>AwaazLab Deep Admin CMS</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Hind:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f7f2f6;--ink:#241a2b;--mute:#6f6377;--plum:#6b2d5c;--plum2:#4f1f44;--card:#fff;--line:#e6dbe4;--ok:#1e7e4f;--err:#b3261e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Hind,system-ui,sans-serif;line-height:1.5}
 h1,h2,h3{font-family:Fraunces,serif;margin:0}
-.wrap{max-width:980px;margin:0 auto;padding:20px 18px 60px}
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.wrap{max-width:1020px;margin:0 auto;padding:20px 18px 60px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi small{color:var(--mute);display:block;font-size:13px}
+.kpi b{font-family:Fraunces,serif;font-size:26px;color:var(--plum2)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.pane{display:none}.pane.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
-.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:600;background:var(--plum);color:#fff;cursor:pointer;text-decoration:none;font-size:14px}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:600;background:var(--plum);color:#fff;cursor:pointer;text-decoration:none;font-size:14px}
 .btn:hover{background:var(--plum2)}
 .btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--plum)}
-input,textarea,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;margin:6px 0 12px}
-label{font-weight:600;font-size:14px;display:block}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+input,textarea,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;margin:5px 0 12px}
+input[type=color]{height:38px;padding:2px}
+label{font-weight:600;font-size:13.5px;display:block}
 .grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .row-item{border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -26,15 +36,15 @@ label{font-weight:600;font-size:14px;display:block}
 #status{font-weight:600;min-height:22px;margin-top:8px}
 .ok{color:var(--ok)}.err{color:var(--err)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
     <div>
-      <h1 style="color:var(--plum2);font-size:28px">AwaazLab Admin CMS</h1>
-      <small style="color:var(--mute)">Edit anything below &amp; publish live to all visitors</small>
+      <h1 style="color:var(--plum2);font-size:28px">AwaazLab Deep Admin CMS</h1>
+      <small style="color:var(--mute)">Control design, voices, users, and Razorpay revenue live</small>
     </div>
     <div style="display:flex;gap:10px;align-items:center">
       <a class="btn ghost" href="/" target="_blank">View Live Site ↗</a>
@@ -42,61 +52,80 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
     </div>
   </nav>
 
-  <!-- Login Card -->
   <div class="card" id="loginCard" style="max-width:420px;margin:40px auto">
     <h2 style="margin-bottom:10px;color:var(--plum2)">Admin Login</h2>
     <form id="loginForm">
-      <label>Admin Email</label>
-      <input id="em" type="email" required placeholder="admin@example.com">
-      <label>Password</label>
-      <input id="pw" type="password" required placeholder="Password">
+      <label>Admin Email</label><input id="em" type="email" required>
+      <label>Password</label><input id="pw" type="password" required>
       <button class="btn" type="submit" style="width:100%">Log in to Admin Panel</button>
       <div id="loginMsg" class="err" style="margin-top:10px;font-size:14px"></div>
     </form>
   </div>
 
-  <!-- Dashboard -->
   <div id="dash" style="display:none">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-        <h2>1. Brand, Banner &amp; Hero</h2>
-        <button class="btn" id="publishBtn">Publish Live Changes</button>
+    <div class="kpis" id="kpis"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+      <div class="tabs" id="tabs">
+        <button class="tab" aria-selected="true" data-t="rev">Revenue &amp; Users</button>
+        <button class="tab" aria-selected="false" data-t="design">Design &amp; Theme</button>
+        <button class="tab" aria-selected="false" data-t="content">Content &amp; Voices</button>
       </div>
-      <div id="status"></div>
-      <div class="grid2">
-        <div><label>Brand Name</label><input id="f_brand"></div>
-        <div><label>Footer Text</label><input id="f_footer"></div>
+      <button class="btn" id="publishBtn">Publish Live Changes</button>
+    </div>
+    <div id="status"></div>
+
+    <div class="pane on" id="p-rev">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Razorpay Transactions</h3>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>Payment ID</th><th>Email</th><th>Plan</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="txBody"></tbody></table>
+        </div>
       </div>
-      <label class="chk"><input type="checkbox" id="f_banner_on"> Show Top Announcement Banner</label>
-      <input id="f_banner_text" placeholder="Banner announcement text...">
-      <div class="grid2">
-        <div><label>Hero Headline</label><input id="f_hero_title"></div>
-        <div><label>Hero Subtitle</label><input id="f_hero_sub"></div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">Registered Users &amp; Quotas</h3>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>User ID</th><th>Plan</th><th>Used</th><th>Blocked</th><th>Actions</th></tr></thead><tbody id="usersBody"></tbody></table>
+        </div>
       </div>
-      <div class="grid2">
-        <div><label>Default Hindi Sample</label><textarea id="f_hi" rows="2"></textarea></div>
-        <div><label>Default English Sample</label><textarea id="f_en" rows="2"></textarea></div>
+      <div class="card"><h3 style="margin-bottom:10px">Plans &amp; Limits</h3><div class="grid3" id="plansBox"></div></div>
+    </div>
+
+    <div class="pane" id="p-design">
+      <div class="card">
+        <h3>Brand, Colors &amp; Maintenance</h3>
+        <div class="grid3">
+          <div><label>Brand Name</label><input id="f_brand"></div>
+          <div><label>Logo Symbol</label><input id="f_mark" maxlength="3"></div>
+          <div><label>Font Style</label><select id="f_font"><option value="editorial">Editorial</option><option value="modern">Modern (Inter)</option><option value="classic">Classic Serif</option></select></div>
+          <div><label>Primary Color</label><input type="color" id="f_plum"></div>
+          <div><label>Accent Color</label><input type="color" id="f_sun"></div>
+          <div><label>Background</label><input type="color" id="f_bg"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="f_banner_on"> Show Announcement Banner</label>
+        <input id="f_banner_text">
+        <label class="chk"><input type="checkbox" id="f_maint_on"> Enable Maintenance Mode</label>
+        <input id="f_maint_msg">
+        <div class="grid3">
+          <label class="chk"><input type="checkbox" id="v_speed"> Show Speed Slider</label>
+          <label class="chk"><input type="checkbox" id="v_dl"> Show MP3 Download</label>
+          <label class="chk"><input type="checkbox" id="v_plans"> Show Plans Section</label>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <h2 style="margin-bottom:12px">2. Voices Control</h2>
-      <div class="grid3" id="voicesBox"></div>
-    </div>
-
-    <div class="card">
-      <h2 style="margin-bottom:12px">3. Plans &amp; Daily Limits</h2>
-      <div class="grid3" id="plansBox"></div>
-    </div>
-
-    <div class="card">
-      <h2 style="margin-bottom:12px">4. Users &amp; Quota Management</h2>
-      <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>User ID</th><th>Plan</th><th>Used Today</th><th>Date</th><th>Change Plan</th></tr></thead>
-          <tbody id="usersBody"></tbody>
-        </table>
+    <div class="pane" id="p-content">
+      <div class="card">
+        <h3>Hero &amp; Samples</h3>
+        <div class="grid2">
+          <div><label>Hero Title</label><input id="f_hero_title"></div>
+          <div><label>Hero Subtitle</label><input id="f_hero_sub"></div>
+          <div><label>Generate Button Text</label><input id="f_cta"></div>
+          <div><label>Footer Text</label><input id="f_footer"></div>
+          <div><label>Hindi Sample</label><textarea id="f_hi" rows="2"></textarea></div>
+          <div><label>English Sample</label><textarea id="f_en" rows="2"></textarea></div>
+        </div>
       </div>
+      <div class="card"><h3>Voices Control (Pitch in Hz)</h3><div class="grid3" id="voicesBox"></div></div>
     </div>
   </div>
 </div>
@@ -105,121 +134,138 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
 <script>
 const $=id=>document.getElementById(id);
 let sb=null,session=null,settings=null;
+function setStatus(m,ok=true){$("status").textContent=m;$("status").className=ok?"ok":"err"}
 
-function setStatus(msg,ok=true){$("status").textContent=msg;$("status").className=ok?"ok":"err"}
+$("tabs").onclick=e=>{
+  const b=e.target.closest(".tab");if(!b)return;
+  [...$("tabs").children].forEach(x=>x.setAttribute("aria-selected",String(x===b)));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t));
+};
 
 function renderEditor(s){
   settings=structuredClone(s);
-  $("f_brand").value=s.brand||"";
-  $("f_footer").value=s.footer||"";
-  $("f_banner_on").checked=Boolean(s.banner&&s.banner.enabled);
-  $("f_banner_text").value=(s.banner&&s.banner.text)||"";
-  $("f_hero_title").value=s.hero_title||"";
-  $("f_hero_sub").value=s.hero_subtitle||"";
-  $("f_hi").value=(s.samples&&s.samples.hi)||"";
-  $("f_en").value=(s.samples&&s.samples.en)||"";
-
+  $("f_brand").value=s.brand||"";$("f_mark").value=s.logoMark||"अ";$("f_font").value=s.fontPair||"editorial";
+  $("f_plum").value=(s.colors&&s.colors.plum)||"#6b2d5c";$("f_sun").value=(s.colors&&s.colors.sun)||"#f0a81c";$("f_bg").value=(s.colors&&s.colors.bg)||"#f7f2f6";
+  $("f_banner_on").checked=Boolean(s.banner&&s.banner.enabled);$("f_banner_text").value=(s.banner&&s.banner.text)||"";
+  $("f_maint_on").checked=Boolean(s.maintenance&&s.maintenance.enabled);$("f_maint_msg").value=(s.maintenance&&s.maintenance.message)||"";
+  $("v_speed").checked=!(s.visibility&&s.visibility.speed===false);$("v_dl").checked=!(s.visibility&&s.visibility.download===false);$("v_plans").checked=!(s.visibility&&s.visibility.plans===false);
+  $("f_hero_title").value=s.hero_title||"";$("f_hero_sub").value=s.hero_subtitle||"";
+  $("f_cta").value=s.ctaLabel||"Generate voice";$("f_footer").value=s.footer||"";
+  $("f_hi").value=(s.samples&&s.samples.hi)||"";$("f_en").value=(s.samples&&s.samples.en)||"";
   $("voicesBox").innerHTML=(s.voices||[]).map((v,i)=>`
     <div class="row-item">
       <label class="chk"><input type="checkbox" data-vi="${i}" class="v-on" ${v.enabled?"checked":""}> ${v.name}</label>
-      <input data-vi="${i}" class="v-desc" value="${v.desc}" placeholder="Tone">
+      <label>Tone</label><input data-vi="${i}" class="v-desc" value="${v.desc}">
+      <label>Pitch (Hz)</label><input type="number" data-vi="${i}" class="v-pitch" value="${v.pitch||0}">
     </div>`).join("");
-
   $("plansBox").innerHTML=Object.entries(s.plans||{}).map(([k,p])=>`
     <div class="row-item">
       <label class="chk"><input type="checkbox" data-pk="${k}" class="p-on" ${p.enabled!==false?"checked":""}> ${k.toUpperCase()}</label>
       <label>Price</label><input data-pk="${k}" class="p-price" value="${p.price}">
-      <label>Daily Char Limit</label><input type="number" data-pk="${k}" class="p-limit" value="${p.limit}">
-      <label>Button Text</label><input data-pk="${k}" class="p-cta" value="${p.cta||""}">
+      <label>Daily Limit</label><input type="number" data-pk="${k}" class="p-limit" value="${p.limit}">
     </div>`).join("");
 }
 
 async function loadAdminData(){
-  const meRes=await fetch("/api/me",{headers:{Authorization:"Bearer "+session.access_token}});
-  if(!meRes.ok){$("loginMsg").textContent="Session expired.";return}
-  const me=await meRes.json();
-  if(!me.is_admin){$("loginMsg").textContent="Access denied: this account is not an Admin.";return}
+  try{
+    const meRes=await fetch("/api/me",{headers:{Authorization:"Bearer "+session.access_token}});
+    if(!meRes.ok){const j=await meRes.json().catch(()=>({}));$("loginMsg").textContent=j.detail||`Error ${meRes.status}`;return}
+    const me=await meRes.json();
+    if(!me.is_admin){$("loginMsg").textContent="Access denied: not an Admin.";return}
+    $("loginCard").style.display="none";$("dash").style.display="block";$("logoutBtn").style.display="inline-block";
 
-  $("loginCard").style.display="none";
-  $("dash").style.display="block";
-  $("logoutBtn").style.display="inline-block";
-
-  const [sRes,uRes]=await Promise.all([
-    fetch("/api/settings"),
-    fetch("/api/admin/users",{headers:{Authorization:"Bearer "+session.access_token}})
-  ]);
-  renderEditor(await sRes.json());
-  if(uRes.ok){
-    const {users}=await uRes.json();
-    $("usersBody").innerHTML=users.map(u=>`
-      <tr>
-        <td style="font-family:monospace;font-size:12px">${u.user_id}</td>
-        <td><b>${u.plan.toUpperCase()}</b></td>
-        <td>${u.chars_used}</td>
-        <td>${u.usage_date}</td>
-        <td>
-          <select data-uid="${u.user_id}" class="u-plan">
-            <option value="free" ${u.plan==="free"?"selected":""}>Free</option>
-            <option value="pro" ${u.plan==="pro"?"selected":""}>Pro</option>
-            <option value="yearly" ${u.plan==="yearly"?"selected":""}>Yearly</option>
-          </select>
-        </td>
-      </tr>`).join("");
-  }
+    const [sRes,aRes]=await Promise.all([
+      fetch("/api/settings"),
+      fetch("/api/admin/analytics",{headers:{Authorization:"Bearer "+session.access_token}})
+    ]);
+    renderEditor(await sRes.json());
+    if(aRes.ok){
+      const a=await aRes.json();
+      $("kpis").innerHTML=`
+        <div class="kpi"><small>Total Users</small><b>${a.total_users}</b></div>
+        <div class="kpi"><small>Paid Subscribers</small><b>${a.paid_users}</b></div>
+        <div class="kpi"><small>Razorpay Revenue</small><b>₹${Number(a.total_revenue).toLocaleString()}</b></div>
+        <div class="kpi"><small>Transactions</small><b>${a.transactions.length}</b></div>`;
+      $("txBody").innerHTML=a.transactions.map(t=>`
+        <tr>
+          <td style="font-family:monospace;font-size:12px">${t.razorpay_payment_id||t.razorpay_order_id}</td>
+          <td>${t.user_email}</td><td><b>${t.plan.toUpperCase()}</b></td><td>₹${t.amount_inr}</td><td>${t.status}</td>
+          <td>${t.status==="captured"?`<button class="btn ghost sm ref-btn" data-pid="${t.razorpay_payment_id}">Refund</button>`:""}</td>
+        </tr>`).join("")||`<tr><td colspan="6">No Razorpay transactions yet.</td></tr>`;
+      $("usersBody").innerHTML=a.users.map(u=>`
+        <tr>
+          <td style="font-family:monospace;font-size:12px">${u.user_id}</td>
+          <td><b>${u.plan.toUpperCase()}</b></td><td>${u.chars_used}</td><td>${u.is_blocked?"Yes":"No"}</td>
+          <td style="display:flex;gap:6px">
+            <select data-uid="${u.user_id}" class="u-plan" style="width:auto;margin:0;padding:4px">
+              <option value="free" ${u.plan==="free"?"selected":""}>Free</option>
+              <option value="pro" ${u.plan==="pro"?"selected":""}>Pro</option>
+              <option value="yearly" ${u.plan==="yearly"?"selected":""}>Yearly</option>
+            </select>
+            <button class="btn ghost sm u-rst" data-uid="${u.user_id}">Reset</button>
+            <button class="btn ghost sm u-blk" data-uid="${u.user_id}" data-b="${!u.is_blocked}">${u.is_blocked?"Unblock":"Block"}</button>
+          </td>
+        </tr>`).join("");
+    }
+  }catch(e){$("loginMsg").textContent="Error: "+e.message}
 }
 
-$("usersBody").addEventListener("change",async e=>{
-  const sel=e.target.closest(".u-plan");if(!sel)return;
-  const r=await fetch(`/api/admin/users/${sel.dataset.uid}`,{
-    method:"PATCH",
-    headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
-    body:JSON.stringify({plan:sel.value})
-  });
-  setStatus(r.ok?"User plan updated live!":"Failed to update user plan.",r.ok);
-});
+$("txBody").onclick=async e=>{
+  const b=e.target.closest(".ref-btn");if(!b)return;
+  await fetch(`/api/admin/refund/${b.dataset.pid}`,{method:"POST",headers:{Authorization:"Bearer "+session.access_token}});
+  setStatus("Refunded & reverted user to Free.");loadAdminData();
+};
+$("usersBody").onchange=async e=>{
+  const s=e.target.closest(".u-plan");if(!s)return;
+  await fetch(`/api/admin/users/${s.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({plan:s.value})});
+  setStatus("Plan updated live!");loadAdminData();
+};
+$("usersBody").onclick=async e=>{
+  const r=e.target.closest(".u-rst");
+  if(r){await fetch(`/api/admin/users/${r.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({reset_quota:true})});setStatus("Quota reset!");loadAdminData();return}
+  const b=e.target.closest(".u-blk");
+  if(b){await fetch(`/api/admin/users/${b.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({is_blocked:b.dataset.b==="true"})});setStatus("User status updated!");loadAdminData()}
+};
 
 $("publishBtn").onclick=async()=>{
-  settings.brand=$("f_brand").value.trim();
-  settings.footer=$("f_footer").value.trim();
+  settings.brand=$("f_brand").value.trim();settings.logoMark=$("f_mark").value.trim();settings.fontPair=$("f_font").value;
+  settings.colors={plum:$("f_plum").value,sun:$("f_sun").value,bg:$("f_bg").value};
   settings.banner={enabled:$("f_banner_on").checked,text:$("f_banner_text").value.trim()};
-  settings.hero_title=$("f_hero_title").value.trim();
-  settings.hero_subtitle=$("f_hero_sub").value.trim();
-  settings.samples={hi:$("f_hi").value,en:$("f_en").value};
-
+  settings.maintenance={enabled:$("f_maint_on").checked,message:$("f_maint_msg").value.trim()};
+  settings.visibility={speed:$("v_speed").checked,download:$("v_dl").checked,plans:$("v_plans").checked};
+  settings.hero_title=$("f_hero_title").value.trim();settings.hero_subtitle=$("f_hero_sub").value.trim();
+  settings.ctaLabel=$("f_cta").value.trim();settings.footer=$("f_footer").value.trim();
+  settings.samples={...(settings.samples||{}),hi:$("f_hi").value,en:$("f_en").value};
   document.querySelectorAll(".v-on").forEach(el=>{settings.voices[+el.dataset.vi].enabled=el.checked});
   document.querySelectorAll(".v-desc").forEach(el=>{settings.voices[+el.dataset.vi].desc=el.value.trim()});
+  document.querySelectorAll(".v-pitch").forEach(el=>{settings.voices[+el.dataset.vi].pitch=Number(el.value)||0});
   document.querySelectorAll(".p-on").forEach(el=>{settings.plans[el.dataset.pk].enabled=el.checked});
   document.querySelectorAll(".p-price").forEach(el=>{settings.plans[el.dataset.pk].price=el.value.trim()});
   document.querySelectorAll(".p-limit").forEach(el=>{settings.plans[el.dataset.pk].limit=Number(el.value)||500});
-  document.querySelectorAll(".p-cta").forEach(el=>{settings.plans[el.dataset.pk].cta=el.value.trim()});
-
   setStatus("Publishing...");
-  const r=await fetch("/api/admin/settings",{
-    method:"PUT",
-    headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
-    body:JSON.stringify(settings)
-  });
-  if(r.ok)setStatus("Published live! Refresh the main site to see changes immediately.");
-  else{const j=await r.json().catch(()=>({}));setStatus(j.detail||"Publish failed.",false)}
+  const r=await fetch("/api/admin/settings",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(settings)});
+  setStatus(r.ok?"Published live! All visitors will see changes immediately.":"Publish failed.",r.ok);
 };
 
 $("loginForm").onsubmit=async e=>{
-  e.preventDefault();
-  $("loginMsg").textContent="";
-  const r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
-  if(r.error){$("loginMsg").textContent=r.error.message;return}
-  session=r.data.session;loadAdminData();
+  e.preventDefault();$("loginMsg").textContent="Logging in...";
+  try{
+    if(!sb)throw new Error("Supabase not initialized.");
+    const r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+    if(r.error){$("loginMsg").textContent=r.error.message;return}
+    session=r.data.session;await loadAdminData();
+  }catch(err){$("loginMsg").textContent=err.message}
 };
-
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
 
 addEventListener("load",async()=>{
-  const c=await fetch("/config").then(r=>r.json());
-  if(c.url&&c.key){
-    sb=supabase.createClient(c.url,c.key);
-    session=(await sb.auth.getSession()).data.session;
-    if(session)loadAdminData();
-  }
+  try{
+    const c=await fetch("/config").then(r=>r.json());
+    if(c.url&&c.key&&window.supabase){
+      sb=window.supabase.createClient(c.url.trim(),c.key.trim());
+      session=(await sb.auth.getSession()).data.session;if(session)loadAdminData();
+    }
+  }catch(e){$("loginMsg").textContent=e.message}
 });
 </script>
 </body>

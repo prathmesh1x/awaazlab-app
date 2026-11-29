@@ -3,33 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AwaazLab — Natural Hindi &amp; English AI Voices</title>
+<title>AwaazLab — Natural Indian AI Voices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Hind:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
-:root{--bg:#f7f2f6;--ink:#241a2b;--mute:#6f6377;--plum:#6b2d5c;--plum2:#4f1f44;--sun:#f0a81c;--card:#fff;--line:#e6dbe4}
+:root{--bg:#f7f2f6;--ink:#241a2b;--mute:#6f6377;--plum:#6b2d5c;--plum2:#4f1f44;--sun:#f0a81c;--card:#fff;--line:#e6dbe4;--fh:Fraunces,Georgia,serif;--fb:Hind,system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Hind,system-ui,sans-serif;line-height:1.55}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0}
-button{font:inherit;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.55}
+h1,h2,h3{font-family:var(--fh);line-height:1.15;margin:0}
+button,select{font:inherit}
+button{cursor:pointer}
 .banner{display:none;background:var(--plum);color:#fff;text-align:center;padding:8px 14px;font-size:14px;font-weight:600}
+.maint{display:none;max-width:520px;margin:48px auto;background:var(--card);border:2px solid var(--sun);border-radius:18px;padding:32px;text-align:center}
 .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
 nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:10px;flex-wrap:wrap}
-.logo{font-family:Fraunces,serif;font-weight:700;font-size:22px;color:var(--plum)}
-.nav-r{display:flex;align-items:center;gap:10px;font-size:14px}
+.logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--fh);font-weight:700;font-size:22px;color:var(--plum)}
+.mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--plum),var(--sun));color:#fff;display:grid;place-items:center;font-size:15px}
+.nav-r{display:flex;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
 .btn{border:0;border-radius:10px;padding:10px 18px;font-weight:600;background:var(--plum);color:#fff;text-decoration:none}
 .btn:hover:not(:disabled){background:var(--plum2)}
 .btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--plum)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .hero{display:grid;gap:26px;padding:22px 0 40px}
-@media(min-width:860px){.hero{grid-template-columns:1fr 1.15fr;align-items:center;padding:48px 0 64px}}
+@media(min-width:860px){.hero{grid-template-columns:1fr 1.15fr;align-items:start;padding:42px 0 56px}}
 .hero h1{font-size:clamp(32px,6vw,52px);color:var(--plum2)}
-.hero p{color:var(--mute);font-size:18px;max-width:34ch;margin:14px 0 0}
+.hero p{color:var(--mute);font-size:18px;max-width:36ch;margin:14px 0 0}
 .tool{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(107,45,92,.1)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.seg button,.voice{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 6px;color:var(--ink)}
-.seg button[aria-pressed=true],.voice[aria-pressed=true]{border-color:var(--plum);background:#f4e8f1;font-weight:600}
+.langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.langs button,.voice{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 6px;color:var(--ink)}
+.langs button[aria-pressed=true],.voice[aria-pressed=true]{border-color:var(--plum);background:#f4e8f1;font-weight:600}
 .voices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .voice small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 textarea,dialog,dialog input{background:var(--card);color:var(--ink)}
@@ -41,12 +45,14 @@ input[type=range]{flex:1;accent-color:var(--plum)}
 #msg.err{color:#b3261e}
 #out{display:none;margin-top:12px}
 #out audio{width:100%}
-.plans{display:grid;gap:14px;padding-bottom:56px}
+.plans{display:grid;gap:14px;padding-bottom:44px}
 @media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .plan.best{border:2px solid var(--plum)}
-.plan b{font-family:Fraunces,serif;font-size:30px;color:var(--plum2)}
+.plan b{font-family:var(--fh);font-size:30px;color:var(--plum2)}
 .plan ul{padding-left:18px;color:var(--mute);margin:10px 0 16px}
+.hist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:44px;display:none}
+.hist-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 h2.sec{font-size:30px;margin-bottom:16px}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;display:flex;justify-content:space-between}
 dialog{border:0;border-radius:16px;padding:22px;width:min(92vw,380px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -59,7 +65,7 @@ dialog input{width:100%;border:1.5px solid var(--line);border-radius:10px;paddin
 <div class="banner" id="banner"></div>
 <div class="wrap">
 <nav>
-  <span class="logo" id="brandName">AwaazLab</span>
+  <span class="logo"><span class="mark" id="logoMark">अ</span><span id="brandName">AwaazLab</span></span>
   <div class="nav-r">
     <span id="who"></span>
     <a class="btn ghost" id="adminLink" href="/admin" style="display:none">Admin Panel</a>
@@ -67,27 +73,46 @@ dialog input{width:100%;border:1.5px solid var(--line);border-radius:10px;paddin
   </div>
 </nav>
 
+<div class="maint" id="maintBox">
+  <h2 style="color:var(--plum2);margin-bottom:8px">Maintenance Mode</h2>
+  <p id="maintMsg" style="color:var(--mute)"></p>
+</div>
+
+<div id="mainBody">
 <header class="hero">
   <div>
     <h1 id="heroTitle">Type your text. Hear a natural voice.</h1>
-    <p id="heroSub">Six voices in Hindi and English. Generate, listen, and download as MP3.</p>
+    <p id="heroSub">Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali.</p>
   </div>
   <div class="tool">
-    <div class="seg" id="lang">
+    <div class="langs" id="lang">
       <button aria-pressed="true" data-v="hi">Hindi</button>
       <button aria-pressed="false" data-v="en">English</button>
+      <button aria-pressed="false" data-v="mr">Marathi</button>
+      <button aria-pressed="false" data-v="gu">Gujarati</button>
+      <button aria-pressed="false" data-v="ta">Tamil</button>
+      <button aria-pressed="false" data-v="bn">Bengali</button>
     </div>
     <div class="voices" id="voices"></div>
     <textarea id="text" maxlength="10000" aria-label="Text to convert"></textarea>
-    <div class="row"><span>Speed</span><input type="range" id="speed" min="-40" max="40" value="0"></div>
+    <div class="row" id="speedRow"><span>Speed</span><input type="range" id="speed" min="-40" max="40" value="0"></div>
     <button class="btn go" id="go">Generate voice</button>
     <div id="msg" role="status"></div>
     <div id="out"><audio id="audio" controls></audio><br><a id="dl" class="btn ghost" style="display:inline-block;margin-top:8px" download="voice.mp3">Download MP3</a></div>
   </div>
 </header>
 
-<h2 class="sec">Plans</h2>
-<section class="plans" id="plans"></section>
+<div id="plansWrap">
+  <h2 class="sec">Plans</h2>
+  <section class="plans" id="plans"></section>
+</div>
+
+<section class="hist" id="histBox">
+  <h3 style="margin-bottom:10px;color:var(--plum2)">Your Recent Generations</h3>
+  <div id="histList"></div>
+</section>
+</div>
+
 <footer><span id="footerText">© AwaazLab</span><a href="/admin" class="link">Admin</a></footer>
 </div>
 
@@ -104,29 +129,45 @@ dialog input{width:100%;border:1.5px solid var(--line);border-radius:10px;paddin
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let SITE=null,lang="hi",char="Rohan",sb=null,session=null,signup=false,lastUrl=null;
+let SITE=null,ME=null,lang="hi",char="Rohan",sb=null,session=null,signup=false,lastUrl=null;
 
 function applySite(s){
   SITE=s;
+  const r=document.documentElement.style;
+  if(s.colors){r.setProperty("--plum",s.colors.plum||"#6b2d5c");r.setProperty("--sun",s.colors.sun||"#f0a81c");r.setProperty("--bg",s.colors.bg||"#f7f2f6")}
+  if(s.fontPair==="modern"){r.setProperty("--fh","Inter,sans-serif");r.setProperty("--fb","Inter,sans-serif")}
+  else if(s.fontPair==="classic"){r.setProperty("--fh","Georgia,serif");r.setProperty("--fb","Georgia,serif")}
+  else{r.setProperty("--fh","Fraunces,Georgia,serif");r.setProperty("--fb","Hind,sans-serif")}
   document.title=s.brand;
   $("brandName").textContent=s.brand;
+  $("logoMark").textContent=s.logoMark||"अ";
   $("heroTitle").textContent=s.hero_title;
   $("heroSub").textContent=s.hero_subtitle;
+  $("go").textContent=s.ctaLabel||"Generate voice";
   $("footerText").textContent=s.footer;
-  if(s.banner&&s.banner.enabled){$("banner").style.display="block";$("banner").textContent=s.banner.text}
-  else{$("banner").style.display="none"}
-  const activeVoices=(s.voices||[]).filter(v=>v.enabled);
-  if(activeVoices.length&&!activeVoices.some(v=>v.name===char))char=activeVoices[0].name;
-  $("voices").innerHTML=activeVoices.map(v=>`<button class="voice" aria-pressed="${v.name===char}" data-n="${v.name}">${v.name}<small>${v.desc}</small></button>`).join("");
-  if(!$("text").value.trim())$("text").value=(s.samples&&s.samples[lang])||"";
-  const planEntries=Object.entries(s.plans||{}).filter(([,p])=>p.enabled!==false);
-  $("plans").innerHTML=planEntries.map(([k,p])=>`
-    <div class="plan ${k==='pro'?'best':''}">
+  $("speedRow").style.display=(s.visibility&&s.visibility.speed===false)?"none":"flex";
+  $("dl").style.display=(s.visibility&&s.visibility.download===false)?"none":"inline-block";
+  $("plansWrap").style.display=(s.visibility&&s.visibility.plans===false)?"none":"block";
+  if(s.maintenance&&s.maintenance.enabled){$("maintBox").style.display="block";$("mainBody").style.display="none";$("maintMsg").textContent=s.maintenance.message||""}
+  else{$("maintBox").style.display="none";$("mainBody").style.display="block"}
+  if(s.banner&&s.banner.enabled){$("banner").style.display="block";$("banner").textContent=s.banner.text}else{$("banner").style.display="none"}
+
+  const active=(s.voices||[]).filter(v=>v.enabled);
+  if(active.length&&!active.some(v=>v.name===char))char=active[0].name;
+  $("voices").innerHTML=active.map(v=>`<button class="voice" aria-pressed="${v.name===char}" data-n="${v.name}">${v.name}<small>${v.desc}</small></button>`).join("");
+  if(!$("text").value.trim()&&s.samples)$("text").value=s.samples[lang]||"";
+
+  $("plans").innerHTML=Object.entries(s.plans||{}).filter(([,p])=>p.enabled!==false).map(([k,p])=>{
+    const isCurrent=ME&&ME.plan===k;
+    return `<div class="plan ${k==='pro'?'best':''}">
       <h3>${p.name}</h3>
       <b>${p.price}<small>${p.period||''}</small></b>
-      <ul><li>${Number(p.limit).toLocaleString()} characters per day</li><li>Active AI voices</li><li>MP3 download</li></ul>
-      <button class="btn ${k==='pro'?'':'ghost'}" disabled>${p.cta||'Available'}</button>
-    </div>`).join("");
+      <ul><li>${Number(p.limit).toLocaleString()} characters per day</li><li>All 6 Indian languages</li><li>MP3 download</li></ul>
+      ${k==="free"
+        ? `<button class="btn ghost" disabled>${isCurrent?"Current Plan":"Free Tier"}</button>`
+        : `<button class="btn ${k==='pro'?'':'ghost'} pay-btn" data-plan="${k}" ${isCurrent?"disabled":""}>${isCurrent?"Active Plan":"Upgrade via Razorpay"}</button>`}
+    </div>`;
+  }).join("");
 }
 
 $("voices").onclick=e=>{const b=e.target.closest(".voice");if(!b)return;char=b.dataset.n;applySite(SITE)};
@@ -134,16 +175,67 @@ $("lang").onclick=e=>{const b=e.target.closest("button");if(!b)return;lang=b.dat
   [...$("lang").children].forEach(x=>x.setAttribute("aria-pressed",x===b));
   if(SITE&&SITE.samples)$("text").value=SITE.samples[lang]||""};
 
+$("plans").onclick=async e=>{
+  const b=e.target.closest(".pay-btn");if(!b)return;
+  if(!session){setMsg("Log in first to upgrade your plan.",true);openDlg(false);return}
+  const plan=b.dataset.plan;
+  b.disabled=true;setMsg("Creating Razorpay order...");
+  try{
+    const ordRes=await fetch("/api/payments/create-order",{
+      method:"POST",
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+      body:JSON.stringify({plan})
+    });
+    const ord=await ordRes.json();
+    if(!ordRes.ok)throw new Error(ord.detail||"Order creation failed");
+    const rzp=new Razorpay({
+      key:ord.key_id,
+      amount:ord.amount,
+      currency:ord.currency,
+      name:SITE.brand||"AwaazLab",
+      description:`${plan.toUpperCase()} Plan`,
+      order_id:ord.order_id,
+      prefill:{email:ord.email},
+      handler:async function(res){
+        const vRes=await fetch("/api/payments/verify",{
+          method:"POST",
+          headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
+          body:JSON.stringify({plan,...res})
+        });
+        if(vRes.ok){setMsg(`Upgraded to ${plan.toUpperCase()}! Enjoy 10,000 chars/day.`);usage()}
+        else setMsg("Payment verification failed.",true);
+      }
+    });
+    rzp.open();setMsg("");
+  }catch(err){setMsg(err.message,true)}
+  b.disabled=false;
+};
+
 function setMsg(t,err){$("msg").textContent=t;$("msg").className=err?"err":""}
+async function loadHistory(){
+  if(!session){$("histBox").style.display="none";return}
+  try{
+    const r=await fetch("/api/history",{headers:{Authorization:"Bearer "+session.access_token}});
+    if(r.ok){
+      const {items}=await r.json();
+      if(items&&items.length){
+        $("histBox").style.display="block";
+        $("histList").innerHTML=items.map(i=>`<div class="hist-item"><span><b>${i.voice}</b> (${i.lang.toUpperCase()}) — ${i.preview}</span><span style="color:var(--mute)">${i.chars} chars</span></div>`).join("");
+      }
+    }
+  }catch(e){}
+}
 async function usage(){
-  if(!session){$("who").textContent="";$("adminLink").style.display="none";return}
+  if(!session){ME=null;$("who").textContent="";$("adminLink").style.display="none";$("histBox").style.display="none";if(SITE)applySite(SITE);return}
   $("who").textContent=session.user.email;
   try{
     const r=await fetch("/api/me",{headers:{Authorization:"Bearer "+session.access_token}});
     if(r.ok){
-      const m=await r.json();
-      $("who").textContent=`${m.plan.toUpperCase()}: ${Math.max(m.limit-m.used,0)} of ${m.limit} left`;
-      $("adminLink").style.display=m.is_admin?"inline-block":"none";
+      ME=await r.json();
+      $("who").textContent=`${ME.plan.toUpperCase()}: ${Math.max(ME.limit-ME.used,0)} of ${ME.limit} left`;
+      $("adminLink").style.display=ME.is_admin?"inline-block":"none";
+      if(SITE)applySite(SITE);
+      loadHistory();
     }
   }catch(e){}
 }
@@ -156,8 +248,7 @@ $("dSwap").onclick=()=>openDlg(!signup);
 $("dClose").onclick=()=>$("dlg").close();
 $("dGo").onclick=async()=>{
   if(!sb){$("dMsg").textContent="Login is not configured.";return}
-  const email=$("em").value.trim(),password=$("pw").value;
-  $("dGo").disabled=true;
+  const email=$("em").value.trim(),password=$("pw").value;$("dGo").disabled=true;
   const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
   $("dGo").disabled=false;
   if(r.error){$("dMsg").textContent=r.error.message;return}
@@ -185,8 +276,8 @@ addEventListener("load",async()=>{
   try{
     const [s,c]=await Promise.all([fetch("/api/settings").then(r=>r.json()),fetch("/config").then(r=>r.json())]);
     applySite(s);
-    if(c.url&&c.key){
-      sb=supabase.createClient(c.url,c.key);
+    if(c.url&&c.key&&window.supabase){
+      sb=window.supabase.createClient(c.url.trim(),c.key.trim());
       session=(await sb.auth.getSession()).data.session;paintAuth();
       sb.auth.onAuthStateChange((_e,sess)=>{session=sess;paintAuth()});
     }
