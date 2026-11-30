@@ -1,5 +1,6 @@
 import base64
 import io
+import json
 import os
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -480,8 +481,13 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
         gr = await client.post(gem_url, json=payload)
     if gr.status_code >= 400:
         raise HTTPException(502, f"Zara error ({gr.status_code})")
-    raw_txt = gr.json()["candidates"][0]["content"]["parts"][0]["text"]
-    parsed = json.loads(raw_txt)
+    try:
+        raw_txt = gr.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        if raw_txt.startswith("```"):
+            raw_txt = raw_txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+        parsed = json.loads(raw_txt)
+    except Exception:
+        parsed = {"reply": gr.text[:300]}
     updated = False
 
     patch = parsed.get("settings_patch") or {}
