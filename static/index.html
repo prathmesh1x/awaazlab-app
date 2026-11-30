@@ -182,10 +182,10 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
     <div class="voices" id="voices">
       <button type="button" class="voice" data-n="Arjun" aria-pressed="true"><strong>Arjun</strong><small>deep</small></button>
       <button type="button" class="voice" data-n="Rohan" aria-pressed="false"><strong>Rohan</strong><small>neutral</small></button>
-      <button type="button" class="voice" data-n="Kabir" aria-pressed="false"><span class="pro-tag">🔒 PRO</span><strong>Kabir</strong><small>energetic</small></button>
+      <button type="button" class="voice" data-n="Kabir" aria-pressed="false"><span class="lock-tag">🔒 PRO</span><strong>Kabir</strong><small>energetic</small></button>
       <button type="button" class="voice" data-n="Priya" aria-pressed="false"><strong>Priya</strong><small>sweet</small></button>
       <button type="button" class="voice" data-n="Ananya" aria-pressed="false"><strong>Ananya</strong><small>lively</small></button>
-      <button type="button" class="voice" data-n="Meera" aria-pressed="false"><span class="pro-tag">🔒 PRO</span><strong>Meera</strong><small>calm</small></button>
+      <button type="button" class="voice" data-n="Meera" aria-pressed="false"><span class="lock-tag">🔒 PRO</span><strong>Meera</strong><small>calm</small></button>
     </div>
 
     <div class="chips" id="presets">
@@ -522,7 +522,7 @@ async function usage(){
     $("demoStatusPill").textContent="1 Free Demo Available";
     if(SITE)applySite(SITE);return;
   }
-  $("who").style.display="inline-block";$("who").textContent=session.user.email;
+  $("who").style.display="inline-block";if(!$("who").textContent)$("who").textContent="Loading...";
   try{
     const r=await fetch("/api/me",{headers:{Authorization:"Bearer "+session.access_token}});
     if(r.ok){
@@ -681,7 +681,7 @@ addEventListener("load",async()=>{
     if(c.url&&c.key&&window.supabase){
       sb=window.supabase.createClient(c.url.trim(),c.key.trim());
       session=(await sb.auth.getSession()).data.session;paintAuth();
-      sb.auth.onAuthStateChange((ev,sess)=>{session=sess;paintAuth();if(ev==="PASSWORD_RECOVERY")$("resetDlg").showModal()});
+      sb.auth.onAuthStateChange((ev,sess)=>{if(ev==="PASSWORD_RECOVERY")$("resetDlg").showModal();const same=(session&&sess&&session.access_token===sess.access_token)||(!session&&!sess);if(same)return;session=sess;paintAuth()});
     }
   }catch(e){}
 });
