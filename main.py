@@ -472,15 +472,28 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
         '"user_action": {optional: {"email": "...", "plan": "free|creator|pro", "reset_quota": bool, "reset_demo": bool, "blocked": bool}}}. '
         f"Current live state: {json.dumps(summary, ensure_ascii=False)}"
     )
-    gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": sys_prompt + "\n\nAdmin command: " + req.command}]}],
         "generationConfig": {"responseMimeType": "application/json"},
     }
+    gr = None
     async with httpx.AsyncClient(timeout=30) as client:
-        gr = await client.post(gem_url, json=payload)
-    if gr.status_code >= 400:
-        raise HTTPException(502, f"Zara error ({gr.status_code})")
+        for model_id in ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash"):
+            gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
+            gr = await client.post(gem_url, json=payload)
+            if gr.status_code != 404:
+                break
+        if gr is not None and gr.status_code == 404:
+            mlist = await client.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}")
+            if mlist.status_code == 200:
+                for m in mlist.json().get("models", []):
+                    if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", ""):
+                        gem_url = f"https://generativelanguage.googleapis.com/v1beta/{m['name']}:generateContent?key={GEMINI_API_KEY}"
+                        gr = await client.post(gem_url, json=payload)
+                        if gr.status_code < 400:
+                            break
+    if gr is None or gr.status_code >= 400:
+        raise HTTPException(502, f"Zara error ({gr.status_code if gr else 500}): {gr.text[:140] if gr else ''}")
     try:
         raw_txt = gr.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
         if raw_txt.startswith("```"):
