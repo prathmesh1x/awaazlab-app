@@ -481,7 +481,7 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
         for model_id in ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash"):
             gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
             gr = await client.post(gem_url, json=payload)
-            if gr.status_code != 404:
+            if gr.status_code < 400:
                 break
         if gr is not None and gr.status_code == 404:
             mlist = await client.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}")
