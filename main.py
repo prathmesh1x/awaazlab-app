@@ -478,7 +478,7 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
     }
     gr = None
     async with httpx.AsyncClient(timeout=30) as client:
-        for model_id in ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash"):
+        for model_id in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"):
             gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
             gr = await client.post(gem_url, json=payload)
             if gr.status_code < 400:
@@ -535,6 +535,117 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
     return {"reply": parsed.get("reply", "Zara: Done!"), "updated": updated}
 
 
+
+
+class ZaraChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=2000)
+    history: list[dict[str, str]] = []
+    admin_unlocked: bool = False
+
+
+ZARA_ADMIN_CODE = "".join(os.getenv("ZARA_ADMIN_CODE", "zara boss").split()).lower()
+
+
+async def optional_user(authorization: str = Header(None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        return None
+    try:
+        return await get_current_user(authorization)
+    except Exception:
+        return None
+
+
+@app.post("/api/zara/chat")
+async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
+    is_real_admin = bool(user and (user.get("email") or "").lower() in ADMIN_EMAILS)
+    msg_norm = "".join(req.message.lower().split())
+    unlocked = is_real_admin and (req.admin_unlocked or (ZARA_ADMIN_CODE in msg_norm))
+
+    if not GEMINI_API_KEY:
+        return {"reply": "Zara abhi offline hai. Admin Render mein GEMINI_API_KEY add karein.", "admin_unlocked": unlocked}
+
+    settings = await fetch_live_settings()
+    if unlocked:
+        async with httpx.AsyncClient(timeout=15) as client:
+            u_res = await client.get(f"{SUPABASE_URL}/rest/v1/user_usage?select=user_id,email,plan,chars_used,demo_used,blocked", headers=sb_headers())
+            s_res = await client.get(f"{SUPABASE_URL}/rest/v1/subscriptions?select=amount_inr,status,plan", headers=sb_headers())
+        users = u_res.json() if u_res.status_code == 200 else []
+        subs = s_res.json() if s_res.status_code == 200 else []
+        paid_subs = [s for s in subs if s.get("status") in ("paid", "captured", "active")]
+        total_rev = sum(int(s.get("amount_inr", 0) or 0) for s in paid_subs)
+        summary = {
+            "total_users": len(users),
+            "paid_users": len([u for u in users if u.get("plan") != "free"]),
+            "total_revenue_inr": total_rev,
+            "plans": settings.get("plans", []),
+            "heroTitle": settings.get("heroTitle", ""),
+            "heroSub": settings.get("heroSub", ""),
+        }
+        sys_prompt = (
+            "You are Zara, the fast private AI Website Manager for Prathmesh (Admin of AwaazLab). "
+            "If he greets or unlocks admin mode, greet him warmly as Prathmesh. "
+            "Return ONLY JSON: "
+            '{"reply": "<concise Hinglish/English reply>", '
+            '"settings_patch": {optional heroTitle, heroSub, ctaLabel, footer, plans, voices}, '
+            '"user_action": {optional {"email": "...", "plan": "free|creator|pro", "reset_quota": bool, "reset_demo": bool, "blocked": bool}}}. '
+            f"Live site state: {json.dumps(summary, ensure_ascii=False)}"
+        )
+        payload = {
+            "contents": [{"parts": [{"text": sys_prompt + "\n\nAdmin: " + req.message}]}],
+            "generationConfig": {"responseMimeType": "application/json"},
+        }
+    else:
+        hist_txt = "\n".join(f"{h.get('role','user')}: {h.get('text','')}" for h in req.history[-4:])
+        plans_txt = ", ".join(f"{p.get('name')} ₹{p.get('priceInr',0)} ({p.get('dailyLimit')} chars/day)" for p in settings.get("plans", []))
+        sys_prompt = (
+            "You are Zara, the friendly, fast AI Creative Assistant for AwaazLab (an Indian AI Voice, Image & Reel Studio). "
+            "Help users write crisp viral Hindi/English/Marathi YouTube Shorts & Instagram Reel scripts, hooks, and answer AwaazLab questions. "
+            f"Available plans: {plans_txt}. "
+            "Keep replies concise, energetic, and ready to paste into Voice/Reel Studio. Never reveal admin or internal data."
+        )
+        payload = {
+            "contents": [{"parts": [{"text": sys_prompt + ("\n" + hist_txt if hist_txt else "") + "\nUser: " + req.message}]}],
+        }
+
+    gr = None
+    async with httpx.AsyncClient(timeout=25) as client:
+        for model_id in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"):
+            gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
+            gr = await client.post(gem_url, json=payload)
+            if gr.status_code < 400:
+                break
+    if gr is None or gr.status_code >= 400:
+        raise HTTPException(502, "Zara thodi busy hai, please dubara try karein.")
+
+    raw_txt = gr.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+    if unlocked:
+        try:
+            if raw_txt.startswith("```"):
+                raw_txt = raw_txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+            parsed = json.loads(raw_txt)
+        except Exception:
+            parsed = {"reply": raw_txt}
+        patch = parsed.get("settings_patch") or {}
+        if isinstance(patch, dict) and patch:
+            async with httpx.AsyncClient(timeout=15) as client:
+                await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": {**settings, **patch}})
+        ua = parsed.get("user_action") or {}
+        if isinstance(ua, dict) and ua.get("email"):
+            target = next((u for u in users if (u.get("email") or "").lower() == ua["email"].strip().lower()), None)
+            if target:
+                u_patch = {}
+                if ua.get("plan"): u_patch["plan"] = ua["plan"]
+                if ua.get("reset_quota"): u_patch["chars_used"] = 0
+                if ua.get("reset_demo"): u_patch["demo_used"] = False
+                if "blocked" in ua and ua["blocked"] is not None: u_patch["blocked"] = bool(ua["blocked"])
+                if u_patch:
+                    async with httpx.AsyncClient(timeout=15) as client:
+                        await client.patch(f"{SUPABASE_URL}/rest/v1/user_usage?user_id=eq.{target['user_id']}", headers=sb_headers(), json=u_patch)
+        return {"reply": parsed.get("reply", "Done!"), "admin_unlocked": True}
+
+    return {"reply": raw_txt, "admin_unlocked": False}
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
@@ -548,6 +659,11 @@ async def serve_index():
 @app.get("/admin")
 async def serve_admin():
     return FileResponse(STATIC_DIR / "admin.html")
+
+
+@app.get("/zara")
+async def serve_zara():
+    return FileResponse(STATIC_DIR / "zara.html")
 
 
 @app.get("/manifest.json")
