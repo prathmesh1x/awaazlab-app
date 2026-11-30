@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#4f46e5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.json">
@@ -23,7 +23,8 @@
 <style>
 :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--ink:#0f172a;--mute:#475569;--plum:#4f46e5;--plum2:#4338ca;--sun:#4f46e5;--card:rgba(255,255,255,0.84);--line:rgba(79,70,229,0.16);--ok:#16a34a;--err:#dc2626;--fh:Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.55}
+html{min-height:100%;background:var(--bg) fixed}
+body{margin:0;min-height:100vh;background:transparent;color:var(--ink);font-family:var(--fb);line-height:1.55}
 h1,h2,h3{font-family:var(--fh);line-height:1.15;margin:0;letter-spacing:-.02em}
 button,select{font:inherit}
 button{cursor:pointer}
@@ -402,7 +403,7 @@ let authMode="pass",signup=false,otpSent=false,otpType="email";
 function applySite(s){
   SITE=s;
   const r=document.documentElement.style;
-  if(s.colors){const p=(s.colors.plum||"").toLowerCase().trim(),sn=(s.colors.sun||"").toLowerCase().trim(),b=(s.colors.bg||"").toLowerCase().trim();if(p&&!["#09090b","#000000","#000"].includes(p))r.setProperty("--plum",s.colors.plum);if(sn&&!["#2563eb","#000000"].includes(sn))r.setProperty("--sun",s.colors.sun);if(b&&!["#ffffff","#fff"].includes(b))r.setProperty("--bg",s.colors.bg)}
+  if(s.colors){const p=(s.colors.plum||"").toLowerCase().trim(),sn=(s.colors.sun||"").toLowerCase().trim(),b=(s.colors.bg||"").toLowerCase().trim();if(p&&!["#09090b","#000000","#000"].includes(p))r.setProperty("--plum",s.colors.plum);if(sn&&!["#2563eb","#000000"].includes(sn))r.setProperty("--sun",s.colors.sun);}
   document.title=s.brand;
   $("brandName").textContent=s.brand;$("logoMark").textContent=s.logoMark||"अ";
   $("heroTitle").textContent=s.hero_title;$("heroSub").textContent=s.hero_subtitle;
