@@ -152,8 +152,8 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
 <div id="mainBody">
 <header class="hero">
   <div>
-    <h1 id="heroTitle">Text to natural speech. Instantly.</h1>
-    <p id="heroSub">Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali.</p>
+    <h1 id="heroTitle">Type your text. Hear a natural voice.</h1>
+    <p id="heroSub">Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali — plus AI Images &amp; Reels.</p>
 
     <div class="sub-card" id="subCard">
       <div class="sub-top">
@@ -167,8 +167,8 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
   <div class="tool">
     <div class="studio-tabs" id="studioTabs">
       <button type="button" class="studio-tab" data-panel="voicePanel" aria-selected="true">Voice Studio</button>
-      <button type="button" class="studio-tab" data-panel="imagePanel" aria-selected="false">Image Studio 🔒 PRO</button>
-      <button type="button" class="studio-tab" data-panel="reelPanel" aria-selected="false">Reel Maker 🔒 PRO</button>
+      <button type="button" class="studio-tab" data-panel="imagePanel" aria-selected="false">Image 🔒 PRO</button>
+      <button type="button" class="studio-tab" data-panel="reelPanel" aria-selected="false">Reel 🔒 PRO</button>
     </div>
     <div id="voicePanel">
     <div class="langs" id="lang">
@@ -179,7 +179,14 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
       <button aria-pressed="false" data-v="ta">Tamil</button>
       <button aria-pressed="false" data-v="bn">Bengali</button>
     </div>
-    <div class="voices" id="voices"></div>
+    <div class="voices" id="voices">
+      <button type="button" class="voice" data-n="Arjun" aria-pressed="true"><strong>Arjun</strong><small>deep</small></button>
+      <button type="button" class="voice" data-n="Rohan" aria-pressed="false"><strong>Rohan</strong><small>neutral</small></button>
+      <button type="button" class="voice" data-n="Kabir" aria-pressed="false"><span class="pro-tag">🔒 PRO</span><strong>Kabir</strong><small>energetic</small></button>
+      <button type="button" class="voice" data-n="Priya" aria-pressed="false"><strong>Priya</strong><small>sweet</small></button>
+      <button type="button" class="voice" data-n="Ananya" aria-pressed="false"><strong>Ananya</strong><small>lively</small></button>
+      <button type="button" class="voice" data-n="Meera" aria-pressed="false"><span class="pro-tag">🔒 PRO</span><strong>Meera</strong><small>calm</small></button>
+    </div>
 
     <div class="chips" id="presets">
       <span>Quick Samples:</span>
