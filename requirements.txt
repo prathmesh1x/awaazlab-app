@@ -1,8 +1,8 @@
-fastapi==0.115.6
-uvicorn[standard]==0.32.1
-httpx==0.28.1
-edge-tts==6.1.19
-pydantic==2.10.3
-python-dotenv==1.0.1
+fastapi
+uvicorn[standard]
+httpx
+edge-tts
+pydantic
+python-dotenv
 pillow
 imageio-ffmpeg
