@@ -293,7 +293,7 @@ class ReelRequest(BaseModel):
     image_prompt: str = Field("", max_length=600)
     lang: Literal["hi", "en", "mr", "gu", "ta", "bn"] = "hi"
     char: str = "Aarav"
-    speed: float = Field(1.0, ge=0.75, le=1.35)
+    speed: float = 0.0
 
 
 
@@ -392,7 +392,7 @@ def crop_to_aspect(raw_bytes: bytes, aspect: str) -> bytes:
 
 @app.post("/api/image")
 async def create_ai_image(req: ImageRequest, request: Request, user=Depends(get_current_user)):
-    row = await get_or_create_usage(user["id"], user.get("email", ""))
+    row = await get_or_init_usage(user["id"])
     if row.get("blocked") or row.get("is_blocked"):
         raise HTTPException(403, "Account is suspended.")
     plan_id = row.get("plan", "free")
@@ -414,7 +414,7 @@ async def create_ai_image(req: ImageRequest, request: Request, user=Depends(get_
 @app.post("/api/reel")
 async def create_ai_reel(req: ReelRequest, request: Request, user=Depends(get_current_user)):
     settings = await fetch_live_settings()
-    row = await get_or_create_usage(user["id"], user.get("email", ""))
+    row = await get_or_init_usage(user["id"])
     if row.get("blocked") or row.get("is_blocked"):
         raise HTTPException(403, "Account is suspended.")
     plan_id = row.get("plan", "free")
@@ -439,11 +439,11 @@ async def create_ai_reel(req: ReelRequest, request: Request, user=Depends(get_cu
     # 1. Generate Voice MP3
     if plan_id != "free" and SARVAM_API_KEY:
         try:
-            audio_bytes = await synthesize_sarvam(req.script, req.lang, req.char, req.speed)
+            audio_bytes = await synthesize_sarvam(req.script, req.lang, req.char, 0)
         except Exception:
-            audio_bytes = await synthesize_edge(req.script, req.lang, req.char, req.speed)
+            audio_bytes = await synthesize_edge(req.script, req.lang, req.char, 0, settings)
     else:
-        audio_bytes = await synthesize_edge(req.script, req.lang, req.char, req.speed)
+        audio_bytes = await synthesize_edge(req.script, req.lang, req.char, 0, settings)
 
     # 2. Generate 9:16 AI Image
     vis_prompt = (req.image_prompt or "").strip() or f"Cinematic vertical scene for: {req.script[:180]}, dramatic lighting, ultra detailed"
