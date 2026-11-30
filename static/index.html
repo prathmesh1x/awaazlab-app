@@ -166,7 +166,6 @@ body{padding-bottom:74px}
 <header class="hero">
   <div>
     <h1 id="heroTitle">Type your text. Hear a natural voice.</h1>
-    <div style="font-size:12px;font-weight:700;color:var(--plum);margin-bottom:6px">Owner: Prathmesh Chindhe · by awaazlabs.in</div>
     <p id="heroSub">Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali — plus AI Images &amp; Reels.</p>
 
     <div class="sub-card" id="subCard">
@@ -329,7 +328,7 @@ body{padding-bottom:74px}
 </div>
 
 <footer>
-  <span id="footerText">© AwaazLab · Owner: Prathmesh Chindhe by awaazlabs.in</span>
+  <span id="footerText" style="font-size:11.5px">© AwaazLab · owner: prathmesh chindhe by awaazlabs.in</span>
   <div class="footer-links">
     <button type="button" onclick="openPolicy('contact')">Contact Us</button>
     <button type="button" onclick="openPolicy('privacy')">Privacy Policy</button>
@@ -427,9 +426,10 @@ function applySite(s){
   if(active.length&&!active.some(v=>v.name===char))char=(freeVoices[0]||active[0]).name;
 
   $("voices").innerHTML=active.map(v=>{
-    const locked=v.pro_only&&!isPaid;
+    const isPro=v.pro_only||["Kabir","Meera"].includes(v.name);
+    const locked=isPro&&!isPaid;
     return `<button class="voice ${locked?"locked":""}" aria-pressed="${v.name===char}" data-n="${v.name}" data-locked="${locked}">
-      ${v.name}${v.pro_only?`<span class="lock-tag">${locked?"🔒 PRO":"PRO"}</span>`:""}
+      ${v.name}${isPro?`<span class="lock-tag">${locked?"🔒 PRO":"PRO"}</span>`:""}
       <small>${v.desc}</small>
     </button>`;
   }).join("");

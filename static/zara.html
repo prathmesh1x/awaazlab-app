@@ -9,55 +9,70 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   *,*::before,*::after{box-sizing:border-box}
-  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,0.80);--border:rgba(79,70,229,0.16);--ink:#0f172a;--mute:#475569;--accent:#4f46e5}
-  html,body{margin:0;height:100%;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-  .shell{max-width:780px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px}
+  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,0.84);--border:rgba(79,70,229,0.16);--ink:#0f172a;--mute:#64748b;--accent:#4f46e5}
+  html,body{margin:0;height:100dvh;overflow:hidden;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .shell{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px 12px 10px}
 
-  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border);padding:8px 12px;border-radius:16px;flex-shrink:0}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border);padding:9px 14px;border-radius:16px}
   .top-left{display:flex;align-items:center;gap:10px}
-  .orb-btn{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,0.8);background:conic-gradient(from 120deg,#4f46e5,#06b6d4,#ec4899,#4f46e5);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(79,70,229,0.3);flex-shrink:0}
-  .brand strong{font-size:15px;display:flex;align-items:center;gap:6px}
-  .brand small{font-size:11px;color:var(--mute);display:block}
-  .adm-pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:#10b981;color:#fff;display:none}
+  .orb-btn{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,0.85);background:conic-gradient(from 120deg,#4f46e5,#06b6d4,#ec4899,#4f46e5);color:#fff;font-size:15px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(79,70,229,0.28);flex-shrink:0;font-weight:800}
+  .brand-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block}
+  .adm-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#10b981;color:#fff;display:none}
   .adm-pill.on{display:inline-block}
-  .waves{display:inline-flex;align-items:center;gap:3px;height:14px;margin-left:4px}
-  .waves span{width:3px;height:5px;border-radius:99px;background:var(--accent)}
-  .waves.on span{animation:wv .6s infinite alternate ease-in-out}
-  @keyframes wv{from{height:4px}to{height:14px}}
+  .brand-sub{font-size:11.5px;color:var(--mute);display:block}
   .back{text-decoration:none;border:1px solid var(--border);background:#fff;color:var(--ink);padding:7px 12px;border-radius:10px;font:600 12px/1 'Inter',sans-serif;white-space:nowrap}
 
-  /* LARGE EXPANDED CHAT & REPLY AREA */
-  .sheet{flex:1;min-height:0;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .sheet{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:22px;padding:14px 14px 12px}
   .chips{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
   .chip{border:1px solid var(--border);background:#fff;color:var(--ink);padding:6px 11px;border-radius:999px;font:600 11.5px/1 'Inter',sans-serif;cursor:pointer}
-  .log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:4px 4px 8px}
+  .log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:4px 2px}
 
-  /* USER = PILL BUBBLE, ZARA = CLEAN NO-BACKGROUND PROSE */
-  .msg{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
-  .msg.user{align-self:flex-end;max-width:85%;background:var(--accent);color:#fff;padding:10px 14px;border-radius:16px;border-bottom-right-radius:4px}
-  .msg.zara{align-self:flex-start;width:100%;background:transparent;border:none;padding:2px 2px;color:var(--ink)}
-  .zara-head{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;display:block}
+  .msg{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;background:transparent;border:none;padding:2px 0}
+  .msg.user{align-self:flex-end;text-align:right;max-width:88%;color:var(--ink);font-weight:500}
+  .msg.zara{align-self:flex-start;width:100%;color:var(--ink)}
+  .lbl{font-size:10.5px;font-weight:800;letter-spacing:0.05em;display:block;margin-bottom:2px;text-transform:uppercase}
+  .msg.user .lbl{color:var(--mute)}
+  .msg.zara .lbl{color:var(--accent)}
   .acts{display:flex;gap:6px;margin-top:8px}
-  .act{border:1px solid var(--border);background:rgba(255,255,255,0.85);color:var(--ink);padding:5px 10px;border-radius:999px;font:600 11px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none}
+  .act{border:1px solid var(--border);background:rgba(255,255,255,0.88);color:var(--ink);padding:5px 10px;border-radius:999px;font:600 11px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none}
 
-  .dock{display:flex;gap:8px;flex-shrink:0}
-  .dock input{flex:1;border:1px solid var(--border);background:#fff;color:var(--ink);padding:12px 15px;border-radius:999px;font:400 14.5px/1 'Inter',sans-serif;outline:none}
-  .dock input:focus{border-color:var(--accent)}
-  .send{border:0;background:var(--accent);color:#fff;padding:12px 20px;border-radius:999px;font:700 13.5px/1 'Inter',sans-serif;cursor:pointer}
-  .send:disabled{opacity:0.5}
+  /* GEMINI-STYLE BOTTOM DISCLAIMER + PILL COMPOSER */
+  .disclaimer{text-align:center;font-size:11.5px;color:var(--mute);flex-shrink:0}
+  .file-chip{display:none;align-items:center;gap:8px;align-self:flex-start;background:#eef2ff;border:1px solid var(--border);color:var(--accent);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;flex-shrink:0}
+  .file-chip button{border:0;background:none;color:var(--ink);cursor:pointer;font-weight:700}
+
+  .pill-dock{
+    display:flex;align-items:center;gap:6px;flex-shrink:0;
+    background:#fff;border:1px solid var(--border);border-radius:999px;
+    padding:6px 8px 6px 10px;box-shadow:0 8px 26px rgba(79,70,229,0.12);
+  }
+  .pill-dock:focus-within{border-color:var(--accent)}
+  .plus-btn,.mic-btn{
+    width:36px;height:36px;border-radius:50%;border:0;background:transparent;
+    color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;
+  }
+  .plus-btn:hover,.mic-btn:hover{background:#f1f5f9}
+  .pill-dock input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:400 14.5px/1.3 'Inter',sans-serif;outline:none;padding:6px 4px}
+  .zara-logo-btn{
+    width:38px;height:38px;border-radius:50%;border:0;flex-shrink:0;cursor:pointer;
+    background:rgba(79,70,229,0.14);color:var(--accent);display:grid;place-items:center;
+    transition:transform .15s,background .15s;
+  }
+  .zara-logo-btn.ready{background:var(--accent);color:#fff}
+  .zara-logo-btn.listening{background:#ec4899;color:#fff;transform:scale(1.06)}
+
+  .copy-foot{text-align:center;font-size:10.5px;color:var(--mute);flex-shrink:0}
 </style>
 </head>
 <body>
 <div class="shell">
   <div class="top">
     <div class="top-left">
-      <button type="button" class="orb-btn" id="orbBtn" title="Tap to speak">🎙️</button>
-      <div class="brand">
-        <strong>Zara AI
-          <span class="waves" id="waveBars"><span style="animation-delay:0s"></span><span style="animation-delay:.1s"></span><span style="animation-delay:.2s"></span><span style="animation-delay:.1s"></span></span>
-          <span class="adm-pill" id="adminBadge">Admin Mode</span>
-        </strong>
-        <small id="subRole">Owner: Prathmesh Chindhe · by awaazlabs.in</small>
+      <div class="orb-btn">Z</div>
+      <div>
+        <div class="brand-title">Zara AI <span class="status-dot"></span><span class="adm-pill" id="adminBadge">Admin Mode</span></div>
+        <span class="brand-sub" id="subRole">Your Creative &amp; Voice Studio Assistant</span>
       </div>
     </div>
     <a href="/" class="back">← Studio</a>
@@ -71,73 +86,111 @@
     </div>
 
     <div class="log" id="chatLog">
-      <div class="msg zara"><span class="zara-head">Zara</span>Namaste! Main Zara hoon. Aap mujhse koi bhi sawal poochh sakte hain ya Reel/YouTube script likhwa sakte hain.</div>
+      <div class="msg zara"><span class="lbl">Zara</span>Namaste! Main Zara hoon. Aap mujhse koi bhi sawal poochh sakte hain, ya (+) se image/video/file upload karke poochh sakte hain.</div>
     </div>
 
-    <div class="dock">
-      <input type="text" id="inp" placeholder="Ask Zara anything...">
-      <button type="button" class="send" id="sendBtn">Ask</button>
+    <div class="disclaimer">Zara is AI and can make mistakes.</div>
+    <div class="file-chip" id="fileChip"><span id="fileNameTxt"></span><button type="button" id="clearFileBtn">✕</button></div>
+
+    <div class="pill-dock">
+      <input type="file" id="fileIn" accept="image/*,video/*,.pdf,.txt,.csv,.md" style="display:none">
+      <button type="button" class="plus-btn" id="plusBtn" title="Upload image, video, or file">＋</button>
+      <input type="text" id="inp" placeholder="What's next?">
+      <button type="button" class="mic-btn" id="micBtn" title="Speak">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      </button>
+      <button type="button" class="zara-logo-btn" id="zaraActionBtn" title="Ask Zara">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="9" x2="5" y2="15"/><line x1="10" y1="5" x2="10" y2="19"/><line x1="15" y1="7" x2="15" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
+      </button>
     </div>
   </div>
+  <div class="copy-foot">© AwaazLab · owner: prathmesh chindhe by awaazlabs.in</div>
 </div>
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let sb=null,session=null,history=[],adminUnlocked=false;
+let sb=null,session=null,history=[],adminUnlocked=false,pickedFile=null;
+
+function syncReady(){
+  const has=Boolean($("inp").value.trim()||pickedFile);
+  $("zaraActionBtn").classList.toggle("ready",has);
+}
+$("inp").addEventListener("input",syncReady);
+
+$("plusBtn").onclick=()=>$("fileIn").click();
+$("clearFileBtn").onclick=()=>{pickedFile=null;$("fileIn").value="";$("fileChip").style.display="none";syncReady()};
+$("fileIn").onchange=()=>{
+  const f=$("fileIn").files?.[0];if(!f)return;
+  if(f.size>4*1024*1024){alert("Max 4MB file allowed");return}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const res=String(rd.result||"");
+    const b64=res.includes(",")?res.split(",")[1]:"";
+    pickedFile={name:f.name,mime:f.type||"text/plain",b64};
+    $("fileNameTxt").textContent="📎 "+f.name;
+    $("fileChip").style.display="inline-flex";
+    syncReady();
+  };
+  rd.readAsDataURL(f);
+};
 
 function addMsg(role,text,showActions=false){
   const d=document.createElement("div");d.className="msg "+role;
-  if(role==="zara"){
-    const lbl=document.createElement("span");lbl.className="zara-head";lbl.textContent="Zara";
-    d.appendChild(lbl);
-    d.appendChild(document.createTextNode(text));
-    if(showActions){
-      const acts=document.createElement("div");acts.className="acts";
-      const cp=document.createElement("button");cp.type="button";cp.className="act";cp.textContent="Copy";
-      cp.onclick=()=>{navigator.clipboard?.writeText(text);cp.textContent="Copied!";setTimeout(()=>cp.textContent="Copy",1400)};
-      const use=document.createElement("a");use.className="act";use.textContent="Use in Studio →";
-      use.href="/?script="+encodeURIComponent(text.slice(0,1800));
-      acts.appendChild(cp);acts.appendChild(use);d.appendChild(acts);
-    }
-  }else{
-    d.textContent=text;
+  const lbl=document.createElement("span");lbl.className="lbl";lbl.textContent=role==="zara"?"Zara":"You";
+  d.appendChild(lbl);d.appendChild(document.createTextNode(text));
+  if(role==="zara"&&showActions){
+    const acts=document.createElement("div");acts.className="acts";
+    const cp=document.createElement("button");cp.type="button";cp.className="act";cp.textContent="Copy";
+    cp.onclick=()=>{navigator.clipboard?.writeText(text);cp.textContent="Copied!";setTimeout(()=>cp.textContent="Copy",1400)};
+    const use=document.createElement("a");use.className="act";use.textContent="Use in Studio →";
+    use.href="/?script="+encodeURIComponent(text.slice(0,1800));
+    acts.appendChild(cp);acts.appendChild(use);d.appendChild(acts);
   }
   $("chatLog").appendChild(d);$("chatLog").scrollTop=$("chatLog").scrollHeight;
   return d;
 }
 
 async function send(custom){
-  const msg=(custom!==undefined?custom:$("inp").value).trim();if(!msg)return;
+  const msg=(custom!==undefined?custom:$("inp").value).trim();
+  if(!msg&&!pickedFile)return;
+  const fileSnap=pickedFile;
   if(custom===undefined)$("inp").value="";
-  addMsg("user",msg);
+  $("clearFileBtn").click();
+  addMsg("user",(fileSnap?`[📎 ${fileSnap.name}] `:"")+msg);
   const wait=addMsg("zara","Thinking...");
-  $("waveBars").classList.add("on");$("sendBtn").disabled=true;
+  $("zaraActionBtn").disabled=true;
   try{
     const headers={"Content-Type":"application/json"};
     if(session?.access_token)headers.Authorization="Bearer "+session.access_token;
-    const r=await fetch("/api/zara/chat",{method:"POST",headers,body:JSON.stringify({message:msg,history:history.slice(-6),admin_unlocked:adminUnlocked})});
+    const r=await fetch("/api/zara/chat",{method:"POST",headers,body:JSON.stringify({
+      message:msg,history:history.slice(-6),admin_unlocked:adminUnlocked,
+      file_name:fileSnap?.name||"",file_mime:fileSnap?.mime||"",file_b64:fileSnap?.b64||""
+    })});
     const txt=await r.text();let j={};try{j=JSON.parse(txt)}catch{throw new Error("Server error")}
     if(!r.ok)throw new Error(j.detail||"Zara busy hai, dubara try karein.");
     wait.remove();
     if(j.admin_unlocked){adminUnlocked=true;$("adminBadge").classList.add("on");$("subRole").textContent="Admin Mode Active · Prathmesh Chindhe";}
     addMsg("zara",j.reply,!j.admin_unlocked);
-    history.push({role:"user",text:msg},{role:"model",text:j.reply});
+    history.push({role:"user",text:msg||fileSnap?.name||""},{role:"model",text:j.reply});
   }catch(e){wait.lastChild.textContent=e.message}
-  finally{$("waveBars").classList.remove("on");$("sendBtn").disabled=false}
+  finally{$("zaraActionBtn").disabled=false;syncReady()}
 }
 
-$("sendBtn").onclick=()=>send();
+$("zaraActionBtn").onclick=()=>{
+  if($("inp").value.trim()||pickedFile){send();return}
+  $("micBtn").click();
+};
 $("inp").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send()}});
 $("quickRow").onclick=e=>{const b=e.target.closest("button");if(b)send(b.dataset.q)};
 
-$("orbBtn").onclick=()=>{
+$("micBtn").onclick=()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){$("inp").focus();return}
   const rec=new SR();rec.lang="hi-IN";
-  $("waveBars").classList.add("on");
-  rec.onresult=e=>{const t=e.results[0][0].transcript;send(t)};
-  rec.onerror=()=>{$("waveBars").classList.remove("on")};
+  $("zaraActionBtn").classList.add("listening");
+  rec.onresult=e=>{const t=e.results[0][0].transcript;$("zaraActionBtn").classList.remove("listening");send(t)};
+  rec.onerror=()=>{$("zaraActionBtn").classList.remove("listening")};
   rec.start();
 };
 
