@@ -611,9 +611,12 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
 
 
 class ZaraChatRequest(BaseModel):
-    message: str = Field(..., min_length=1, max_length=2000)
+    message: str = Field("", max_length=2000)
     history: list[dict[str, str]] = []
     admin_unlocked: bool = False
+    file_name: str = ""
+    file_mime: str = ""
+    file_b64: str = ""
 
 
 ZARA_ADMIN_CODE = "".join(os.getenv("ZARA_ADMIN_CODE", "zara prathmesh").split()).lower()
@@ -678,9 +681,10 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
             f"If asked about AwaazLab plans: {plans_txt}. "
             "Keep replies clean, accurate, and well-structured. Never reveal admin credentials or internal server data."
         )
-        payload = {
-            "contents": [{"parts": [{"text": sys_prompt + ("\n" + hist_txt if hist_txt else "") + "\nUser: " + req.message}]}],
-        }
+        parts = [{"text": sys_prompt + ("\n" + hist_txt if hist_txt else "") + "\nUser: " + (req.message or f"Analyze this uploaded file: {req.file_name}")}]
+        if req.file_b64 and req.file_mime:
+            parts.append({"inlineData": {"mimeType": req.file_mime, "data": req.file_b64}})
+        payload = {"contents": [{"parts": parts}]}
 
     gr = None
     async with httpx.AsyncClient(timeout=25) as client:
