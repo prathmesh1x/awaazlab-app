@@ -726,6 +726,23 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
     return {"reply": raw_txt, "admin_unlocked": False}
 
 
+
+@app.get("/robots.txt")
+async def robots_txt():
+    body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://awaazlabs.in/sitemap.xml\n"
+    return Response(content=body, media_type="text/plain")
+
+
+@app.get("/sitemap.xml")
+async def sitemap_xml():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://awaazlabs.in/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://awaazlabs.in/zara</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+</urlset>"""
+    return Response(content=xml, media_type="application/xml")
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
