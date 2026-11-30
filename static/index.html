@@ -368,7 +368,7 @@ let authMode="pass",signup=false,otpSent=false,otpType="email";
 function applySite(s){
   SITE=s;
   const r=document.documentElement.style;
-  if(s.colors){r.setProperty("--plum",s.colors.plum||"#09090b");r.setProperty("--sun",s.colors.sun||"#2563eb");r.setProperty("--bg",s.colors.bg||"#ffffff")}
+  if(s.colors){if(s.colors.plum&&s.colors.plum!=="#09090b")r.setProperty("--plum",s.colors.plum);if(s.colors.sun&&s.colors.sun!=="#2563eb")r.setProperty("--sun",s.colors.sun);if(s.colors.bg&&s.colors.bg!=="#ffffff")r.setProperty("--bg",s.colors.bg)}
   document.title=s.brand;
   $("brandName").textContent=s.brand;$("logoMark").textContent=s.logoMark||"अ";
   $("heroTitle").textContent=s.hero_title;$("heroSub").textContent=s.hero_subtitle;
