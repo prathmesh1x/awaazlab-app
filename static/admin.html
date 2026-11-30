@@ -91,6 +91,7 @@ th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
         <button class="tab" aria-selected="false" data-t="users">Revenue &amp; Users</button>
         <button class="tab" aria-selected="false" data-t="design">Design &amp; Theme</button>
         <button class="tab" aria-selected="false" data-t="content">Content &amp; Voices</button>
+        <button class="tab" aria-selected="false" data-t="ai">Zara &amp; Password</button>
       </div>
       <button class="btn" id="publishBtn">Publish Live Changes</button>
     </div>
@@ -178,6 +179,38 @@ th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
           <div><label>New Voice Name</label><input id="nv_name" placeholder="Vikram"></div>
           <div><label>Tone Label</label><input id="nv_desc" placeholder="warm"></div>
           <div style="display:flex;align-items:flex-end;padding-bottom:12px"><button type="button" class="btn sm" id="addVoiceBtn">+ Add Voice</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: AI SITE MANAGER & ADMIN PASSWORD -->
+    <div class="pane" id="p-ai">
+      <div class="card">
+        <h3 style="margin-bottom:8px">Zara — Full Website Manager</h3>
+        <p style="font-size:13px;color:var(--mute);margin-bottom:12px">Zara ko koi bhi command dein — yeh aapke liye Plans, Prices, Users (upgrade/reset/block), Hero text, aur Revenue sab manage karegi.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button type="button" class="btn ghost sm ai-chip" data-q="Aaj ka total revenue aur users summary batao">Revenue Summary</button>
+          <button type="button" class="btn ghost sm ai-chip" data-q="Hero title ko change karke India ka #1 AI Voice & Reel Studio kar do">Update Hero Title</button>
+          <button type="button" class="btn ghost sm ai-chip" data-q="Pro plan ka price 199 kar do">Set Pro ₹199</button>
+        </div>
+        <textarea id="aiCmd" rows="3" placeholder="Example: Hero subtitle update karo ya revenue summary batao..." style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit"></textarea>
+        <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+          <button type="button" class="btn" id="aiRunBtn">Ask Zara</button>
+          <span id="aiStatus" style="font-size:13px;color:var(--mute)"></span>
+        </div>
+        <div id="aiReplyBox" style="margin-top:12px;padding:12px;border-radius:10px;background:#f4f4f5;border:1px solid var(--line);font-size:13.5px;display:none"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px">Change Admin Password</h3>
+        <p style="font-size:13px;color:var(--mute);margin-bottom:12px">Apne Admin login ka naya password yahan set karein (minimum 6 characters).</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+          <input type="password" id="admNewPw" placeholder="New password (min 6 chars)" style="padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit">
+          <input type="password" id="admConfPw" placeholder="Confirm new password" style="padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit">
+        </div>
+        <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+          <button type="button" class="btn" id="admPwBtn">Update Password</button>
+          <span id="admPwMsg" style="font-size:13px"></span>
         </div>
       </div>
     </div>
@@ -372,6 +405,31 @@ addEventListener("load",async()=>{
     }
   }catch(e){$("loginMsg").textContent=e.message}
 });
+
+document.querySelectorAll(".ai-chip").forEach(c=>c.onclick=()=>{$("aiCmd").value=c.dataset.q});
+if($("aiRunBtn"))$("aiRunBtn").onclick=async()=>{
+  const cmd=$("aiCmd").value.trim();if(!cmd)return;
+  $("aiRunBtn").disabled=true;$("aiStatus").textContent="Thinking...";
+  try{
+    const r=await fetch("/api/admin/ai-copilot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({command:cmd})});
+    const j=await r.json();if(!r.ok)throw new Error(j.detail||"AI error");
+    $("aiReplyBox").style.display="block";$("aiReplyBox").textContent=j.reply;
+    $("aiStatus").textContent=j.updated?"Live site updated!":"Done";
+    if(j.updated)loadAdminData();
+  }catch(e){$("aiStatus").textContent=e.message}
+  finally{$("aiRunBtn").disabled=false}
+};
+if($("admPwBtn"))$("admPwBtn").onclick=async()=>{
+  const p1=$("admNewPw").value,p2=$("admConfPw").value;
+  if(p1.length<6){$("admPwMsg").style.color="#dc2626";$("admPwMsg").textContent="Password kam se kam 6 characters ka hona chahiye.";return}
+  if(p1!==p2){$("admPwMsg").style.color="#dc2626";$("admPwMsg").textContent="Dono passwords match nahi kar rahe.";return}
+  $("admPwBtn").disabled=true;$("admPwMsg").style.color="#71717a";$("admPwMsg").textContent="Updating...";
+  const {error}=await sb.auth.updateUser({password:p1});
+  if(error){$("admPwMsg").style.color="#dc2626";$("admPwMsg").textContent=error.message}
+  else{$("admPwMsg").style.color="#16a34a";$("admPwMsg").textContent="Admin password updated successfully!";$("admNewPw").value="";$("admConfPw").value=""}
+  $("admPwBtn").disabled=false;
+};
+
 </script>
 </body>
 </html>
