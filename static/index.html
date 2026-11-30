@@ -627,6 +627,7 @@ $("dGo").onclick=async()=>{
       if(error){$("dMsg").textContent=error.message}
       else{otpSent=true;otpType="email";syncAuthUI();$("dMsg").style.color="#16a34a";$("dMsg").textContent="Check your email! Click the login link or enter the OTP."}
     }else if(signup){
+      if(isTempMail(email)){$("dMsg").textContent="Temp/disposable emails are blocked. Please use Google or a real email.";$("dGo").disabled=false;return}
       const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
       if(error){$("dMsg").textContent=error.message}
       else if(!data.session){$("dMsg").style.color="#16a34a";$("dMsg").textContent="Confirmation email sent! Click the link in your inbox."}
@@ -744,9 +745,15 @@ $("studioTabs").onclick=e=>{
   ["voicePanel","imagePanel","reelPanel"].forEach(id=>$(id).style.display=(b.dataset.panel===id?"block":"none"));
 };
 
+
+function getDevCnt(k){try{return Number(localStorage.getItem(k)||"0")}catch{return 0}}
+function bumpDevCnt(k){try{localStorage.setItem(k,String(getDevCnt(k)+1))}catch{}}
+function isTempMail(e){const d=(e.split("@")[1]||"").toLowerCase();return ["tempmail.com","temp-mail.org","10minutemail.com","guerrillamail.com","mailinator.com","yopmail.com","throwawaymail.com","fakeinbox.com","trashmail.com","getnada.com","maildrop.cc"].includes(d)||d.includes("tempmail")||d.includes("yopmail")}
+
 let lastImgUrl=null,lastReelUrl=null;
 $("imgGo").onclick=async()=>{
   if(!session){openDlg(false);return}
+  if(ME&&ME.plan==="free"&&getDevCnt("aw_img_demos")>=2){$("imgMsg").style.color="#dc2626";$("imgMsg").textContent="Device free demo limit (2/2) reached! Upgrade plan below.";return}
   const prompt=$("imgPrompt").value.trim();
   if(prompt.length<3){$("imgMsg").style.color="#dc2626";$("imgMsg").textContent="Enter an image prompt first.";return}
   $("imgGo").disabled=true;$("imgGo").textContent="Generating...";$("imgMsg").style.color="#71717a";$("imgMsg").textContent="Creating AI image...";
@@ -756,13 +763,14 @@ $("imgGo").onclick=async()=>{
     if(lastImgUrl)URL.revokeObjectURL(lastImgUrl);
     lastImgUrl=URL.createObjectURL(await r.blob());
     $("imgPreview").src=lastImgUrl;$("imgDl").href=lastImgUrl;$("imgOut").style.display="block";
-    $("imgMsg").style.color="#16a34a";$("imgMsg").textContent="Image ready!";usage();
+    if(ME&&ME.plan==="free")bumpDevCnt("aw_img_demos");$("imgMsg").style.color="#16a34a";$("imgMsg").textContent="Image ready!";usage();
   }catch(e){$("imgMsg").style.color="#dc2626";$("imgMsg").textContent=e.message}
   finally{$("imgGo").disabled=false;$("imgGo").textContent="Generate Image"}
 };
 
 $("reelGo").onclick=async()=>{
   if(!session){openDlg(false);return}
+  if(ME&&ME.plan==="free"&&getDevCnt("aw_reel_demos")>=1){$("reelMsg").style.color="#dc2626";$("reelMsg").textContent="Device free demo limit (1/1) reached! Upgrade plan below.";return}
   const script=$("reelScript").value.trim();
   if(script.length<5){$("reelMsg").style.color="#dc2626";$("reelMsg").textContent="Enter your Reel script first.";return}
   $("reelGo").disabled=true;$("reelGo").textContent="Rendering MP4...";$("reelMsg").style.color="#71717a";$("reelMsg").textContent="Generating voice + AI visual + MP4 (takes ~10-15s)...";
@@ -772,7 +780,7 @@ $("reelGo").onclick=async()=>{
     if(lastReelUrl)URL.revokeObjectURL(lastReelUrl);
     lastReelUrl=URL.createObjectURL(await r.blob());
     $("reelPreview").src=lastReelUrl;$("reelDl").href=lastReelUrl;$("reelOut").style.display="block";
-    $("reelMsg").style.color="#16a34a";$("reelMsg").textContent="Reel MP4 ready! Play or download below.";usage();
+    if(ME&&ME.plan==="free")bumpDevCnt("aw_reel_demos");$("reelMsg").style.color="#16a34a";$("reelMsg").textContent="Reel MP4 ready! Play or download below.";usage();
   }catch(e){$("reelMsg").style.color="#dc2626";$("reelMsg").textContent=e.message}
   finally{$("reelGo").disabled=false;$("reelGo").textContent="Create MP4 Reel"}
 };
