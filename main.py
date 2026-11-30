@@ -23,6 +23,9 @@ SUPABASE_ANON_KEY = "".join(os.getenv("SUPABASE_ANON_KEY", "").split())
 SUPABASE_SERVICE_ROLE_KEY = "".join(os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").split())
 ELEVENLABS_API_KEY = "".join(os.getenv("ELEVENLABS_API_KEY", "").split())
 SARVAM_API_KEY = "".join(os.getenv("SARVAM_API_KEY", "").split())
+CF_ACCOUNT_ID = "".join(os.getenv("CF_ACCOUNT_ID", "").split())
+CF_API_TOKEN = "".join(os.getenv("CF_API_TOKEN", "").split())
+GEMINI_API_KEY = "".join(os.getenv("GEMINI_API_KEY", "").split())
 ADMIN_EMAILS = {
     e.strip().lower()
     for e in os.getenv("ADMIN_EMAIL", "").split(",")
@@ -270,6 +273,247 @@ async def synthesize_edge(text: str, lang: str, char: str, speed: int, settings:
         if chunk["type"] == "audio":
             buf.write(chunk["data"])
     return buf.getvalue()
+
+
+
+import base64
+import subprocess
+import tempfile
+from PIL import Image
+
+
+class ImageRequest(BaseModel):
+    prompt: str = Field(..., min_length=3, max_length=600)
+    aspect: Literal["9:16", "1:1", "16:9"] = "9:16"
+
+
+class ReelRequest(BaseModel):
+    script: str = Field(..., min_length=5, max_length=2500)
+    image_prompt: str = Field("", max_length=600)
+    lang: Literal["hi", "en", "mr", "gu", "ta", "bn"] = "hi"
+    char: str = "Aarav"
+    speed: float = Field(1.0, ge=0.75, le=1.35)
+
+
+async def generate_cf_image(prompt: str) -> bytes:
+    if not CF_ACCOUNT_ID or not CF_API_TOKEN:
+        raise HTTPException(503, "Cloudflare Workers AI is not configured on server.")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    headers = {"Authorization": f"Bearer {CF_API_TOKEN}", "Content-Type": "application/json"}
+    async with httpx.AsyncClient(timeout=45) as client:
+        r = await client.post(url, headers=headers, json={"prompt": prompt, "num_steps": 4})
+    if r.status_code >= 400:
+        raise HTTPException(502, f"Image AI error ({r.status_code}): {r.text[:160]}")
+    ct = r.headers.get("content-type", "")
+    if "application/json" in ct:
+        data = r.json()
+        b64 = (data.get("result") or {}).get("image")
+        if not b64:
+            raise HTTPException(502, "Image AI returned empty image.")
+        return base64.b64decode(b64)
+    return r.content
+
+
+def crop_to_aspect(raw_bytes: bytes, aspect: str) -> bytes:
+    sizes = {"9:16": (720, 1280), "1:1": (1024, 1024), "16:9": (1280, 720)}
+    tw, th = sizes.get(aspect, (720, 1280))
+    im = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+    sw, sh = im.size
+    target_ratio = tw / th
+    src_ratio = sw / sh
+    if src_ratio > target_ratio:
+        nw = int(sh * target_ratio)
+        left = (sw - nw) // 2
+        im = im.crop((left, 0, left + nw, sh))
+    else:
+        nh = int(sw / target_ratio)
+        top = (sh - nh) // 2
+        im = im.crop((0, top, sw, top + nh))
+    im = im.resize((tw, th), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+@app.post("/api/image")
+async def create_ai_image(req: ImageRequest, user=Depends(get_current_user)):
+    settings = await fetch_live_settings()
+    row = await get_or_create_usage(user["id"], user.get("email", ""))
+    if row.get("blocked"):
+        raise HTTPException(403, "Account is suspended.")
+    plan_id = row.get("plan", "free")
+    if plan_id == "free":
+        raise HTTPException(403, "AI Image Studio is a Pro feature. Upgrade to a Paid plan below.")
+    raw = await generate_cf_image(req.prompt.strip())
+    png_bytes = crop_to_aspect(raw, req.aspect)
+    return StreamingResponse(io.BytesIO(png_bytes), media_type="image/png")
+
+
+@app.post("/api/reel")
+async def create_ai_reel(req: ReelRequest, user=Depends(get_current_user)):
+    settings = await fetch_live_settings()
+    row = await get_or_create_usage(user["id"], user.get("email", ""))
+    if row.get("blocked"):
+        raise HTTPException(403, "Account is suspended.")
+    plan_id = row.get("plan", "free")
+    if plan_id == "free":
+        raise HTTPException(403, "AwaazLab Reel Maker is a Pro feature. Upgrade to a Paid plan below.")
+
+    plan_cfg = next((p for p in settings.get("plans", []) if p.get("id") == plan_id), {"dailyLimit": 3000})
+    limit = int(plan_cfg.get("dailyLimit", 3000))
+    used = int(row.get("chars_used", 0))
+    if used + len(req.script) > limit:
+        raise HTTPException(402, "Daily character quota exceeded.")
+
+    # 1. Generate Voice MP3
+    if SARVAM_API_KEY:
+        try:
+            audio_bytes = await synthesize_sarvam(req.script, req.lang, req.char, req.speed)
+        except Exception:
+            audio_bytes = await synthesize_edge(req.script, req.lang, req.char, req.speed)
+    else:
+        audio_bytes = await synthesize_edge(req.script, req.lang, req.char, req.speed)
+
+    # 2. Generate 9:16 AI Image
+    vis_prompt = (req.image_prompt or "").strip() or f"Cinematic vertical scene for: {req.script[:180]}, dramatic lighting, ultra detailed"
+    raw_img = await generate_cf_image(vis_prompt)
+    png_bytes = crop_to_aspect(raw_img, "9:16")
+
+    # 3. Combine Image + Audio into MP4 via imageio-ffmpeg
+    import imageio_ffmpeg
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    with tempfile.TemporaryDirectory() as tmp:
+        img_f = os.path.join(tmp, "frame.png")
+        aud_f = os.path.join(tmp, "audio.mp3")
+        out_f = os.path.join(tmp, "reel.mp4")
+        with open(img_f, "wb") as f:
+            f.write(png_bytes)
+        with open(aud_f, "wb") as f:
+            f.write(audio_bytes)
+        cmd = [
+            ffmpeg_exe, "-y",
+            "-loop", "1", "-i", img_f,
+            "-i", aud_f,
+            "-c:v", "libx264", "-tune", "stillimage", "-preset", "ultrafast",
+            "-c:a", "aac", "-b:a", "128k",
+            "-pix_fmt", "yuv420p", "-shortest", "-movflags", "+faststart",
+            out_f,
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        if res.returncode != 0 or not os.path.exists(out_f):
+            raise HTTPException(500, "Could not render MP4 video.")
+        with open(out_f, "rb") as f:
+            mp4_bytes = f.read()
+
+    # 4. Update quota
+    async with httpx.AsyncClient(timeout=15) as client:
+        await client.patch(
+            f"{SUPABASE_URL}/rest/v1/user_usage?user_id=eq.{user['id']}",
+            headers=sb_headers(),
+            json={"chars_used": used + len(req.script)},
+        )
+
+    return StreamingResponse(
+        io.BytesIO(mp4_bytes),
+        media_type="video/mp4",
+        headers={"Content-Disposition": 'attachment; filename="awaazlab-reel.mp4"'},
+    )
+
+
+
+
+class AICopilotRequest(BaseModel):
+    command: str = Field(..., min_length=2, max_length=1500)
+
+
+@app.post("/api/admin/ai-copilot")
+async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
+    settings = await fetch_live_settings()
+    async with httpx.AsyncClient(timeout=20) as client:
+        u_res = await client.get(f"{SUPABASE_URL}/rest/v1/user_usage?select=user_id,email,plan,chars_used,demo_used,blocked", headers=sb_headers())
+        s_res = await client.get(f"{SUPABASE_URL}/rest/v1/subscriptions?select=amount_inr,status,plan", headers=sb_headers())
+    users = u_res.json() if u_res.status_code == 200 else []
+    subs = s_res.json() if s_res.status_code == 200 else []
+    paid_subs = [s for s in subs if s.get("status") in ("paid", "captured", "active")]
+    total_rev = sum(int(s.get("amount_inr", 0) or 0) for s in paid_subs)
+    summary = {
+        "ai_name": "Zara",
+        "total_users": len(users),
+        "paid_users": len([u for u in users if u.get("plan") != "free"]),
+        "total_revenue_inr": total_rev,
+        "total_chars_used": sum(int(u.get("chars_used", 0) or 0) for u in users),
+        "users_sample": [{"email": u.get("email"), "plan": u.get("plan"), "used": u.get("chars_used"), "blocked": u.get("blocked")} for u in users[:30]],
+        "plans": settings.get("plans", []),
+        "heroTitle": settings.get("heroTitle", ""),
+        "heroSub": settings.get("heroSub", ""),
+        "ctaLabel": settings.get("ctaLabel", ""),
+        "footer": settings.get("footer", ""),
+    }
+
+    if not GEMINI_API_KEY:
+        cmd_low = req.command.lower()
+        if any(k in cmd_low for k in ("revenue", "user", "sale", "earn", "kamai", "kitne")):
+            return {
+                "reply": f"Main Zara hoon! Abhi aapke paas {summary['total_users']} total users hain ({summary['paid_users']} paid) aur total revenue ₹{total_rev} hai. Total {summary['total_chars_used']} characters use hue hain.",
+                "updated": False,
+            }
+        return {
+            "reply": "Main Zara hoon! Full AI commands (users, plans, content, theme) chalane ke liye Render Environment mein free GEMINI_API_KEY add karein.",
+            "updated": False,
+        }
+
+    sys_prompt = (
+        "You are Zara, the dedicated AI Website Manager for AwaazLab Admin CMS. "
+        "You can inspect stats/users and update site settings OR user accounts. "
+        "Respond ONLY with valid JSON: "
+        '{"reply": "<concise Hinglish/English reply as Zara>", '
+        '"settings_patch": {optional keys from heroTitle, heroSub, ctaLabel, footer, plans, theme, voices}, '
+        '"user_action": {optional: {"email": "...", "plan": "free|creator|pro", "reset_quota": bool, "reset_demo": bool, "blocked": bool}}}. '
+        f"Current live state: {json.dumps(summary, ensure_ascii=False)}"
+    )
+    gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    payload = {
+        "contents": [{"parts": [{"text": sys_prompt + "\n\nAdmin command: " + req.command}]}],
+        "generationConfig": {"responseMimeType": "application/json"},
+    }
+    async with httpx.AsyncClient(timeout=30) as client:
+        gr = await client.post(gem_url, json=payload)
+    if gr.status_code >= 400:
+        raise HTTPException(502, f"Zara error ({gr.status_code})")
+    raw_txt = gr.json()["candidates"][0]["content"]["parts"][0]["text"]
+    parsed = json.loads(raw_txt)
+    updated = False
+
+    patch = parsed.get("settings_patch") or {}
+    if isinstance(patch, dict) and patch:
+        merged = {**settings, **patch}
+        async with httpx.AsyncClient(timeout=15) as client:
+            await client.patch(
+                f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1",
+                headers=sb_headers(),
+                json={"data": merged},
+            )
+        updated = True
+
+    ua = parsed.get("user_action") or {}
+    if isinstance(ua, dict) and ua.get("email"):
+        target = next((u for u in users if (u.get("email") or "").lower() == ua["email"].strip().lower()), None)
+        if target:
+            u_patch = {}
+            if ua.get("plan"): u_patch["plan"] = ua["plan"]
+            if ua.get("reset_quota"): u_patch["chars_used"] = 0
+            if ua.get("reset_demo"): u_patch["demo_used"] = False
+            if "blocked" in ua and ua["blocked"] is not None: u_patch["blocked"] = bool(ua["blocked"])
+            if u_patch:
+                async with httpx.AsyncClient(timeout=15) as client:
+                    await client.patch(
+                        f"{SUPABASE_URL}/rest/v1/user_usage?user_id=eq.{target['user_id']}",
+                        headers=sb_headers(),
+                        json=u_patch,
+                    )
+                updated = True
+
+    return {"reply": parsed.get("reply", "Zara: Done!"), "updated": updated}
 
 
 @app.get("/health")
