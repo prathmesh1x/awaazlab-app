@@ -687,7 +687,8 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
         payload = {"contents": [{"parts": parts}]}
 
     gr = None
-    async with httpx.AsyncClient(timeout=25) as client:
+    payload.setdefault("generationConfig", {})["maxOutputTokens"] = 650
+    async with httpx.AsyncClient(timeout=12) as client:
         for model_id in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"):
             gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
             gr = await client.post(gem_url, json=payload)
