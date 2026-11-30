@@ -124,8 +124,8 @@ dialog::backdrop{background:rgba(9,9,11,.55)}
 .auth-tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;font:inherit}
 .link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;font-weight:500}
-.studio-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.studio-tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--mute);font:600 13px/1 var(--fb);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.studio-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.studio-tab{padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--mute);font:600 11.5px/1.2 var(--fb);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-align:center}
 .studio-tab[aria-selected='true']{background:var(--ink);color:#fff;border-color:var(--ink)}
 .media-out{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:none}
 .media-out img,.media-out video{width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#09090b;display:block}
@@ -138,7 +138,7 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:1
   <span class="logo"><span class="mark" id="logoMark">अ</span><span id="brandName">AwaazLab</span></span>
   <div class="nav-r">
     <span class="plan-pill" id="who"></span>
-    <a class="btn ghost sm" id="adminLink" href="/admin" style="display:none">Admin Panel</a>
+    
     <button class="btn ghost sm" id="installBtn" style="display:none">Install App</button>
     <button class="btn primary sm" id="authBtn" style="border-radius:999px;padding:9px 18px;box-shadow:0 6px 18px rgba(79,70,229,0.22)">Sign in / Start Free</button>
   </div>
@@ -368,7 +368,7 @@ let authMode="pass",signup=false,otpSent=false,otpType="email";
 function applySite(s){
   SITE=s;
   const r=document.documentElement.style;
-  if(s.colors){if(s.colors.plum&&s.colors.plum!=="#09090b")r.setProperty("--plum",s.colors.plum);if(s.colors.sun&&s.colors.sun!=="#2563eb")r.setProperty("--sun",s.colors.sun);if(s.colors.bg&&s.colors.bg!=="#ffffff")r.setProperty("--bg",s.colors.bg)}
+  if(s.colors){const p=(s.colors.plum||"").toLowerCase().trim(),sn=(s.colors.sun||"").toLowerCase().trim(),b=(s.colors.bg||"").toLowerCase().trim();if(p&&!["#09090b","#000000","#000"].includes(p))r.setProperty("--plum",s.colors.plum);if(sn&&!["#2563eb","#000000"].includes(sn))r.setProperty("--sun",s.colors.sun);if(b&&!["#ffffff","#fff"].includes(b))r.setProperty("--bg",s.colors.bg)}
   document.title=s.brand;
   $("brandName").textContent=s.brand;$("logoMark").textContent=s.logoMark||"अ";
   $("heroTitle").textContent=s.hero_title;$("heroSub").textContent=s.hero_subtitle;
@@ -528,7 +528,7 @@ async function usage(){
       $("subPlanLabel").textContent=`${ME.plan.toUpperCase()} PLAN`;
       $("subQuotaLabel").textContent=`${left.toLocaleString()} / ${ME.limit.toLocaleString()} chars left today`;
       $("subBar").style.width=pct+"%";
-      $("adminLink").style.display=ME.is_admin?"inline-flex":"none";
+      
       $("demoStatusPill").textContent=ME.demo_used?"Demo Used (1/1)":"1 Free Demo Available";
       if(SITE)applySite(SITE);loadHistory();
     }
