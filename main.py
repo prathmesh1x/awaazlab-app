@@ -543,7 +543,7 @@ class ZaraChatRequest(BaseModel):
     admin_unlocked: bool = False
 
 
-ZARA_ADMIN_CODE = "".join(os.getenv("ZARA_ADMIN_CODE", "zara boss").split()).lower()
+ZARA_ADMIN_CODE = "".join(os.getenv("ZARA_ADMIN_CODE", "zara prathmesh").split()).lower()
 
 
 async def optional_user(authorization: str = Header(None)):
@@ -780,6 +780,8 @@ async def get_me(user: dict = Depends(get_current_user)):
         "is_admin": is_admin,
         "is_blocked": bool(row.get("is_blocked")),
         "demo_used": bool(row.get("demo_used")),
+        "image_demos_left": max(0, 2 - await count_demos(user["id"], "IMAGE_DEMO")),
+        "reel_demos_left": max(0, 1 - await count_demos(user["id"], "REEL_DEMO")),
     }
 
 
