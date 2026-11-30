@@ -356,7 +356,7 @@ async def generate_cf_image(prompt: str) -> bytes:
     url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
     headers = {"Authorization": f"Bearer {CF_API_TOKEN}", "Content-Type": "application/json"}
     async with httpx.AsyncClient(timeout=45) as client:
-        r = await client.post(url, headers=headers, json={"prompt": prompt, "num_steps": 4})
+        r = await client.post(url, headers=headers, json={"prompt": prompt})
     if r.status_code >= 400:
         raise HTTPException(502, f"Image AI error ({r.status_code}): {r.text[:160]}")
     ct = r.headers.get("content-type", "")
