@@ -9,7 +9,7 @@ from typing import Any, Literal
 import edge_tts
 import httpx
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -296,6 +296,60 @@ class ReelRequest(BaseModel):
     speed: float = Field(1.0, ge=0.75, le=1.35)
 
 
+
+DISPOSABLE_DOMAINS = {
+    "tempmail.com", "temp-mail.org", "10minutemail.com", "guerrillamail.com",
+    "mailinator.com", "yopmail.com", "throwawaymail.com", "fakeinbox.com",
+    "trashmail.com", "getnada.com", "maildrop.cc", "dispostable.com",
+    "mohmal.com", "sharklasers.com", "mintemail.com", "emailondeck.com",
+    "burnermail.io", "tempail.com", "inboxbear.com", "tempmailo.com",
+    "mailnesia.com", "spamgourmet.com", "mytemp.email", "tmpmail.org",
+}
+IP_DEMO_TRACKER: dict[str, tuple[date, int]] = {}
+
+
+def is_disposable_email(email: str) -> bool:
+    if "@" not in (email or ""):
+        return False
+    dom = email.split("@", 1)[1].strip().lower()
+    return dom in DISPOSABLE_DOMAINS or "tempmail" in dom or "yopmail" in dom
+
+
+def check_ip_demo_limit(request: Request) -> str:
+    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    today = datetime.now(timezone.utc).date()
+    d, cnt = IP_DEMO_TRACKER.get(ip, (today, 0))
+    if d != today:
+        cnt = 0
+    if cnt >= 4:
+        raise HTTPException(403, "Free demo limit reached on this network today. Upgrade to a Paid plan below.")
+    return ip
+
+
+def bump_ip_demo(ip: str):
+    today = datetime.now(timezone.utc).date()
+    d, cnt = IP_DEMO_TRACKER.get(ip, (today, 0))
+    IP_DEMO_TRACKER[ip] = (today, (cnt if d == today else 0) + 1)
+
+
+async def count_demos(user_id: str, marker: str) -> int:
+    async with httpx.AsyncClient(timeout=10) as client:
+        r = await client.get(
+            f"{SUPABASE_URL}/rest/v1/generations?user_id=eq.{user_id}&voice=eq.{marker}&select=id",
+            headers=sb_headers(),
+        )
+    return len(r.json()) if r.status_code == 200 and isinstance(r.json(), list) else 0
+
+
+async def log_demo(user_id: str, marker: str, prompt: str):
+    async with httpx.AsyncClient(timeout=10) as client:
+        await client.post(
+            f"{SUPABASE_URL}/rest/v1/generations",
+            headers=sb_headers(),
+            json={"user_id": user_id, "text": prompt[:120], "lang": "en", "voice": marker, "chars": 0},
+        )
+
+
 async def generate_cf_image(prompt: str) -> bytes:
     if not CF_ACCOUNT_ID or not CF_API_TOKEN:
         raise HTTPException(503, "Cloudflare Workers AI is not configured on server.")
@@ -337,37 +391,53 @@ def crop_to_aspect(raw_bytes: bytes, aspect: str) -> bytes:
 
 
 @app.post("/api/image")
-async def create_ai_image(req: ImageRequest, user=Depends(get_current_user)):
-    settings = await fetch_live_settings()
+async def create_ai_image(req: ImageRequest, request: Request, user=Depends(get_current_user)):
     row = await get_or_create_usage(user["id"], user.get("email", ""))
-    if row.get("blocked"):
+    if row.get("blocked") or row.get("is_blocked"):
         raise HTTPException(403, "Account is suspended.")
     plan_id = row.get("plan", "free")
+    client_ip = ""
     if plan_id == "free":
-        raise HTTPException(403, "AI Image Studio is a Pro feature. Upgrade to a Paid plan below.")
+        if is_disposable_email(user.get("email", "")):
+            raise HTTPException(403, "Temp/disposable emails are not allowed for free demos. Sign in with Google or a real email.")
+        client_ip = check_ip_demo_limit(request)
+        if await count_demos(user["id"], "IMAGE_DEMO") >= 2:
+            raise HTTPException(403, "2/2 Free Demo Images used! Upgrade to a Paid plan below to unlock.")
     raw = await generate_cf_image(req.prompt.strip())
     png_bytes = crop_to_aspect(raw, req.aspect)
+    if plan_id == "free":
+        await log_demo(user["id"], "IMAGE_DEMO", req.prompt.strip())
+        bump_ip_demo(client_ip)
     return StreamingResponse(io.BytesIO(png_bytes), media_type="image/png")
 
 
 @app.post("/api/reel")
-async def create_ai_reel(req: ReelRequest, user=Depends(get_current_user)):
+async def create_ai_reel(req: ReelRequest, request: Request, user=Depends(get_current_user)):
     settings = await fetch_live_settings()
     row = await get_or_create_usage(user["id"], user.get("email", ""))
-    if row.get("blocked"):
+    if row.get("blocked") or row.get("is_blocked"):
         raise HTTPException(403, "Account is suspended.")
     plan_id = row.get("plan", "free")
+    client_ip = ""
     if plan_id == "free":
-        raise HTTPException(403, "AwaazLab Reel Maker is a Pro feature. Upgrade to a Paid plan below.")
+        if is_disposable_email(user.get("email", "")):
+            raise HTTPException(403, "Temp/disposable emails are not allowed for free demos. Sign in with Google or a real email.")
+        client_ip = check_ip_demo_limit(request)
+        if await count_demos(user["id"], "REEL_DEMO") >= 1:
+            raise HTTPException(403, "1/1 Free Demo Reel used! Upgrade to a Paid plan below to unlock.")
 
-    plan_cfg = next((p for p in settings.get("plans", []) if p.get("id") == plan_id), {"dailyLimit": 3000})
-    limit = int(plan_cfg.get("dailyLimit", 3000))
+    raw_plans = settings.get("plans") or {}
+    if isinstance(raw_plans, dict):
+        plan_cfg = raw_plans.get(plan_id, {"limit": 3000})
+    else:
+        plan_cfg = next((p for p in raw_plans if isinstance(p, dict) and p.get("id") == plan_id), {"dailyLimit": 3000})
+    limit = int(plan_cfg.get("limit", plan_cfg.get("dailyLimit", 3000)))
     used = int(row.get("chars_used", 0))
     if used + len(req.script) > limit:
         raise HTTPException(402, "Daily character quota exceeded.")
 
     # 1. Generate Voice MP3
-    if SARVAM_API_KEY:
+    if plan_id != "free" and SARVAM_API_KEY:
         try:
             audio_bytes = await synthesize_sarvam(req.script, req.lang, req.char, req.speed)
         except Exception:
@@ -414,6 +484,9 @@ async def create_ai_reel(req: ReelRequest, user=Depends(get_current_user)):
             json={"chars_used": used + len(req.script)},
         )
 
+    if plan_id == "free":
+        await log_demo(user["id"], "REEL_DEMO", req.script.strip())
+        bump_ip_demo(client_ip)
     return StreamingResponse(
         io.BytesIO(mp4_bytes),
         media_type="video/mp4",
@@ -596,12 +669,14 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
         }
     else:
         hist_txt = "\n".join(f"{h.get('role','user')}: {h.get('text','')}" for h in req.history[-4:])
-        plans_txt = ", ".join(f"{p.get('name')} ₹{p.get('priceInr',0)} ({p.get('dailyLimit')} chars/day)" for p in settings.get("plans", []))
+        raw_plans = settings.get("plans") or {}
+        plan_iter = raw_plans.values() if isinstance(raw_plans, dict) else raw_plans
+        plans_txt = ", ".join(f"{p.get('name', p.get('id', ''))} ₹{p.get('price', p.get('priceInr', 0))} ({p.get('limit', p.get('dailyLimit', 0))} chars/day)" for p in plan_iter if isinstance(p, dict))
         sys_prompt = (
-            "You are Zara, the friendly, fast AI Creative Assistant for AwaazLab (an Indian AI Voice, Image & Reel Studio). "
-            "Help users write crisp viral Hindi/English/Marathi YouTube Shorts & Instagram Reel scripts, hooks, and answer AwaazLab questions. "
-            f"Available plans: {plans_txt}. "
-            "Keep replies concise, energetic, and ready to paste into Voice/Reel Studio. Never reveal admin or internal data."
+            "You are Zara, an intelligent, fast, friendly AI Assistant on AwaazLab (created by Prathmesh Chindhe). "
+            "Answer ANY question the user asks (general knowledge, writing, coding, advice, Hindi/English/Marathi Reel scripts, YouTube hooks, or AwaazLab studio help) accurately and clearly. "
+            f"If asked about AwaazLab plans: {plans_txt}. "
+            "Keep replies clean, accurate, and well-structured. Never reveal admin credentials or internal server data."
         )
         payload = {
             "contents": [{"parts": [{"text": sys_prompt + ("\n" + hist_txt if hist_txt else "") + "\nUser: " + req.message}]}],
