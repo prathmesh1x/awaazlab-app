@@ -717,3 +717,81 @@ async def puranverse_verify_and_send(body: PVVerifyReq, user: dict = Depends(_au
         "pdf_b64": base64.b64encode(pdf_bytes).decode("ascii"),
         "filename": f"awaazlab-{body.item_type}-report.pdf",
     }
+
+
+# ---------------- ZARA TIMER & ADMIN CONTROL ----------------
+
+class ZaraConfigReq(BaseModel):
+    active_mins: int = Field(60, ge=5, le=1440)
+    lock_hours: int = Field(5, ge=1, le=72)
+    login_required: bool = True
+
+
+@extra_router.get("/api/zara/status")
+async def zara_status(user: dict = Depends(_auth_user)):
+    uid = user["id"]
+    email = (user.get("email") or "").lower()
+    is_admin = email in ADMIN_EMAILS
+    data = await _get_settings_data()
+    cfg = data.get("_zara_cfg") or {"active_mins": 60, "lock_hours": 5, "login_required": True}
+    if is_admin:
+        return {"is_admin": True, "unlimited": True, "rem_secs": 999999, "lock_secs": 0, "cfg": cfg}
+
+    timers = data.setdefault("_zara_timers", {})
+    rec = timers.get(uid)
+    now = datetime.now(timezone.utc)
+    if not rec:
+        rec = {"email": email, "window_start": now.isoformat(), "lock_until": None}
+        timers[uid] = rec
+        await _save_settings_data(data)
+
+    active_secs = int(cfg.get("active_mins", 60)) * 60
+    lock_hrs = int(cfg.get("lock_hours", 5))
+    lock_until = rec.get("lock_until")
+    if lock_until:
+        try:
+            lu = datetime.fromisoformat(lock_until.replace("Z", "+00:00"))
+            if now < lu:
+                return {"is_admin": False, "unlimited": False, "rem_secs": 0, "lock_secs": int((lu - now).total_seconds()), "cfg": cfg}
+            rec["window_start"] = now.isoformat()
+            rec["lock_until"] = None
+            await _save_settings_data(data)
+        except Exception:
+            pass
+
+    ws = datetime.fromisoformat(rec["window_start"].replace("Z", "+00:00"))
+    elapsed = int((now - ws).total_seconds())
+    if elapsed >= active_secs:
+        lu = now + timedelta(hours=lock_hrs)
+        rec["lock_until"] = lu.isoformat()
+        await _save_settings_data(data)
+        return {"is_admin": False, "unlimited": False, "rem_secs": 0, "lock_secs": lock_hrs * 3600, "cfg": cfg}
+
+    return {"is_admin": False, "unlimited": False, "rem_secs": active_secs - elapsed, "lock_secs": 0, "cfg": cfg}
+
+
+@extra_router.get("/api/admin/zara-control")
+async def admin_get_zara_control(_admin: dict = Depends(_require_admin)):
+    data = await _get_settings_data()
+    cfg = data.get("_zara_cfg") or {"active_mins": 60, "lock_hours": 5, "login_required": True}
+    timers = data.get("_zara_timers") or {}
+    return {"cfg": cfg, "timers": [{"user_id": k, **v} for k, v in timers.items()]}
+
+
+@extra_router.put("/api/admin/zara-control")
+async def admin_set_zara_control(body: ZaraConfigReq, _admin: dict = Depends(_require_admin)):
+    data = await _get_settings_data()
+    data["_zara_cfg"] = body.model_dump()
+    await _save_settings_data(data)
+    return {"ok": True, "cfg": data["_zara_cfg"]}
+
+
+@extra_router.post("/api/admin/zara-unlock/{target_uid}")
+async def admin_unlock_zara_user(target_uid: str, _admin: dict = Depends(_require_admin)):
+    data = await _get_settings_data()
+    timers = data.get("_zara_timers") or {}
+    if target_uid in timers:
+        timers[target_uid]["window_start"] = datetime.now(timezone.utc).isoformat()
+        timers[target_uid]["lock_until"] = None
+        await _save_settings_data(data)
+    return {"ok": True}

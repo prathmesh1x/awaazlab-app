@@ -795,6 +795,11 @@ async def serve_zara():
     return FileResponse(STATIC_DIR / "zara.html")
 
 
+@app.get("/zara-manifest.json")
+async def serve_zara_manifest():
+    return FileResponse(STATIC_DIR / "zara-manifest.json", media_type="application/manifest+json")
+
+
 @app.get("/manifest.json")
 async def serve_manifest():
     return FileResponse(STATIC_DIR / "manifest.json", media_type="application/manifest+json")
