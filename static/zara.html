@@ -249,14 +249,14 @@ async function send(q) {
         message: msg,
         history: historyArr.slice(-6),
         admin_unlocked: adminUnlocked,
-        file_b64: fileB64 || null,
-        file_mime: fileMime || null,
-        file_name: fileName || null
+        file_b64: fileB64 || "",
+        file_mime: fileMime || "",
+        file_name: fileName || ""
       })
     });
     clearTimeout(tm);
     const j = await res.json();
-    if (!res.ok) throw new Error(j.detail || "Zara abhi busy hai, dubara try karein.");
+    if (!res.ok) { const msg = Array.isArray(j.detail) ? j.detail.map(x => x.msg || JSON.stringify(x)).join(", ") : (typeof j.detail === "string" ? j.detail : "Zara abhi busy hai, dubara try karein."); throw new Error(msg); }
     if (j.admin_unlocked) adminUnlocked = true;
     const reply = j.reply || "Done!";
     saveHistory("model", reply);

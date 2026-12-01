@@ -25,7 +25,7 @@
   .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px}
   .spark{background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
   .icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
-  .auth-btn{border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;padding:8px 14px;border-radius:999px;font:600 12.5px/1 'Inter',sans-serif;cursor:pointer;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .auth-btn{border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;padding:8px 14px;border-radius:999px;font:600 12.5px/1 'Inter',sans-serif;cursor:pointer;max-width:128px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   /* 4 STORY CIRCLES */
   .stories{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
@@ -81,6 +81,11 @@
   .zara-orb{display:flex;align-items:center;gap:8px;border:0;background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);color:#fff;padding:12px 22px;border-radius:999px;font:700 14px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 12px 30px rgba(79,70,229,0.38);transition:transform .18s}
   .zara-orb:hover{transform:scale(1.05)}
   .foot{text-align:center;font-size:11.5px;color:var(--mute);margin-top:4px}
+  .plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}
+  .p-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+  .p-card.pop{border:1.5px solid var(--acc);box-shadow:0 8px 22px rgba(79,70,229,0.12)}
+  .p-price{font-size:21px;font-weight:800;color:var(--ink)}
+  .p-price small{font-size:11.5px;font-weight:600;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -222,6 +227,13 @@
     </div>
   </div>
 
+  <div class="card" id="plansSection">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div><h3 style="margin:0;font-size:17px;">Plans &amp; Subscriptions</h3><div style="font-size:12px;color:var(--mute);">Instant Razorpay activation · Cancel anytime</div></div>
+    </div>
+    <div class="plans-grid" id="homePlansGrid"></div>
+  </div>
+
   <div class="foot" id="siteFoot">© AwaazLab · owner: prathmesh chindhe by awaazlabs.in</div>
 </div>
 
@@ -329,7 +341,8 @@ async function api(url, opts = {}) {
 (async function init() {
   const pub = await fetch("/api/public-settings").then(r => r.json());
   settings = pub.settings || {};
-  if (settings.footer) document.getElementById("siteFoot").textContent = settings.footer;
+  if (settings.footer && settings.footer !== "© AwaazLab") document.getElementById("siteFoot").textContent = settings.footer;
+  renderHomePlans();
 
   if (pub.supabaseUrl && pub.supabaseAnonKey && window.supabase) {
     sb = window.supabase.createClient(pub.supabaseUrl, pub.supabaseAnonKey);
@@ -513,6 +526,29 @@ document.getElementById("dPlans").onclick = () => {
     </div>`).join("");
   document.getElementById("plansModal").classList.add("open");
 };
+
+function renderHomePlans() {
+  const defaults = {
+    free: { name: "Free", price: "₹0", period: "", limit: 500, desc: "2 Demo Images · 1 Demo Reel" },
+    creator: { name: "Creator", price: "₹149", period: "/month", limit: 1500, desc: "All Indian Voices + Reels" },
+    pro: { name: "Pro Studio", price: "₹299", period: "/month", limit: 3000, desc: "Priority HD Voice & Images" },
+    yearly: { name: "Yearly Pro", price: "₹1,499", period: "/year", limit: 2500, desc: "Best Value · Full Year" }
+  };
+  const src = (settings.plans && Object.keys(settings.plans).length >= 3) ? settings.plans : defaults;
+  const el = document.getElementById("homePlansGrid");
+  if (!el) return;
+  el.innerHTML = Object.entries(src).map(([k, p]) => `
+    <div class="p-card ${k === 'creator' || k === 'pro' ? 'pop' : ''}">
+      <div>
+        <div style="font-weight:800;font-size:14.5px;">${p.name}</div>
+        <div class="p-price">${p.price}<small>${p.period || ""}</small></div>
+        <div style="font-size:12px;color:var(--mute);margin-top:3px;">${p.limit} chars/day</div>
+        <div style="font-size:11.5px;color:var(--mute);margin-top:2px;">${p.desc || "Full Studio Access"}</div>
+      </div>
+      ${k === "free" ? `<div class="btn-o" style="text-align:center;cursor:default;">Current Free</div>` : `<button type="button" class="btn" style="margin-top:0;padding:9px 10px;font-size:12.5px;" onclick="buyPlan('${k}')">Upgrade ${p.price}</button>`}
+    </div>`).join("");
+}
+renderHomePlans();
 
 window.buyPlan = async plan => {
   if (!token) return signIn();
