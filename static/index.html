@@ -361,7 +361,7 @@ document.getElementById("genVoiceBtn").onclick = async () => {
   const text = document.getElementById("vText").value.trim();
   if (!text) { err.textContent = "Please enter some text."; return; }
   try {
-    const ep = token ? "/api/tts" : "/api/demo-tts";
+    const ep = token ? "/tts" : "/api/demo-tts";
     const blob = await api(ep, { method: "POST", body: JSON.stringify({ text: token ? text : text.slice(0, 20), lang: document.getElementById("vLang").value, char: document.getElementById("vChar").value, speed: 0 }) });
     const url = URL.createObjectURL(blob);
     document.getElementById("vAudio").src = url;
@@ -376,9 +376,11 @@ document.getElementById("genImgBtn").onclick = async () => {
   const prompt = document.getElementById("imgPrompt").value.trim();
   if (!prompt) { err.textContent = "Enter an image prompt."; return; }
   try {
-    const j = await api("/api/ai/image", { method: "POST", body: JSON.stringify({ prompt }) });
-    document.getElementById("imgRes").src = j.image_url;
-    document.getElementById("imgDl").href = j.image_url;
+    if (!token) return signIn();
+    const blob = await api("/api/image", { method: "POST", body: JSON.stringify({ prompt, aspect: "1:1" }) });
+    const url = URL.createObjectURL(blob);
+    document.getElementById("imgRes").src = url;
+    document.getElementById("imgDl").href = url;
     document.getElementById("imgOut").style.display = "block";
   } catch (e) { err.textContent = e.message; }
 };
@@ -389,9 +391,11 @@ document.getElementById("genReelBtn").onclick = async () => {
   const text = document.getElementById("reelScript").value.trim();
   if (!text) { err.textContent = "Enter a reel script."; return; }
   try {
-    const j = await api("/api/ai/reel", { method: "POST", body: JSON.stringify({ text, lang: "hi", char: "Priya" }) });
-    document.getElementById("reelVid").src = j.video_url;
-    document.getElementById("reelDl").href = j.video_url;
+    if (!token) return signIn();
+    const blob = await api("/api/reel", { method: "POST", body: JSON.stringify({ script: text, lang: "hi", char: "Priya" }) });
+    const url = URL.createObjectURL(blob);
+    document.getElementById("reelVid").src = url;
+    document.getElementById("reelDl").href = url;
     document.getElementById("reelOut").style.display = "block";
   } catch (e) { err.textContent = e.message; }
 };
