@@ -27,17 +27,14 @@
   .logo-stage{position:relative;width:164px;height:164px;display:grid;place-items:center;perspective:700px}
   .sonar{position:absolute;width:94px;height:94px;border-radius:30px;border:1.5px solid rgba(99,102,241,0.45);animation:sonarWave 1.4s .25s cubic-bezier(.16,1,.3,1) infinite}
   @keyframes sonarWave{0%{transform:scale(.95);opacity:.85}100%{transform:scale(1.85);opacity:0}}
-
   .arc-svg{position:absolute;inset:0;width:100%;height:100%;animation:arcSpin 2s linear infinite}
   .arc-svg2{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);animation:arcSpinRev 1.6s linear infinite}
   @keyframes arcSpin{to{transform:rotate(360deg)}}
   @keyframes arcSpinRev{to{transform:rotate(-360deg)}}
-
   .emblem{position:relative;width:88px;height:88px;border-radius:28px;background:linear-gradient(135deg,#4f46e5 0%,#9333ea 45%,#ec4899 78%,#06b6d4 100%);display:grid;place-items:center;box-shadow:0 22px 48px rgba(79,70,229,0.36),inset 0 1px 1px rgba(255,255,255,0.55);overflow:hidden;animation:proDrop .75s cubic-bezier(.16,1,.3,1) both}
   .emblem::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,0.55) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 1.2s .35s cubic-bezier(.22,1,.36,1) forwards}
   @keyframes proDrop{0%{opacity:0;transform:scale(.4) rotateX(35deg) rotateY(-25deg)}65%{opacity:1;transform:scale(1.06) rotateX(-4deg) rotateY(4deg)}100%{opacity:1;transform:scale(1) rotateX(0) rotateY(0)}}
   @keyframes sheen{to{transform:translateX(120%)}}
-
   .star-svg{width:46px;height:46px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.18));animation:starBreath 1.8s ease-in-out infinite}
   @keyframes starBreath{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.08) rotate(6deg)}}
 
@@ -46,22 +43,27 @@
   @keyframes textRise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
   @keyframes shimmerTxt{to{background-position:200% center}}
   @keyframes subTrack{from{opacity:0;letter-spacing:0.42em;transform:translateY(8px)}to{opacity:.85;letter-spacing:0.22em;transform:none}}
-
   .loader-track{width:156px;height:3.5px;border-radius:999px;background:rgba(79,70,229,0.14);overflow:hidden;animation:textRise .4s .35s both}
   .loader-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#ec4899,#06b6d4);animation:fillBar 1.9s cubic-bezier(.4,0,.2,1) forwards}
   @keyframes fillBar{from{width:0}to{width:100%}}
 
-  @keyframes zaraEnter{
-    0%{opacity:0;transform:translateY(26px) scale(0.95);filter:blur(8px)}
-    65%{opacity:1;transform:translateY(-2px) scale(1.006);filter:blur(0)}
-    100%{opacity:1;transform:none;filter:none}
-  }
+  @keyframes zaraEnter{0%{opacity:0;transform:translateY(26px) scale(0.95);filter:blur(8px)}65%{opacity:1;transform:translateY(-2px) scale(1.006);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
   .app{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px 12px max(20px,env(safe-area-inset-bottom,20px));opacity:0}
   .app.anim{animation:zaraEnter .48s cubic-bezier(.22,1,.36,1) both}
 
-  .top{display:flex;align-items:center;justify-content:space-between;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);padding:9px 14px;border-radius:16px;flex-shrink:0}
+  .top{display:flex;align-items:center;justify-content:space-between;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);padding:8px 12px;border-radius:16px;flex-shrink:0;gap:6px}
   .spark{background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
-  .btn-sm{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 11px;border-radius:999px;font:600 11.5px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none}
+  .btn-sm{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;border-radius:999px;font:600 11.5px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .btn-sm.on{background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;border-color:transparent}
+
+  /* DYNAMIC ISLAND WAVE */
+  .island{align-self:center;background:#020617;color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:7px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 26px rgba(15,23,42,0.28);flex-shrink:0;transition:transform .25s ease}
+  .island.live{transform:scale(1.04);box-shadow:0 12px 32px rgba(79,70,229,0.4)}
+  .eq{display:flex;align-items:center;gap:3px;height:18px}
+  .eq span{width:3.5px;border-radius:999px;background:linear-gradient(180deg,#38bdf8,#ec4899);height:6px}
+  .eq.on span{animation:eqAnim .5s ease-in-out infinite alternate}
+  .eq span:nth-child(2){animation-delay:.1s}.eq span:nth-child(3){animation-delay:.2s}.eq span:nth-child(4){animation-delay:.3s}.eq span:nth-child(5){animation-delay:.4s}
+  @keyframes eqAnim{from{height:5px}to{height:18px}}
 
   .stage{flex:1;min-height:0;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
   .feed{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:2px}
@@ -87,9 +89,10 @@
   .disc{text-align:center;font-size:11px;color:var(--mute);flex-shrink:0}
   .file-tag{display:none;align-self:flex-start;background:#eef2ff;border:1px solid var(--line);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600}
 
-  .pill{display:flex;align-items:center;gap:4px;width:100%;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 10px;box-shadow:0 8px 24px rgba(79,70,229,0.12);flex-shrink:0}
+  .pill{display:flex;align-items:center;gap:4px;width:100%;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 8px;box-shadow:0 8px 24px rgba(79,70,229,0.12);flex-shrink:0}
   .pill input[type="text"]{flex:1;min-width:0;width:100%;border:0;outline:none;font:400 14px/1.3 'Inter',sans-serif;background:transparent;padding:6px 4px}
-  .ic{width:34px;height:34px;border-radius:50%;border:0;background:transparent;font-size:17px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;color:var(--ink)}
+  .ic{width:34px;height:34px;border-radius:50%;border:0;background:transparent;font-size:16px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;color:var(--ink)}
+  .ic.live{background:linear-gradient(135deg,#ec4899,#4f46e5);color:#fff}
   .zbtn{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;cursor:pointer;display:grid;place-items:center;flex-shrink:0;font-weight:800;font-size:13px}
 </style>
 </head>
@@ -126,14 +129,20 @@
 
 <div class="app" id="appShell">
   <div class="top">
-    <div style="display:flex;align-items:center;gap:8px;">
+    <div style="display:flex;align-items:center;gap:6px;">
       <a href="/" class="btn-sm">← Studio</a>
-      <span class="spark" style="font-size:18px;">✦</span>
-      <strong style="font-size:15px;">Zara AI</strong>
+      <strong style="font-size:14.5px;">Zara AI</strong>
     </div>
     <div style="display:flex;gap:6px;">
+      <button type="button" class="btn-sm on" id="voiceToggle">🔊 Voice ON</button>
       <button type="button" class="btn-sm" id="newChatBtn">+ New</button>
     </div>
+  </div>
+
+  <div class="island" id="island">
+    <span style="font-size:14px;">✦</span>
+    <div class="eq" id="islandEq"><span></span><span></span><span></span><span></span><span></span></div>
+    <strong style="font-size:12px;" id="islandTxt">Zara Live · Dynamic Island</strong>
   </div>
 
   <div class="stage">
@@ -141,7 +150,7 @@
       <div class="center-hero" id="hero">
         <div class="star-box">✦</div>
         <h2 style="margin:0 0 6px;font-size:22px;"><span class="spark">Hello, I'm Zara</span></h2>
-        <p style="margin:0;font-size:13.5px;color:var(--mute);">Ask anything, upload a file, or write a viral Hindi reel script.</p>
+        <p style="margin:0;font-size:13.5px;color:var(--mute);">Tap 🎙️ to speak or type below — I'll reply in text &amp; realistic voice.</p>
         <div class="chips">
           <button type="button" class="chip" data-q="Write a 30-sec Hindi motivational reel script">🎬 Reel Script</button>
           <button type="button" class="chip" data-q="AwaazLab ke plans aur features batao">⚡ Plans &amp; Features</button>
@@ -155,17 +164,24 @@
     <div class="pill">
       <input type="file" id="fileInp" hidden accept="image/*,.txt,.md,.pdf,.csv">
       <button type="button" class="ic" id="upBtn" title="Attach file">＋</button>
-      <input type="text" id="inp" placeholder="Ask Zara anything...">
+      <input type="text" id="inp" placeholder="Boliye ya type karein...">
+      <button type="button" class="ic" id="micBtn" title="Speak">🎙️</button>
       <button type="button" class="zbtn" id="sendBtn" aria-label="Send">✦</button>
     </div>
   </div>
 </div>
 
+<audio id="zaraAudio" hidden></audio>
+
 <script>
 const feed = document.getElementById("feed");
 const splash = document.getElementById("zaraSplash");
 const appShell = document.getElementById("appShell");
-let sb = null, token = "", adminUnlocked = false;
+const island = document.getElementById("island");
+const islandEq = document.getElementById("islandEq");
+const islandTxt = document.getElementById("islandTxt");
+const zaraAudio = document.getElementById("zaraAudio");
+let sb = null, token = "", adminUnlocked = false, voiceOn = true;
 let historyArr = JSON.parse(localStorage.getItem("zara_hist_v2") || "[]");
 let fileB64 = "", fileMime = "", fileName = "";
 
@@ -186,6 +202,41 @@ setTimeout(() => {
     }
   } catch (_) {}
 })();
+
+function setIsland(active, label) {
+  island.classList.toggle("live", active);
+  islandEq.classList.toggle("on", active);
+  islandTxt.textContent = label;
+}
+
+document.getElementById("voiceToggle").onclick = () => {
+  voiceOn = !voiceOn;
+  const b = document.getElementById("voiceToggle");
+  b.textContent = voiceOn ? "🔊 Voice ON" : "🔇 Voice OFF";
+  b.classList.toggle("on", voiceOn);
+  if (!voiceOn) { zaraAudio.pause(); setIsland(false, "Zara Live · Dynamic Island"); }
+};
+
+async function speakRealVoice(text) {
+  if (!voiceOn || !text) return;
+  try {
+    setIsland(true, "Zara Speaking...");
+    const r = await fetch("/api/zara/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text })
+    });
+    if (!r.ok) throw new Error("skip");
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    zaraAudio.src = url;
+    zaraAudio.onended = () => setIsland(false, adminUnlocked ? "Boss Mode Active" : "Zara Live · Dynamic Island");
+    zaraAudio.onerror = () => setIsland(false, "Zara Live · Dynamic Island");
+    await zaraAudio.play();
+  } catch (_) {
+    setIsland(false, adminUnlocked ? "Boss Mode Active" : "Zara Live · Dynamic Island");
+  }
+}
 
 function saveHistory(role, text) {
   historyArr.push({ role, text });
@@ -256,11 +307,20 @@ async function send(q) {
     });
     clearTimeout(tm);
     const j = await res.json();
-    if (!res.ok) { const msg = Array.isArray(j.detail) ? j.detail.map(x => x.msg || JSON.stringify(x)).join(", ") : (typeof j.detail === "string" ? j.detail : "Zara abhi busy hai, dubara try karein."); throw new Error(msg); }
-    if (j.admin_unlocked) adminUnlocked = true;
+    if (!res.ok) {
+      const errMsg = Array.isArray(j.detail)
+        ? j.detail.map(x => x.msg || JSON.stringify(x)).join(", ")
+        : (typeof j.detail === "string" ? j.detail : "Zara abhi busy hai, dubara try karein.");
+      throw new Error(errMsg);
+    }
+    if (j.admin_unlocked) {
+      adminUnlocked = true;
+      setIsland(false, "Boss Mode Active");
+    }
     const reply = j.reply || "Done!";
     saveHistory("model", reply);
     streamReply(z, reply);
+    speakRealVoice(reply);
   } catch (err) {
     clearTimeout(tm);
     streamReply(z, err.name === "AbortError" ? "Network slow hai — please dubara bhejein." : err.message);
@@ -299,6 +359,26 @@ document.getElementById("fileInp").addEventListener("change", e => {
     tag.style.display = "inline-block";
   };
   rd.readAsDataURL(f);
+});
+
+document.getElementById("micBtn").addEventListener("click", () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("Voice input is supported on Chrome/Safari."); return; }
+  const micBtn = document.getElementById("micBtn");
+  const r = new SR();
+  r.lang = "en-IN";
+  micBtn.classList.add("live");
+  setIsland(true, "Listening... Boliye");
+  r.onresult = e => {
+    micBtn.classList.remove("live");
+    setIsland(false, adminUnlocked ? "Boss Mode Active" : "Zara Live · Dynamic Island");
+    send(e.results[0][0].transcript);
+  };
+  r.onerror = () => {
+    micBtn.classList.remove("live");
+    setIsland(false, adminUnlocked ? "Boss Mode Active" : "Zara Live · Dynamic Island");
+  };
+  r.start();
 });
 </script>
 </body>
