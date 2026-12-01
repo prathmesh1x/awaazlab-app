@@ -10,7 +10,38 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+document.querySelectorAll(".m-opt").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".m-opt").forEach(x => x.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("mGlider").style.transform = `translateX(${Number(btn.dataset.i) * 100}%)`;
+  curProvider = btn.dataset.p;
+  toast("Switched to " + btn.textContent.trim());
+}));
+
+let zDrag = false, zStart = 0, zCur = 0, zMoved = false;
+function zMaxW() { return Math.max(160, (zTr.clientWidth || 250) - 38); }
+function zSwStart(x) { zDrag = true; zMoved = false; zCur = token ? zMaxW() : 0; zStart = x - zCur; zKn.style.transition = "none"; }
+function zSwMove(x) { if (!zDrag) return; zMoved = true; zCur = Math.max(0, Math.min(zMaxW(), x - zStart)); zKn.style.transform = `translateX(${zCur}px)`; }
+function zSwEnd() {
+  if (!zDrag) return; zDrag = false;
+  const m = zMaxW();
+  if (!zMoved) {
+    if (!token) { toggleZAuth(true); document.getElementById("zGoogleBtn").click(); }
+    else { toggleZAuth(false); setTimeout(doLogout, 200); }
+    return;
+  }
+  if (!token && zCur > m * 0.55) { toggleZAuth(true); document.getElementById("zGoogleBtn").click(); }
+  else if (token && zCur < m * 0.45) { toggleZAuth(false); setTimeout(doLogout, 200); }
+  else toggleZAuth(Boolean(token));
+}
+zTr.addEventListener("pointerdown", e => zSwStart(e.clientX));
+window.addEventListener("pointermove", e => zSwMove(e.clientX));
+window.addEventListener("pointerup", zSwEnd);
+zTr.addEventListener("touchstart", e => { if (e.touches[0]) zSwStart(e.touches[0].clientX); }, { passive: true });
+window.addEventListener("touchmove", e => { if (zDrag && e.touches[0]) zSwMove(e.touches[0].clientX); }, { passive: true });
+window.addEventListener("touchend", zSwEnd);
+</script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
   :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,0.9);--line:rgba(79,70,229,0.16);--acc:#4f46e5;--acc2:#ec4899;--ink:#0f172a;--mute:#64748b}
@@ -96,6 +127,11 @@
   .c-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px}
   .mini-b{border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:4px 7px;font-size:11px;cursor:pointer}
   .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600;display:none;z-index:75}
+  .m-switch{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,0.88);border:1px solid var(--line);border-radius:999px;padding:3px;flex-shrink:0}
+  .m-glider{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 3);border-radius:999px;background:linear-gradient(135deg,#4f46e5,#ec4899);transition:transform .32s cubic-bezier(.22,1,.36,1);z-index:1}
+  .m-opt{position:relative;z-index:2;border:0;background:transparent;padding:7px 4px;border-radius:999px;font:700 11.5px/1 'Inter',sans-serif;color:var(--ink);cursor:pointer;transition:color .22s;white-space:nowrap}
+  .m-opt.active{color:#fff}
+  .m-tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#4338ca;margin-left:4px}
 </style>
 </head>
 <body>
@@ -134,6 +170,12 @@
     </div>
   </div>
 
+  <div class="m-switch" id="mSwitch">
+    <div class="m-glider" id="mGlider"></div>
+    <button type="button" class="m-opt active" data-i="0" data-p="gemini">✦ Gemini</button>
+    <button type="button" class="m-opt" data-i="1" data-p="groq">⚡ Groq</button>
+    <button type="button" class="m-opt" data-i="2" data-p="cloudflare">☁️ Cloudflare</button>
+  </div>
   <div class="modes" id="modesBar">
     <button type="button" class="m-pill active" data-m="General">💬 General</button>
     <button type="button" class="m-pill" data-m="Script">🎬 Script</button>
@@ -208,7 +250,7 @@
 let sb = null, token = "", userEmail = "", adminUnlocked = false, voiceOn = true, curMode = "General", deepThink = false;
 let remSecs = 3600, lockSecs = 0, isUnlimited = false, drwTab = "active", deferredPrompt = null;
 let chats = JSON.parse(localStorage.getItem("zara_chats_v3") || '[{"id":1,"title":"Welcome Chat","pinned":true,"archived":false}]');
-let fileB64 = "", fileMime = "", fileName = "", zaraHist = [];
+let fileB64 = "", fileMime = "", fileName = "", zaraHist = [], curProvider = "gemini";
 const zaraAudio = document.getElementById("zaraAudio");
 
 const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2200); };
@@ -372,7 +414,7 @@ async function send(q) {
   const turn = document.createElement("div"); turn.className = "turn";
   const u = document.createElement("div"); u.className = "msg-u"; u.textContent = txt || fileName;
   const z = document.createElement("div"); z.className = "msg-z";
-  z.innerHTML = `<div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--acc);"><span class="z-ico spark spin" style="font-size:16px;">✦</span><span>ZARA</span></div><div class="z-body"><div class="shimmer" style="width:82%"></div><div class="shimmer" style="width:58%"></div></div>`;
+  z.innerHTML = `<div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--acc);"><span class="z-ico spark spin" style="font-size:16px;">✦</span><span>ZARA</span><span class="m-tag" id="zModelTag"></span></div><div class="z-body"><div class="shimmer" style="width:82%"></div><div class="shimmer" style="width:58%"></div></div>`;
   turn.appendChild(u); turn.appendChild(z); fd.appendChild(turn);
   turn.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -384,13 +426,14 @@ async function send(q) {
       method: "POST",
       signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ message: promptMsg, history: zaraHist.slice(-6), admin_unlocked: adminUnlocked, file_b64: fileB64 || "", file_mime: fileMime || "", file_name: fileName || "" })
+      body: JSON.stringify({ message: promptMsg, history: zaraHist.slice(-6), admin_unlocked: adminUnlocked, file_b64: fileB64 || "", file_mime: fileMime || "", file_name: fileName || "", provider: curProvider })
     });
     clearTimeout(tm);
     const j = await res.json();
     if (!res.ok) throw new Error(Array.isArray(j.detail) ? j.detail.map(x => x.msg).join(", ") : (j.detail || "Busy"));
     if (j.admin_unlocked) { adminUnlocked = true; isUnlimited = true; syncTimer(); }
     const reply = j.reply || "Done!";
+    const mt = z.querySelector("#zModelTag"); if (mt && j.provider_used) mt.textContent = j.provider_used;
     zaraHist.push({ role: "user", text: txt }, { role: "model", text: reply });
     z.querySelector(".z-ico").classList.remove("spin");
     const box = z.querySelector(".z-body"); box.innerHTML = "";
@@ -416,6 +459,37 @@ async function send(q) {
 
 document.getElementById("sendBtn").onclick = () => { const i = document.getElementById("inp"); send(i.value); i.value = ""; };
 document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("sendBtn").click(); } });
+
+document.querySelectorAll(".m-opt").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".m-opt").forEach(x => x.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("mGlider").style.transform = `translateX(${Number(btn.dataset.i) * 100}%)`;
+  curProvider = btn.dataset.p;
+  toast("Switched to " + btn.textContent.trim());
+}));
+
+let zDrag = false, zStart = 0, zCur = 0, zMoved = false;
+function zMaxW() { return Math.max(160, (zTr.clientWidth || 250) - 38); }
+function zSwStart(x) { zDrag = true; zMoved = false; zCur = token ? zMaxW() : 0; zStart = x - zCur; zKn.style.transition = "none"; }
+function zSwMove(x) { if (!zDrag) return; zMoved = true; zCur = Math.max(0, Math.min(zMaxW(), x - zStart)); zKn.style.transform = `translateX(${zCur}px)`; }
+function zSwEnd() {
+  if (!zDrag) return; zDrag = false;
+  const m = zMaxW();
+  if (!zMoved) {
+    if (!token) { toggleZAuth(true); document.getElementById("zGoogleBtn").click(); }
+    else { toggleZAuth(false); setTimeout(doLogout, 200); }
+    return;
+  }
+  if (!token && zCur > m * 0.55) { toggleZAuth(true); document.getElementById("zGoogleBtn").click(); }
+  else if (token && zCur < m * 0.45) { toggleZAuth(false); setTimeout(doLogout, 200); }
+  else toggleZAuth(Boolean(token));
+}
+zTr.addEventListener("pointerdown", e => zSwStart(e.clientX));
+window.addEventListener("pointermove", e => zSwMove(e.clientX));
+window.addEventListener("pointerup", zSwEnd);
+zTr.addEventListener("touchstart", e => { if (e.touches[0]) zSwStart(e.touches[0].clientX); }, { passive: true });
+window.addEventListener("touchmove", e => { if (zDrag && e.touches[0]) zSwMove(e.touches[0].clientX); }, { passive: true });
+window.addEventListener("touchend", zSwEnd);
 </script>
 </body>
 </html>
