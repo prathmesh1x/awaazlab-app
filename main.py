@@ -28,6 +28,7 @@ SARVAM_API_KEY = "".join(os.getenv("SARVAM_API_KEY", "").split())
 CF_ACCOUNT_ID = "".join(os.getenv("CF_ACCOUNT_ID", "").split())
 CF_API_TOKEN = "".join(os.getenv("CF_API_TOKEN", "").split())
 GEMINI_API_KEY = "".join(os.getenv("GEMINI_API_KEY", "").split())
+GROQ_API_KEY = "".join(os.getenv("GROQ_API_KEY", "").split())
 ADMIN_EMAILS = {
     e.strip().lower()
     for e in os.getenv("ADMIN_EMAIL", "").split(",")
@@ -500,6 +501,74 @@ async def create_ai_reel(req: ReelRequest, request: Request, user=Depends(get_cu
 
 
 
+
+async def call_free_text_ai(prompt_text: str, json_mode: bool = False, parts_extra: list | None = None, preferred: str = "auto") -> tuple[str, str]:
+    order_map = {
+        "gemini": ("gemini", "groq", "cloudflare"),
+        "groq": ("groq", "gemini", "cloudflare"),
+        "cloudflare": ("cloudflare", "gemini", "groq"),
+    }
+    order = order_map.get((preferred or "auto").lower(), ("gemini", "groq", "cloudflare"))
+
+    for eng in order:
+        if eng == "gemini" and GEMINI_API_KEY:
+            parts = [{"text": prompt_text}] + (parts_extra or [])
+            payload: dict[str, Any] = {"contents": [{"parts": parts}], "generationConfig": {"maxOutputTokens": 700}}
+            if json_mode:
+                payload["generationConfig"]["responseMimeType"] = "application/json"
+            try:
+                async with httpx.AsyncClient(timeout=12) as client:
+                    for model_id in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"):
+                        gr = await client.post(
+                            f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}",
+                            json=payload,
+                        )
+                        if gr.status_code < 400:
+                            cands = gr.json().get("candidates") or []
+                            if cands and cands[0].get("content", {}).get("parts"):
+                                txt = cands[0]["content"]["parts"][0].get("text", "").strip()
+                                if txt:
+                                    return txt, "Gemini Flash"
+            except Exception:
+                pass
+
+        elif eng == "groq" and GROQ_API_KEY:
+            try:
+                async with httpx.AsyncClient(timeout=12) as client:
+                    for gm in ("openai/gpt-oss-120b", "qwen/qwen3-32b"):
+                        g_body: dict[str, Any] = {"model": gm, "messages": [{"role": "user", "content": prompt_text}], "max_tokens": 700}
+                        if json_mode:
+                            g_body["response_format"] = {"type": "json_object"}
+                        gr = await client.post(
+                            "https://api.groq.com/openai/v1/chat/completions",
+                            headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
+                            json=g_body,
+                        )
+                        if gr.status_code < 400:
+                            txt = (gr.json().get("choices") or [{}])[0].get("message", {}).get("content", "").strip()
+                            if txt:
+                                return txt, "Groq Fast"
+            except Exception:
+                pass
+
+        elif eng == "cloudflare" and CF_ACCOUNT_ID and CF_API_TOKEN:
+            try:
+                async with httpx.AsyncClient(timeout=15) as client:
+                    cr = await client.post(
+                        f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                        headers={"Authorization": f"Bearer {CF_API_TOKEN}", "Content-Type": "application/json"},
+                        json={"messages": [{"role": "user", "content": prompt_text}]},
+                    )
+                    if cr.status_code < 400:
+                        txt = ((cr.json().get("result") or {}).get("response") or "").strip()
+                        if txt:
+                            return txt, "Cloudflare AI"
+            except Exception:
+                pass
+
+    return "", ""
+
+
 class AICopilotRequest(BaseModel):
     command: str = Field(..., min_length=1, max_length=1500)
     history: list[dict[str, str]] = []
@@ -529,7 +598,7 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
         "footer": settings.get("footer", ""),
     }
 
-    if not GEMINI_API_KEY:
+    if not (GEMINI_API_KEY or GROQ_API_KEY or (CF_ACCOUNT_ID and CF_API_TOKEN)):
         cmd_low = req.command.lower()
         if any(k in cmd_low for k in ("revenue", "user", "sale", "earn", "kamai", "kitne")):
             return {
@@ -550,37 +619,17 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
         '"user_action": {optional: {"email": "...", "plan": "free|creator|pro", "reset_quota": bool, "reset_demo": bool, "blocked": bool}}, "zara_cfg": {optional: {"active_mins": int, "lock_hours": int, "login_required": bool}}, "payout_action": {optional: {"id": "...", "status": "approved|rejected"}}}. '
         f"Current live state: {json.dumps(summary, ensure_ascii=False)}"
     )
-    payload = {
-        "contents": [{"parts": [{"text": sys_prompt + ("\n" + "\n".join(f"{h.get('role','user')}: {h.get('text','')}" for h in req.history[-6:]) if req.history else "") + "\nAdmin command: " + req.command}]}],
-        "generationConfig": {"responseMimeType": "application/json"},
-    }
-    gr = None
-    async with httpx.AsyncClient(timeout=30) as client:
-        for model_id in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"):
-            gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
-            gr = await client.post(gem_url, json=payload)
-            if gr.status_code < 400:
-                break
-        if gr is not None and gr.status_code == 404:
-            mlist = await client.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}")
-            if mlist.status_code == 200:
-                for m in mlist.json().get("models", []):
-                    if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", ""):
-                        gem_url = f"https://generativelanguage.googleapis.com/v1beta/{m['name']}:generateContent?key={GEMINI_API_KEY}"
-                        gr = await client.post(gem_url, json=payload)
-                        if gr.status_code < 400:
-                            break
-    if gr is None or gr.status_code >= 400:
-        raise HTTPException(502, f"Zara error ({gr.status_code if gr else 500}): {gr.text[:140] if gr else ''}")
+    hist_cop = "\n".join(f"{h.get('role','user')}: {h.get('text','')}" for h in req.history[-6:])
+    full_cop_prompt = sys_prompt + ("\n" + hist_cop if hist_cop else "") + "\nAdmin command: " + req.command
+    raw_txt, _used = await call_free_text_ai(full_cop_prompt, json_mode=True)
+    if not raw_txt:
+        raise HTTPException(502, "Zara thodi busy hai (Gemini/Groq/Cloudflare), dubara try karein.")
     try:
-        jdata = gr.json()
-        cands = jdata.get("candidates") or []
-        raw_txt = cands[0]["content"]["parts"][0].get("text", "").strip() if cands else ""
         if raw_txt.startswith("```"):
             raw_txt = raw_txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
         parsed = json.loads(raw_txt)
     except Exception:
-        parsed = {"reply": gr.text[:300]}
+        parsed = {"reply": raw_txt[:400]}
     updated = False
 
     zcfg = parsed.get("zara_cfg") or {}
@@ -643,6 +692,7 @@ class ZaraChatRequest(BaseModel):
     file_name: str | None = ""
     file_mime: str | None = ""
     file_b64: str | None = ""
+    provider: str | None = "auto"
 
 
 ZARA_ADMIN_CODE = "".join(os.getenv("ZARA_ADMIN_CODE", "zara prathmesh").split()).lower()
@@ -663,7 +713,7 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
     msg_norm = "".join(req.message.lower().split())
     unlocked = is_real_admin and (req.admin_unlocked or (ZARA_ADMIN_CODE in msg_norm) or ("adminprathmesh" in msg_norm))
 
-    if not GEMINI_API_KEY:
+    if not (GEMINI_API_KEY or GROQ_API_KEY or (CF_ACCOUNT_ID and CF_API_TOKEN)):
         return {"reply": "Zara abhi offline hai. Admin Render mein GEMINI_API_KEY add karein.", "admin_unlocked": unlocked}
 
     settings = await fetch_live_settings()
@@ -712,30 +762,11 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
             parts.append({"inlineData": {"mimeType": req.file_mime, "data": req.file_b64}})
         payload = {"contents": [{"parts": parts}]}
 
-    gr = None
-    payload.setdefault("generationConfig", {})["maxOutputTokens"] = 650
-    async with httpx.AsyncClient(timeout=15) as client:
-        for model_id in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"):
-            gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
-            gr = await client.post(gem_url, json=payload)
-            if gr.status_code < 400:
-                break
-        if gr is not None and gr.status_code == 404:
-            mlist = await client.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}")
-            if mlist.status_code == 200:
-                for m in mlist.json().get("models", []):
-                    if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", ""):
-                        gr = await client.post(f"https://generativelanguage.googleapis.com/v1beta/{m['name']}:generateContent?key={GEMINI_API_KEY}", json=payload)
-                        if gr.status_code < 400:
-                            break
-    if gr is None or gr.status_code >= 400:
+    prompt_text = payload["contents"][0]["parts"][0]["text"]
+    extra_parts = payload["contents"][0]["parts"][1:]
+    raw_txt, used_provider = await call_free_text_ai(prompt_text, json_mode=unlocked, parts_extra=extra_parts, preferred=req.provider or "auto")
+    if not raw_txt:
         raise HTTPException(502, "Zara thodi busy hai, please dubara try karein.")
-
-    jdata = gr.json()
-    cands = jdata.get("candidates") or []
-    if not cands or not cands[0].get("content", {}).get("parts"):
-        raise HTTPException(502, "Zara ko clear jawab nahi mila, please dubara puchhein.")
-    raw_txt = cands[0]["content"]["parts"][0].get("text", "").strip()
     if unlocked:
         try:
             if raw_txt.startswith("```"):
@@ -768,9 +799,9 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
                 if u_patch:
                     async with httpx.AsyncClient(timeout=15) as client:
                         await client.patch(f"{SUPABASE_URL}/rest/v1/user_usage?user_id=eq.{target['user_id']}", headers=sb_headers(), json=u_patch)
-        return {"reply": parsed.get("reply", "Done!"), "admin_unlocked": True}
+        return {"reply": parsed.get("reply", "Done!"), "admin_unlocked": True, "provider_used": used_provider}
 
-    return {"reply": raw_txt, "admin_unlocked": False}
+    return {"reply": raw_txt, "admin_unlocked": False, "provider_used": used_provider}
 
 
 
