@@ -740,6 +740,25 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
 
 
 
+
+
+class ZaraSpeakRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=600)
+
+
+@app.post("/api/zara/speak")
+async def zara_speak(req: ZaraSpeakRequest):
+    clean = " ".join(req.text.replace("*", "").replace("#", "").split())[:380]
+    if not clean:
+        raise HTTPException(400, "Empty text")
+    settings = await fetch_live_settings()
+    try:
+        audio = await synthesize_edge(clean, "hi", "Priya", 4, settings)
+        return StreamingResponse(io.BytesIO(audio), media_type="audio/mpeg")
+    except Exception as e:
+        raise HTTPException(503, f"Voice unavailable: {e}")
+
+
 @app.get("/robots.txt")
 async def robots_txt():
     body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://awaazlabs.in/sitemap.xml\n"
