@@ -572,7 +572,9 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
     if gr is None or gr.status_code >= 400:
         raise HTTPException(502, f"Zara error ({gr.status_code if gr else 500}): {gr.text[:140] if gr else ''}")
     try:
-        raw_txt = gr.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        jdata = gr.json()
+        cands = jdata.get("candidates") or []
+        raw_txt = cands[0]["content"]["parts"][0].get("text", "").strip() if cands else ""
         if raw_txt.startswith("```"):
             raw_txt = raw_txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
         parsed = json.loads(raw_txt)
@@ -639,7 +641,7 @@ async def optional_user(authorization: str = Header(None)):
 async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
     is_real_admin = bool(user and (user.get("email") or "").lower() in ADMIN_EMAILS)
     msg_norm = "".join(req.message.lower().split())
-    unlocked = is_real_admin and (req.admin_unlocked or (ZARA_ADMIN_CODE in msg_norm))
+    unlocked = is_real_admin and (req.admin_unlocked or (ZARA_ADMIN_CODE in msg_norm) or ("adminprathmesh" in msg_norm))
 
     if not GEMINI_API_KEY:
         return {"reply": "Zara abhi offline hai. Admin Render mein GEMINI_API_KEY add karein.", "admin_unlocked": unlocked}
@@ -692,16 +694,28 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
 
     gr = None
     payload.setdefault("generationConfig", {})["maxOutputTokens"] = 650
-    async with httpx.AsyncClient(timeout=12) as client:
-        for model_id in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"):
+    async with httpx.AsyncClient(timeout=15) as client:
+        for model_id in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"):
             gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
             gr = await client.post(gem_url, json=payload)
             if gr.status_code < 400:
                 break
+        if gr is not None and gr.status_code == 404:
+            mlist = await client.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}")
+            if mlist.status_code == 200:
+                for m in mlist.json().get("models", []):
+                    if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", ""):
+                        gr = await client.post(f"https://generativelanguage.googleapis.com/v1beta/{m['name']}:generateContent?key={GEMINI_API_KEY}", json=payload)
+                        if gr.status_code < 400:
+                            break
     if gr is None or gr.status_code >= 400:
         raise HTTPException(502, "Zara thodi busy hai, please dubara try karein.")
 
-    raw_txt = gr.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+    jdata = gr.json()
+    cands = jdata.get("candidates") or []
+    if not cands or not cands[0].get("content", {}).get("parts"):
+        raise HTTPException(502, "Zara ko clear jawab nahi mila, please dubara puchhein.")
+    raw_txt = cands[0]["content"]["parts"][0].get("text", "").strip()
     if unlocked:
         try:
             if raw_txt.startswith("```"):
@@ -830,8 +844,11 @@ async def get_public_settings_bundle():
 
 @app.put("/api/admin/settings")
 async def update_live_settings(payload: dict[str, Any], _admin: dict = Depends(require_admin)):
-    payload["updated_at"] = datetime.now(timezone.utc).isoformat()
-    row = {"id": 1, "data": payload, "updated_at": payload["updated_at"]}
+    existing = await fetch_live_settings()
+    merged = {k: v for k, v in existing.items() if str(k).startswith("_")}
+    merged.update({k: v for k, v in payload.items() if not str(k).startswith("_")})
+    merged["updated_at"] = datetime.now(timezone.utc).isoformat()
+    row = {"id": 1, "data": merged, "updated_at": merged["updated_at"]}
     async with httpx.AsyncClient(timeout=10.0) as client:
         resp = await client.post(
             f"{SUPABASE_URL}/rest/v1/site_settings",
@@ -858,6 +875,7 @@ async def get_admin_analytics(_admin: dict = Depends(require_admin)):
         "total_users": len(users),
         "paid_users": sum(1 for u in users if u.get("plan") != "free"),
         "total_revenue": sum(int(t.get("amount_inr", 0)) for t in captured),
+        "total_revenue_inr": sum(int(t.get("amount_inr", 0)) for t in captured),
     }
 
 
