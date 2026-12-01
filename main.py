@@ -11,7 +11,7 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -793,7 +793,15 @@ async def get_config():
 
 @app.get("/api/settings")
 async def get_public_settings():
-    return await fetch_live_settings()
+    raw = await fetch_live_settings()
+    return {k: v for k, v in raw.items() if not str(k).startswith("_")}
+
+
+@app.get("/api/public-settings")
+async def get_public_settings_bundle():
+    raw = await fetch_live_settings()
+    clean = {k: v for k, v in raw.items() if not str(k).startswith("_")}
+    return {"supabaseUrl": SUPABASE_URL, "supabaseAnonKey": SUPABASE_ANON_KEY, "settings": clean}
 
 
 @app.put("/api/admin/settings")
