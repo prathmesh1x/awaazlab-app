@@ -34,6 +34,8 @@
   .b-pend{background:#fef3c7;color:#92400e}.b-ok{background:#d1fae5;color:#065f46}.b-no{background:#fee2e2;color:#991b1b}
   .row-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px}
   .login-gate{max-width:420px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:10px;box-shadow:0 20px 50px rgba(79,70,229,0.14)}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:5px}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:600;display:none;z-index:80}
 </style>
 </head>
 <body>
@@ -59,21 +61,25 @@
   <div class="bar">
     <div style="display:flex;align-items:center;gap:10px;">
       <span class="spark" style="font-size:20px;">✦</span>
-      <div><strong style="font-size:16px;">AwaazLab Aurora Admin</strong><div style="font-size:11.5px;color:var(--mute);" id="adminEmail">Verified Admin</div></div>
+      <div>
+        <strong style="font-size:16px;">AwaazLab Aurora Admin</strong>
+        <div style="font-size:11.5px;color:var(--mute);"><span class="live-dot"></span><span id="adminEmail">Live</span> · <span id="syncTime">Syncing...</span></div>
+      </div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="btn-o" id="refreshBtn">🔄 Refresh</button>
       <a href="/" class="btn-o" style="text-decoration:none;">Studio</a>
       <button type="button" class="btn-o" style="color:#dc2626;" id="logoutBtn">Log Out</button>
     </div>
   </div>
 
   <div class="tabs" id="tabBar">
-    <button type="button" class="tab active" data-t="overview">1. Overview</button>
+    <button type="button" class="tab active" data-t="overview">1. Overview &amp; Live</button>
     <button type="button" class="tab" data-t="users">2. Users</button>
-    <button type="button" class="tab" data-t="payouts">3. Creator Payouts</button>
+    <button type="button" class="tab" data-t="payouts">3. Creator &amp; Payouts</button>
     <button type="button" class="tab" data-t="puranverse">4. Puran Verse</button>
     <button type="button" class="tab" data-t="cms">5. Site &amp; Plans</button>
-    <button type="button" class="tab" data-t="zara">6. Zara Copilot</button>
+    <button type="button" class="tab" data-t="zara">6. Zara Control &amp; Copilot</button>
   </div>
 
   <div class="card pane active" id="p-overview">
@@ -83,6 +89,10 @@
       <div class="kpi"><small>Total Revenue</small><strong id="kRev">—</strong></div>
       <div class="kpi"><small>Pending Payouts</small><strong id="kPend">—</strong></div>
       <div class="kpi"><small>Puran Verse Orders</small><strong id="kPV">—</strong></div>
+    </div>
+    <h3 style="margin:16px 0 8px;">📡 Realtime Referral &amp; Activity Stream (Auto-sync 10s)</h3>
+    <div style="overflow-x:auto;">
+      <table><thead><tr><th>User Email</th><th>Ref Code</th><th>Mode</th><th>Reward / Commission</th><th>Time</th></tr></thead><tbody id="liveRefBody"></tbody></table>
     </div>
   </div>
 
@@ -127,17 +137,32 @@
   </div>
 
   <div class="card pane" id="p-zara">
-    <h3 style="margin:0 0 8px;">Zara AI Copilot</h3>
+    <h3 style="margin:0 0 10px;">⏱️ Zara App Limits &amp; User Timers</h3>
+    <div class="row-f">
+      <div><label style="font-size:12px;font-weight:600;">Active Chat Window (Minutes)</label><input class="inp" id="zMins" type="number" value="60"></div>
+      <div><label style="font-size:12px;font-weight:600;">Cooldown Lock (Hours)</label><input class="inp" id="zHrs" type="number" value="5"></div>
+      <div><label style="font-size:12px;font-weight:600;">Login Required</label><select class="inp" id="zReq"><option value="true">ON (Required)</option><option value="false">OFF</option></select></div>
+    </div>
+    <button type="button" class="btn" id="saveZaraCfgBtn">Save Zara Timer Rules</button>
+
+    <div style="overflow-x:auto;margin:14px 0;">
+      <table><thead><tr><th>User Email</th><th>Window Start</th><th>Lock Status</th><th>Action</th></tr></thead><tbody id="zTimersBody"></tbody></table>
+    </div>
+
+    <h3 style="margin:12px 0 8px;">✦ Zara AI Copilot</h3>
     <div style="display:flex;gap:8px;">
-      <input class="inp" id="zCmd" placeholder="e.g. Approve payout ABC123 or update hero title...">
+      <input class="inp" id="zCmd" placeholder="e.g. Give summary of users & revenue or update footer...">
       <button type="button" class="btn" id="zSend">Run</button>
     </div>
     <pre id="zOut" style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;font-family:inherit;font-size:13px;">Ready for your command.</pre>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-let sb = null, token = "", liveSettings = {};
+let sb = null, token = "", liveSettings = {}, pollTimer = null;
+const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2200); };
 
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
   document.querySelectorAll(".tab,.pane").forEach(x => x.classList.remove("active"));
@@ -150,30 +175,42 @@ async function api(url, opts = {}) {
   if (token) headers["Authorization"] = "Bearer " + token;
   const r = await fetch(url, { ...opts, headers });
   const j = await r.json();
-  if (!r.ok) throw new Error(j.detail || "Request failed");
+  if (!r.ok) throw new Error(Array.isArray(j.detail) ? j.detail.map(x => x.msg).join(", ") : (j.detail || "Request failed"));
   return j;
 }
 
-async function loadAll() {
+async function loadAll(silent = false) {
   try {
-    const [an, po, pub] = await Promise.all([
+    const [an, po, pub, zc] = await Promise.all([
       api("/api/admin/analytics"),
       api("/api/admin/payouts"),
-      fetch("/api/public-settings").then(r => r.json())
+      fetch("/api/public-settings").then(r => r.json()),
+      api("/api/admin/zara-control").catch(() => ({ cfg: {}, timers: [] }))
     ]);
     document.getElementById("loginGate").style.display = "none";
     document.getElementById("adminShell").style.display = "grid";
+    document.getElementById("syncTime").textContent = "Updated " + new Date().toLocaleTimeString();
 
     liveSettings = pub.settings || {};
     const users = an.users || [];
     const payouts = po.payouts || [];
     const pvOrders = po.puranverse_orders || [];
+    const refs = po.referrals || [];
 
     document.getElementById("kUsers").textContent = users.length;
     document.getElementById("kPaid").textContent = users.filter(u => u.plan && u.plan !== "free").length;
-    document.getElementById("kRev").textContent = "₹" + (an.total_revenue_inr || 0);
+    document.getElementById("kRev").textContent = "₹" + (an.total_revenue_inr ?? an.total_revenue ?? 0);
     document.getElementById("kPend").textContent = payouts.filter(p => p.status === "pending").length;
     document.getElementById("kPV").textContent = pvOrders.length;
+
+    document.getElementById("liveRefBody").innerHTML = refs.length ? refs.map(r => `
+      <tr>
+        <td>${r.referred_email || "User"}</td>
+        <td><strong>${r.referrer_code || "—"}</strong></td>
+        <td>${r.mode || "user"}</td>
+        <td><strong>${r.mode === "creator" ? "₹" + (r.commission_inr || 0) : "+" + (r.reward_chars || 0) + " ch"}</strong></td>
+        <td>${String(r.created_at || "").replace("T", " ").slice(0, 16)}</td>
+      </tr>`).join("") : `<tr><td colspan="5">No referral activity yet.</td></tr>`;
 
     document.getElementById("uBody").innerHTML = users.map(u => `
       <tr>
@@ -199,41 +236,72 @@ async function loadAll() {
       return `<tr><td>${p.email}<br><small>${p.id}</small></td><td><strong>₹${p.amount_inr}</strong></td><td>${det}</td><td><span class="badge ${cls}">${p.status}</span></td><td style="display:flex;gap:6px;">${p.status === "pending" ? `<button class="btn-ok" onclick="decidePayout('${p.id}','approved')">Verify &amp; Approve</button><button class="btn-no" onclick="decidePayout('${p.id}','rejected')">Reject</button>` : (p.admin_note || "Done")}</td></tr>`;
     }).join("") : `<tr><td colspan="5">No withdrawal requests yet.</td></tr>`;
 
-    const pv = liveSettings.puranverse || {};
-    document.getElementById("pvCourse").value = pv.coursePrice || 399;
-    document.getElementById("pvSade").value = pv.sadeSatiPrice || 21;
-    document.getElementById("pvKundali").value = pv.kundaliPrice || 101;
+    if (!silent) {
+      const pv = liveSettings.puranverse || {};
+      document.getElementById("pvCourse").value = pv.coursePrice || 399;
+      document.getElementById("pvSade").value = pv.sadeSatiPrice || 21;
+      document.getElementById("pvKundali").value = pv.kundaliPrice || 101;
+      document.getElementById("cHero").value = liveSettings.hero_title || "";
+      document.getElementById("cSub").value = liveSettings.hero_subtitle || "";
+      document.getElementById("cFoot").value = liveSettings.footer || "";
+      document.getElementById("zMins").value = zc.cfg?.active_mins || 60;
+      document.getElementById("zHrs").value = zc.cfg?.lock_hours || 5;
+      document.getElementById("zReq").value = String(zc.cfg?.login_required !== false);
+    }
+
     document.getElementById("pvBody").innerHTML = pvOrders.length ? pvOrders.map(o => `<tr><td>${o.email}</td><td>${o.item_type}</td><td>₹${o.amount_inr}</td><td>${o.email_sent ? "Yes ✓" : "Download Only"}</td><td>${String(o.created_at || "").slice(0,10)}</td></tr>`).join("") : `<tr><td colspan="5">No Puran Verse orders yet.</td></tr>`;
 
-    document.getElementById("cHero").value = liveSettings.hero_title || "";
-    document.getElementById("cSub").value = liveSettings.hero_subtitle || "";
-    document.getElementById("cFoot").value = liveSettings.footer || "";
+    const timers = zc.timers || [];
+    document.getElementById("zTimersBody").innerHTML = timers.length ? timers.map(t => `
+      <tr>
+        <td>${t.email || t.user_id}</td>
+        <td>${String(t.window_start || "").replace("T", " ").slice(0, 16)}</td>
+        <td>${t.lock_until ? `<span class="badge b-no">Locked until ${String(t.lock_until).slice(11,16)}</span>` : `<span class="badge b-ok">Active</span>`}</td>
+        <td><button class="btn-o" onclick="unlockZara('${t.user_id}')">🔓 Reset / Unlock</button></td>
+      </tr>`).join("") : `<tr><td colspan="4">No Zara user timers recorded yet.</td></tr>`;
   } catch (e) {
-    document.getElementById("gateMsg").textContent = e.message + " — Please sign in with Admin account.";
-    document.getElementById("switchAccBtn").style.display = "inline-block";
+    if (!silent) {
+      document.getElementById("gateMsg").textContent = e.message + " — Please sign in with Admin account.";
+      document.getElementById("switchAccBtn").style.display = "inline-block";
+    }
   }
 }
 
-window.patchUser = async (id, patch) => { await api("/api/admin/users/" + id, { method: "PATCH", body: JSON.stringify(patch) }); loadAll(); };
-window.verifyCreator = async (uid, status) => { await api(`/api/admin/creators/${uid}/verify`, { method: "POST", body: JSON.stringify({ status }) }); loadAll(); };
-window.decidePayout = async (id, status) => { await api(`/api/admin/payouts/${id}/decide`, { method: "POST", body: JSON.stringify({ status }) }); loadAll(); };
+window.patchUser = async (id, patch) => { await api("/api/admin/users/" + id, { method: "PATCH", body: JSON.stringify(patch) }); toast("User updated!"); loadAll(true); };
+window.verifyCreator = async (uid, status) => { await api(`/api/admin/creators/${uid}/verify`, { method: "POST", body: JSON.stringify({ status }) }); toast("Creator status updated!"); loadAll(true); };
+window.decidePayout = async (id, status) => { await api(`/api/admin/payouts/${id}/decide`, { method: "POST", body: JSON.stringify({ status }) }); toast("Payout updated!"); loadAll(true); };
+window.unlockZara = async uid => { await api(`/api/admin/zara-unlock/${uid}`, { method: "POST" }); toast("Zara timer unlocked!"); loadAll(true); };
+
+document.getElementById("refreshBtn").onclick = () => { loadAll(true); toast("Refreshed!"); };
 
 document.getElementById("savePvBtn").onclick = async () => {
   liveSettings.puranverse = { coursePrice: Number(document.getElementById("pvCourse").value || 399), courseMrp: 999, sadeSatiPrice: Number(document.getElementById("pvSade").value || 21), kundaliPrice: Number(document.getElementById("pvKundali").value || 101) };
   await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(liveSettings) });
-  alert("Puran Verse prices saved!");
+  toast("Puran Verse prices saved!");
 };
 document.getElementById("saveCmsBtn").onclick = async () => {
   liveSettings.hero_title = document.getElementById("cHero").value;
   liveSettings.hero_subtitle = document.getElementById("cSub").value;
   liveSettings.footer = document.getElementById("cFoot").value;
   await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(liveSettings) });
-  alert("Site settings saved!");
+  toast("Site settings saved!");
 };
+document.getElementById("saveZaraCfgBtn").onclick = async () => {
+  await api("/api/admin/zara-control", {
+    method: "PUT",
+    body: JSON.stringify({
+      active_mins: Number(document.getElementById("zMins").value || 60),
+      lock_hours: Number(document.getElementById("zHrs").value || 5),
+      login_required: document.getElementById("zReq").value === "true"
+    })
+  });
+  toast("Zara Timer rules saved!");
+};
+
 document.getElementById("zSend").onclick = async () => {
   const cmd = document.getElementById("zCmd").value.trim(); if (!cmd) return;
   document.getElementById("zOut").textContent = "Zara thinking...";
-  try { const r = await api("/api/admin/ai-copilot", { method: "POST", body: JSON.stringify({ command: cmd }) }); document.getElementById("zOut").textContent = r.reply; if (r.updated) loadAll(); } catch (e) { document.getElementById("zOut").textContent = e.message; }
+  try { const r = await api("/api/admin/ai-copilot", { method: "POST", body: JSON.stringify({ command: cmd }) }); document.getElementById("zOut").textContent = r.reply; if (r.updated) loadAll(true); } catch (e) { document.getElementById("zOut").textContent = e.message; }
 };
 
 async function signOutAdmin() { if (sb) await sb.auth.signOut(); location.reload(); }
@@ -257,7 +325,10 @@ document.getElementById("switchAccBtn").onclick = signOutAdmin;
       const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("aEmail").value.trim(), password: document.getElementById("aPass").value });
       if (error) document.getElementById("gateMsg").textContent = error.message; else location.reload();
     };
-    if (token) loadAll();
+    if (token) {
+      await loadAll(false);
+      pollTimer = setInterval(() => loadAll(true), 10000);
+    }
   }
 })();
 </script>

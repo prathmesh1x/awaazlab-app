@@ -208,7 +208,7 @@
 let sb = null, token = "", userEmail = "", adminUnlocked = false, voiceOn = true, curMode = "General", deepThink = false;
 let remSecs = 3600, lockSecs = 0, isUnlimited = false, drwTab = "active", deferredPrompt = null;
 let chats = JSON.parse(localStorage.getItem("zara_chats_v3") || '[{"id":1,"title":"Welcome Chat","pinned":true,"archived":false}]');
-let fileB64 = "", fileMime = "", fileName = "";
+let fileB64 = "", fileMime = "", fileName = "", zaraHist = [];
 const zaraAudio = document.getElementById("zaraAudio");
 
 const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2200); };
@@ -378,15 +378,20 @@ async function send(q) {
 
   try {
     const promptMsg = `${deepThink ? "[Step-by-step Deep Think] " : ""}[Mode: ${curMode}] ${txt}`;
+    const ctrl = new AbortController();
+    const tm = setTimeout(() => ctrl.abort(), 20000);
     const res = await fetch("/api/zara/chat", {
       method: "POST",
+      signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ message: promptMsg, history: [], admin_unlocked: adminUnlocked, file_b64: fileB64 || "", file_mime: fileMime || "", file_name: fileName || "" })
+      body: JSON.stringify({ message: promptMsg, history: zaraHist.slice(-6), admin_unlocked: adminUnlocked, file_b64: fileB64 || "", file_mime: fileMime || "", file_name: fileName || "" })
     });
+    clearTimeout(tm);
     const j = await res.json();
     if (!res.ok) throw new Error(Array.isArray(j.detail) ? j.detail.map(x => x.msg).join(", ") : (j.detail || "Busy"));
     if (j.admin_unlocked) { adminUnlocked = true; isUnlimited = true; syncTimer(); }
     const reply = j.reply || "Done!";
+    zaraHist.push({ role: "user", text: txt }, { role: "model", text: reply });
     z.querySelector(".z-ico").classList.remove("spin");
     const box = z.querySelector(".z-body"); box.innerHTML = "";
     reply.split(" ").forEach((w, i, arr) => {
