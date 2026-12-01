@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Zara Admin Console — AwaazLab</title>
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,0.92);--line:rgba(79,70,229,0.16);--acc:#4f46e5;--ink:#0f172a;--mute:#64748b}
+  html,body{margin:0;height:100dvh;overflow:hidden;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:780px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px 12px max(18px,env(safe-area-inset-bottom,18px))}
+  .spark{background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+
+  .gate{margin:auto;max-width:400px;width:100%;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:10px;box-shadow:0 18px 44px rgba(79,70,229,0.14)}
+  .inp{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:400 13.5px/1.3 'Inter',sans-serif;background:#fff}
+  .btn{border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;padding:10px 14px;border-radius:11px;font:700 13px/1 'Inter',sans-serif;cursor:pointer}
+  .btn-o{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 11px;border-radius:10px;font:600 12px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none}
+
+  .shell{flex:1;min-height:0;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:12px;display:none;flex-direction:column;gap:10px}
+  .top{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px;flex-shrink:0}
+  .feed{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+  .msg-u{align-self:flex-end;background:#eef2ff;border:1px solid var(--line);padding:9px 13px;border-radius:16px 16px 4px 16px;font-size:13.5px;font-weight:500;max-width:85%}
+  .msg-z{align-self:flex-start;width:100%;font-size:14px;line-height:1.6}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+  .chip{border:1px solid var(--line);background:#fff;padding:6px 10px;border-radius:999px;font:600 11.5px/1 'Inter',sans-serif;cursor:pointer}
+  .dock{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;flex-shrink:0}
+  .dock input{flex:1;min-width:0;width:100%;border:0;outline:none;font:400 14px/1.3 'Inter',sans-serif;background:transparent}
+  .zbtn{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;cursor:pointer;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="gate" id="gate">
+    <div style="display:flex;align-items:center;gap:8px;"><span class="spark" style="font-size:20px;">✦</span><h2 style="margin:0;font-size:18px;">Zara Admin (Chat-Only)</h2></div>
+    <div id="gateMsg" style="font-size:12.5px;color:var(--mute);">Sign in with your Admin account (`prathmeshchindhe2008@gmail.com`).</div>
+    <button type="button" class="btn" id="gBtn">G Sign in with Google</button>
+    <input class="inp" id="eInp" type="email" placeholder="Admin Email">
+    <input class="inp" id="pInp" type="password" placeholder="Password">
+    <button type="button" class="btn" id="eBtn">Sign In</button>
+    <button type="button" class="btn-o" id="swBtn" style="display:none;color:#dc2626;">Sign Out / Switch</button>
+  </div>
+
+  <div class="shell" id="shell">
+    <div class="top">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="spark" style="font-size:18px;">✦</span>
+        <strong style="font-size:15px;">Zara Admin Console</strong>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a href="/admin" class="btn-o">Full Admin</a>
+        <button type="button" class="btn-o" style="color:#dc2626;" id="outBtn">Log Out</button>
+      </div>
+    </div>
+
+    <div class="feed" id="feed">
+      <div class="msg-z">
+        <div style="font-size:11.5px;font-weight:700;color:var(--acc);">✦ ZARA ADMIN</div>
+        <div>Namaste Boss Prathmesh! Yeh aapka clean <strong>Chat-Only Zara Admin</strong> hai. Yahan se aap users, payouts, Zara timer (`60m/5h`), aur site settings sirf chat karke manage kar sakte hain.</div>
+      </div>
+    </div>
+
+    <div class="chips">
+      <button type="button" class="chip" onclick="sendZ('Aaj ka pura deep tracking hisab do')">📊 Pura Hisab Do</button>
+      <button type="button" class="chip" onclick="sendZ('Pending payouts dikhao')">💸 Pending Payouts</button>
+      <button type="button" class="chip" onclick="sendZ('Zara timer 90 min aur lock 4 hours kar do')">⏱️ Update Zara Timer</button>
+      <button type="button" class="chip" onclick="sendZ('Puran Verse course price 399 check karo')">🕉️ Puran Verse</button>
+    </div>
+
+    <div class="dock">
+      <input type="text" id="inp" placeholder="Command Zara...">
+      <button type="button" class="zbtn" id="sendBtn">↑</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let sb = null, token = "", zHist = [];
+async function api(url, opts = {}) {
+  const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const r = await fetch(url, { ...opts, headers });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail || "Request failed");
+  return j;
+}
+
+window.sendZ = async q => {
+  const txt = (q || "").trim(); if (!txt) return;
+  const fd = document.getElementById("feed");
+  const u = document.createElement("div"); u.className = "msg-u"; u.textContent = txt; fd.appendChild(u);
+  const z = document.createElement("div"); z.className = "msg-z";
+  z.innerHTML = `<div style="font-size:11.5px;font-weight:700;color:var(--acc);">✦ ZARA ADMIN</div><div>Thinking...</div>`;
+  fd.appendChild(z); fd.scrollTop = fd.scrollHeight;
+  try {
+    const r = await api("/api/admin/ai-copilot", { method: "POST", body: JSON.stringify({ command: txt, history: zHist.slice(-6) }) });
+    const rep = r.reply || "Done!";
+    z.lastChild.textContent = rep;
+    zHist.push({ role: "user", text: txt }, { role: "model", text: rep });
+  } catch (e) {
+    z.lastChild.textContent = e.message;
+  }
+  fd.scrollTop = fd.scrollHeight;
+};
+
+document.getElementById("sendBtn").onclick = () => { const i = document.getElementById("inp"); sendZ(i.value); i.value = ""; };
+document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("sendBtn").click(); } });
+async function signOutNow() { if (sb) await sb.auth.signOut(); location.reload(); }
+document.getElementById("outBtn").onclick = signOutNow;
+document.getElementById("swBtn").onclick = signOutNow;
+
+(async function init() {
+  const pub = await fetch("/api/public-settings").then(r => r.json());
+  if (pub.supabaseUrl && pub.supabaseAnonKey && window.supabase) {
+    sb = window.supabase.createClient(pub.supabaseUrl, pub.supabaseAnonKey);
+    const { data } = await sb.auth.getSession();
+    token = data?.session?.access_token || "";
+    document.getElementById("gBtn").onclick = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/zara-admin" } });
+    document.getElementById("eBtn").onclick = async () => {
+      const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("eInp").value.trim(), password: document.getElementById("pInp").value });
+      if (error) document.getElementById("gateMsg").textContent = error.message; else location.reload();
+    };
+    if (token) {
+      try {
+        await api("/api/admin/analytics");
+        document.getElementById("gate").style.display = "none";
+        document.getElementById("shell").style.display = "flex";
+      } catch (e) {
+        document.getElementById("gateMsg").textContent = e.message;
+        document.getElementById("swBtn").style.display = "inline-block";
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -90,7 +90,7 @@
       <div class="kpi"><small>Pending Payouts</small><strong id="kPend">—</strong></div>
       <div class="kpi"><small>Puran Verse Orders</small><strong id="kPV">—</strong></div>
     </div>
-    <h3 style="margin:16px 0 8px;">📡 Realtime Referral &amp; Activity Stream (Auto-sync 10s)</h3>
+    <h3 style="margin:16px 0 8px;">📡 Realtime Referral &amp; Activity Stream (Live 3s)</h3>
     <div style="overflow-x:auto;">
       <table><thead><tr><th>User Email</th><th>Ref Code</th><th>Mode</th><th>Reward / Commission</th><th>Time</th></tr></thead><tbody id="liveRefBody"></tbody></table>
     </div>
@@ -181,21 +181,19 @@ async function api(url, opts = {}) {
 
 async function loadAll(silent = false) {
   try {
-    const [an, po, pub, zc] = await Promise.all([
-      api("/api/admin/analytics"),
-      api("/api/admin/payouts"),
-      fetch("/api/public-settings").then(r => r.json()),
-      api("/api/admin/zara-control").catch(() => ({ cfg: {}, timers: [] }))
-    ]);
+    const b = await api("/api/admin/live-bundle");
     document.getElementById("loginGate").style.display = "none";
     document.getElementById("adminShell").style.display = "grid";
-    document.getElementById("syncTime").textContent = "Updated " + new Date().toLocaleTimeString();
+    document.getElementById("syncTime").textContent = "Live " + new Date().toLocaleTimeString();
 
-    liveSettings = pub.settings || {};
-    const users = an.users || [];
-    const payouts = po.payouts || [];
-    const pvOrders = po.puranverse_orders || [];
-    const refs = po.referrals || [];
+    liveSettings = b.settings || {};
+    const users = b.users || [];
+    const payouts = b.payouts || [];
+    const pvOrders = b.puranverse_orders || [];
+    const refs = b.referrals || [];
+    const po = b;
+    const zc = { cfg: b.zara_cfg || {}, timers: b.zara_timers || [] };
+    const an = b;
 
     document.getElementById("kUsers").textContent = users.length;
     document.getElementById("kPaid").textContent = users.filter(u => u.plan && u.plan !== "free").length;
@@ -327,7 +325,7 @@ document.getElementById("switchAccBtn").onclick = signOutAdmin;
     };
     if (token) {
       await loadAll(false);
-      pollTimer = setInterval(() => loadAll(true), 10000);
+      pollTimer = setInterval(() => loadAll(true), 3000);
     }
   }
 })();
