@@ -209,7 +209,20 @@ async def affiliate_me(user: dict = Depends(_auth_user)):
         "profile": profile,
         "can_edit_method": can_edit,
         "next_edit_at": next_edit_at,
+        "creator_status": profile.get("creator_status", "none"),
+        "creator_info": profile.get("creator_info", {}),
         "payouts": list(reversed(my_payouts)),
+        "recent_referrals": [
+            {
+                "email": (r.get("referred_email", "")[:3] + "***@" + r.get("referred_email", "").split("@")[-1]) if "@" in r.get("referred_email", "") else "User",
+                "mode": r.get("mode", "user"),
+                "reward_chars": r.get("reward_chars", 0),
+                "commission_inr": r.get("commission_inr", 0),
+                "status": r.get("status", "credited"),
+                "created_at": str(r.get("created_at", ""))[:10],
+            }
+            for r in reversed(my_refs[-20:])
+        ],
     }
 
 
@@ -346,12 +359,61 @@ async def request_withdrawal(body: WithdrawReq, user: dict = Depends(_auth_user)
     return {"ok": True, "request": req_obj}
 
 
+
+class CreatorVerifyReq(BaseModel):
+    platform: str = Field(..., min_length=2, max_length=40)
+    custom_platform: str = Field(default="", max_length=40)
+    channel_name: str = Field(..., min_length=2, max_length=80)
+    channel_url: str = Field(..., min_length=5, max_length=240)
+    followers: str = Field(default="0", max_length=30)
+
+
+class AdminCreatorDecisionReq(BaseModel):
+    status: Literal["verified", "rejected"]
+
+
+@extra_router.post("/api/affiliate/verify-creator")
+async def apply_creator_verify(body: CreatorVerifyReq, user: dict = Depends(_auth_user)):
+    uid = user["id"]
+    email = user.get("email", "")
+    plat = body.custom_platform.strip() if body.platform == "Other" and body.custom_platform.strip() else body.platform
+    data = await _get_settings_data()
+    creators = data.setdefault("_creators", {})
+    prof = creators.setdefault(uid, {"user_id": uid, "email": email, "payout_method": "upi"})
+    prof["email"] = email
+    prof["creator_status"] = "pending"
+    prof["creator_info"] = {
+        "platform": plat,
+        "channel_name": body.channel_name.strip(),
+        "channel_url": body.channel_url.strip(),
+        "followers": body.followers.strip(),
+        "applied_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await _save_settings_data(data)
+    return {"ok": True, "creator_status": "pending", "creator_info": prof["creator_info"]}
+
+
+@extra_router.post("/api/admin/creators/{target_uid}/verify")
+async def admin_verify_creator(target_uid: str, body: AdminCreatorDecisionReq, _admin: dict = Depends(_require_admin)):
+    data = await _get_settings_data()
+    creators = data.get("_creators") or {}
+    prof = creators.get(target_uid)
+    if not prof:
+        raise HTTPException(status_code=404, detail="Creator profile not found")
+    prof["creator_status"] = body.status
+    await _save_settings_data(data)
+    return {"ok": True, "creator_status": body.status}
+
 @extra_router.get("/api/admin/payouts")
 async def admin_list_payouts(_admin: dict = Depends(_require_admin)):
     data = await _get_settings_data()
+    creators = data.get("_creators") or {}
+    verifs = [c for c in creators.values() if c.get("creator_status") in ("pending", "verified", "rejected")]
     return {
         "payouts": list(reversed(data.get("_payouts") or [])),
         "puranverse_orders": list(reversed(data.get("_pv_orders") or [])),
+        "creator_verifications": list(reversed(verifs)),
+        "referrals": list(reversed((data.get("_referrals") or [])[-30:])),
     }
 
 
