@@ -495,9 +495,9 @@ async function api(url, opts = {}) {
   return r.blob();
 }
 
-// Call-style Swipe Auth
+// Call-style Swipe Auth (Touch + Pointer + Tap Fallback)
 const sTrack = document.getElementById("swipeTrack"), sKnob = document.getElementById("swipeKnob"), sTxt = document.getElementById("swipeTxt");
-let sDrag = false, sStart = 0, sCur = 0;
+let sDrag = false, sStart = 0, sCur = 0, sMoved = false;
 function sMax() { return Math.max(96, sTrack.clientWidth - sKnob.offsetWidth - 6); }
 function setSwipeUI(isIn) {
   sTrack.classList.toggle("in", isIn);
@@ -507,17 +507,26 @@ function setSwipeUI(isIn) {
   sTxt.textContent = isIn ? "‹‹‹ Swipe Sign Out" : "Swipe Sign In ›››";
 }
 setSwipeUI(false);
-sKnob.addEventListener("pointerdown", e => { sDrag = true; sKnob.setPointerCapture(e.pointerId); sStart = e.clientX - (userEmail ? sMax() : 0); sKnob.style.transition = "none"; });
-sKnob.addEventListener("pointermove", e => { if (!sDrag) return; sCur = Math.max(0, Math.min(sMax(), e.clientX - sStart)); sKnob.style.transform = `translateX(${sCur}px)`; });
-function endSwipe() {
+function swStart(x) { sDrag = true; sMoved = false; sCur = userEmail ? sMax() : 0; sStart = x - sCur; sKnob.style.transition = "none"; }
+function swMove(x) { if (!sDrag) return; sMoved = true; sCur = Math.max(0, Math.min(sMax(), x - sStart)); sKnob.style.transform = `translateX(${sCur}px)`; }
+function swEnd() {
   if (!sDrag) return; sDrag = false;
   const m = sMax();
-  if (!userEmail && sCur > m * 0.6) { setSwipeUI(true); document.getElementById("loginModal").classList.add("open"); setSwipeUI(false); }
-  else if (userEmail && sCur < m * 0.4) { setSwipeUI(false); signOutNow(); }
+  if (!sMoved) {
+    if (!userEmail) { setSwipeUI(true); setTimeout(() => { document.getElementById("loginModal").classList.add("open"); setSwipeUI(false); }, 220); }
+    else { setSwipeUI(false); setTimeout(signOutNow, 220); }
+    return;
+  }
+  if (!userEmail && sCur > m * 0.55) { setSwipeUI(true); setTimeout(() => { document.getElementById("loginModal").classList.add("open"); setSwipeUI(false); }, 180); }
+  else if (userEmail && sCur < m * 0.45) { setSwipeUI(false); setTimeout(signOutNow, 180); }
   else { setSwipeUI(Boolean(userEmail)); }
 }
-sKnob.addEventListener("pointerup", endSwipe);
-sKnob.addEventListener("pointercancel", endSwipe);
+sTrack.addEventListener("pointerdown", e => { swStart(e.clientX); });
+window.addEventListener("pointermove", e => swMove(e.clientX));
+window.addEventListener("pointerup", swEnd);
+sTrack.addEventListener("touchstart", e => { if (e.touches[0]) swStart(e.touches[0].clientX); }, { passive: true });
+window.addEventListener("touchmove", e => { if (sDrag && e.touches[0]) swMove(e.touches[0].clientX); }, { passive: true });
+window.addEventListener("touchend", swEnd);
 
 async function signOutNow() { if (sb) await sb.auth.signOut(); location.reload(); }
 
