@@ -847,22 +847,22 @@ async def health():
 
 @app.get("/")
 async def serve_index():
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 @app.get("/admin")
 async def serve_admin():
-    return FileResponse(STATIC_DIR / "admin.html")
+    return FileResponse(STATIC_DIR / "admin.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 @app.get("/zara")
 async def serve_zara():
-    return FileResponse(STATIC_DIR / "zara.html")
+    return FileResponse(STATIC_DIR / "zara.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 @app.get("/zara-admin")
 async def serve_zara_admin():
-    return FileResponse(STATIC_DIR / "zara-admin.html")
+    return FileResponse(STATIC_DIR / "zara-admin.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 @app.get("/zara-manifest.json")
