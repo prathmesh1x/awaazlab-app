@@ -795,3 +795,34 @@ async def admin_unlock_zara_user(target_uid: str, _admin: dict = Depends(_requir
         timers[target_uid]["lock_until"] = None
         await _save_settings_data(data)
     return {"ok": True}
+
+@extra_router.get("/api/admin/live-bundle")
+async def admin_live_bundle(_admin: dict = Depends(_require_admin)):
+    import asyncio
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        s_task = client.get(f"{SUPABASE_URL}/rest/v1/site_settings", params={"id": "eq.1", "select": "data"}, headers=_sb_headers())
+        u_task = client.get(f"{SUPABASE_URL}/rest/v1/user_usage", params={"select": "*", "order": "usage_date.desc"}, headers=_sb_headers())
+        t_task = client.get(f"{SUPABASE_URL}/rest/v1/subscriptions", params={"select": "*", "order": "created_at.desc"}, headers=_sb_headers())
+        s_res, u_res, t_res = await asyncio.gather(s_task, u_task, t_task, return_exceptions=True)
+
+    data = s_res.json()[0].get("data") or {} if not isinstance(s_res, Exception) and s_res.status_code == 200 and s_res.json() else {}
+    users = u_res.json() if not isinstance(u_res, Exception) and u_res.status_code == 200 else []
+    txs = t_res.json() if not isinstance(t_res, Exception) and t_res.status_code == 200 else []
+    rev = sum(int(t.get("amount_inr", 0) or 0) for t in txs if t.get("status") in ("captured", "paid", "active"))
+
+    creators = data.get("_creators") or {}
+    verifs = [c for c in creators.values() if c.get("creator_status") in ("pending", "verified", "rejected")]
+    cfg = data.get("_zara_cfg") or {"active_mins": 60, "lock_hours": 5, "login_required": True}
+    timers = [{"user_id": k, **v} for k, v in (data.get("_zara_timers") or {}).items()]
+
+    return {
+        "users": users,
+        "total_revenue_inr": rev,
+        "payouts": list(reversed(data.get("_payouts") or [])),
+        "puranverse_orders": list(reversed(data.get("_pv_orders") or [])),
+        "creator_verifications": list(reversed(verifs)),
+        "referrals": list(reversed((data.get("_referrals") or [])[-30:])),
+        "zara_cfg": cfg,
+        "zara_timers": timers,
+        "settings": {k: v for k, v in data.items() if not str(k).startswith("_")},
+    }

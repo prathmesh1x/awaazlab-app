@@ -501,7 +501,8 @@ async def create_ai_reel(req: ReelRequest, request: Request, user=Depends(get_cu
 
 
 class AICopilotRequest(BaseModel):
-    command: str = Field(..., min_length=2, max_length=1500)
+    command: str = Field(..., min_length=1, max_length=1500)
+    history: list[dict[str, str]] = []
 
 
 @app.post("/api/admin/ai-copilot")
@@ -546,11 +547,11 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
         "Respond ONLY with valid JSON: "
         '{"reply": "<concise Hinglish/English reply as Zara>", '
         '"settings_patch": {optional keys from heroTitle, heroSub, ctaLabel, footer, plans, theme, voices}, '
-        '"user_action": {optional: {"email": "...", "plan": "free|creator|pro", "reset_quota": bool, "reset_demo": bool, "blocked": bool}}}. '
+        '"user_action": {optional: {"email": "...", "plan": "free|creator|pro", "reset_quota": bool, "reset_demo": bool, "blocked": bool}}, "zara_cfg": {optional: {"active_mins": int, "lock_hours": int, "login_required": bool}}, "payout_action": {optional: {"id": "...", "status": "approved|rejected"}}}. '
         f"Current live state: {json.dumps(summary, ensure_ascii=False)}"
     )
     payload = {
-        "contents": [{"parts": [{"text": sys_prompt + "\n\nAdmin command: " + req.command}]}],
+        "contents": [{"parts": [{"text": sys_prompt + ("\n" + "\n".join(f"{h.get('role','user')}: {h.get('text','')}" for h in req.history[-6:]) if req.history else "") + "\nAdmin command: " + req.command}]}],
         "generationConfig": {"responseMimeType": "application/json"},
     }
     gr = None
@@ -581,6 +582,25 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
     except Exception:
         parsed = {"reply": gr.text[:300]}
     updated = False
+
+    zcfg = parsed.get("zara_cfg") or {}
+    if isinstance(zcfg, dict) and zcfg:
+        cur_z = settings.get("_zara_cfg") or {"active_mins": 60, "lock_hours": 5, "login_required": True}
+        cur_z.update(zcfg)
+        settings["_zara_cfg"] = cur_z
+        async with httpx.AsyncClient(timeout=15) as client:
+            await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": settings})
+        updated = True
+
+    pa = parsed.get("payout_action") or {}
+    if isinstance(pa, dict) and pa.get("id") and pa.get("status") in ("approved", "rejected"):
+        pt = next((p for p in (settings.get("_payouts") or []) if p.get("id") == pa["id"]), None)
+        if pt:
+            pt["status"] = pa["status"]
+            pt["admin_note"] = pa.get("note", "Updated via Zara Admin")
+            async with httpx.AsyncClient(timeout=15) as client:
+                await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": settings})
+            updated = True
 
     patch = parsed.get("settings_patch") or {}
     if isinstance(patch, dict) and patch:
@@ -673,7 +693,7 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
             f"Live site state: {json.dumps(summary, ensure_ascii=False)}"
         )
         payload = {
-            "contents": [{"parts": [{"text": sys_prompt + "\n\nAdmin: " + req.message}]}],
+            "contents": [{"parts": [{"text": sys_prompt + ("\n" + "\n".join(f"{h.get('role','user')}: {h.get('text','')}" for h in req.history[-6:]) if req.history else "") + "\nAdmin: " + req.message}]}],
             "generationConfig": {"responseMimeType": "application/json"},
         }
     else:
@@ -695,7 +715,7 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
     gr = None
     payload.setdefault("generationConfig", {})["maxOutputTokens"] = 650
     async with httpx.AsyncClient(timeout=15) as client:
-        for model_id in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"):
+        for model_id in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"):
             gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}"
             gr = await client.post(gem_url, json=payload)
             if gr.status_code < 400:
@@ -807,6 +827,11 @@ async def serve_admin():
 @app.get("/zara")
 async def serve_zara():
     return FileResponse(STATIC_DIR / "zara.html")
+
+
+@app.get("/zara-admin")
+async def serve_zara_admin():
+    return FileResponse(STATIC_DIR / "zara-admin.html")
 
 
 @app.get("/zara-manifest.json")
