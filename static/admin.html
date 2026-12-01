@@ -74,6 +74,10 @@
   </div>
 
   <div class="card pane" id="p-payouts">
+    <h3 style="margin:0 0 10px;">Creator Channel Verifications</h3>
+    <div style="overflow-x:auto;margin-bottom:14px;">
+      <table><thead><tr><th>Creator</th><th>Platform &amp; Channel</th><th>Followers</th><th>Status</th><th>Action</th></tr></thead><tbody id="verifyBody"></tbody></table>
+    </div>
     <h3 style="margin:0 0 10px;">Creator Withdrawal Requests (Bank &amp; UPI)</h3>
     <div style="overflow-x:auto;">
       <table><thead><tr><th>Creator</th><th>Amount</th><th>Method &amp; Details</th><th>Status</th><th>Verify &amp; Approve</th></tr></thead><tbody id="payBody"></tbody></table>
@@ -162,6 +166,13 @@ async function loadAll() {
         </td>
       </tr>`).join("");
 
+    const verifs = po.creator_verifications || [];
+    document.getElementById("verifyBody").innerHTML = verifs.length ? verifs.map(v => {
+      const ci = v.creator_info || {};
+      const cls = v.creator_status === "verified" ? "b-ok" : v.creator_status === "rejected" ? "b-no" : "b-pend";
+      return `<tr><td>${v.email}</td><td><strong>${ci.platform || ""}</strong> · ${ci.channel_name || ""}<br><a href="${ci.channel_url || "#"}" target="_blank" style="font-size:11.5px;">${ci.channel_url || ""}</a></td><td>${ci.followers || "0"}</td><td><span class="badge ${cls}">${v.creator_status}</span></td><td>${v.creator_status === "pending" ? `<button class="btn-ok" onclick="verifyCreator('${v.user_id}','verified')">✓ Verify</button> <button class="btn-no" onclick="verifyCreator('${v.user_id}','rejected')">✕ Reject</button>` : v.creator_status}</td></tr>`;
+    }).join("") : `<tr><td colspan="5">No creator verification requests yet.</td></tr>`;
+
     document.getElementById("payBody").innerHTML = payouts.length ? payouts.map(p => {
       const d = p.details || {};
       const det = p.method === "bank" ? `Bank: ${d.bank_holder || ""} | A/C ${d.bank_account || ""} | ${d.bank_ifsc || ""}` : `UPI: ${d.upi_id || ""}`;
@@ -195,6 +206,10 @@ async function loadAll() {
 
 window.patchUser = async (id, patch) => {
   await api("/api/admin/users/" + id, { method: "PATCH", body: JSON.stringify(patch) });
+  loadAll();
+};
+window.verifyCreator = async (uid, status) => {
+  await api(`/api/admin/creators/${uid}/verify`, { method: "POST", body: JSON.stringify({ status }) });
   loadAll();
 };
 window.decidePayout = async (id, status) => {
