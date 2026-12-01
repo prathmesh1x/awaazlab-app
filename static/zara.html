@@ -4,206 +4,301 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Zara AI — AwaazLab</title>
+<link rel="icon" type="image/png" href="/static/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
-  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,0.84);--border:rgba(79,70,229,0.16);--ink:#0f172a;--mute:#64748b;--accent:#4f46e5}
+  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,0.88);--line:rgba(79,70,229,0.16);--accent:#4f46e5;--accent2:#ec4899;--ink:#0f172a;--mute:#64748b}
   html,body{margin:0;height:100dvh;overflow:hidden;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-  .shell{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px 12px max(28px,env(safe-area-inset-bottom,28px))}
 
-  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border);padding:9px 14px;border-radius:16px}
-  .top-left{display:flex;align-items:center;gap:10px}
-  .orb-btn{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,0.85);background:conic-gradient(from 120deg,#4f46e5,#06b6d4,#ec4899,#4f46e5);color:#fff;font-size:15px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(79,70,229,0.28);flex-shrink:0;font-weight:800}
-  .brand-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
-  .status-dot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block}
-  .adm-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#10b981;color:#fff;display:none}
-  .adm-pill.on{display:inline-block}
-  .brand-sub{font-size:11.5px;color:var(--mute);display:block}
-  .back{text-decoration:none;border:1px solid var(--border);background:#fff;color:var(--ink);padding:7px 12px;border-radius:10px;font:600 12px/1 'Inter',sans-serif;white-space:nowrap}
+  /* 2.0s PRO STUDIO LOGO INTRO */
+  .splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#ffffff 0%,#eef2ff 45%,#fae8ff 82%,#cffafe 100%);transition:opacity .42s cubic-bezier(.4,0,.2,1),transform .42s cubic-bezier(.4,0,.2,1),filter .42s ease}
+  .splash.hide{opacity:0;transform:scale(1.08);filter:blur(12px);pointer-events:none}
 
-  .sheet{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:22px;padding:14px 14px 12px}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
-  .chip{border:1px solid var(--border);background:#fff;color:var(--ink);padding:6px 11px;border-radius:999px;font:600 11.5px/1 'Inter',sans-serif;cursor:pointer}
-  .log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:4px 2px}
+  .orb{position:absolute;border-radius:50%;filter:blur(48px);opacity:.55;pointer-events:none}
+  .orb.o1{width:260px;height:260px;background:#818cf8;top:18%;left:15%;animation:orbDrift1 2s ease-in-out infinite alternate}
+  .orb.o2{width:240px;height:240px;background:#f472b6;bottom:16%;right:14%;animation:orbDrift2 2s ease-in-out infinite alternate}
+  @keyframes orbDrift1{from{transform:translate(-14px,-10px) scale(.95)}to{transform:translate(18px,14px) scale(1.1)}}
+  @keyframes orbDrift2{from{transform:translate(14px,10px) scale(1)}to{transform:translate(-18px,-12px) scale(1.12)}}
 
-  .msg{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;background:transparent;border:none;padding:2px 0}
-  .msg.user{align-self:flex-end;text-align:right;max-width:88%;color:var(--ink);font-weight:500}
-  .msg.zara{align-self:flex-start;width:100%;color:var(--ink)}
-  .lbl{font-size:10.5px;font-weight:800;letter-spacing:0.05em;display:block;margin-bottom:2px;text-transform:uppercase}
-  .msg.user .lbl{color:var(--mute)}
-  .msg.zara .lbl{color:var(--accent)}
-  .acts{display:flex;gap:6px;margin-top:8px}
-  .act{border:1px solid var(--border);background:rgba(255,255,255,0.88);color:var(--ink);padding:5px 10px;border-radius:999px;font:600 11px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none}
+  .logo-stage{position:relative;width:164px;height:164px;display:grid;place-items:center;perspective:700px}
+  .sonar{position:absolute;width:94px;height:94px;border-radius:30px;border:1.5px solid rgba(99,102,241,0.45);animation:sonarWave 1.4s .25s cubic-bezier(.16,1,.3,1) infinite}
+  @keyframes sonarWave{0%{transform:scale(.95);opacity:.85}100%{transform:scale(1.85);opacity:0}}
 
-  /* GEMINI-STYLE BOTTOM DISCLAIMER + PILL COMPOSER */
-  .disclaimer{text-align:center;font-size:11.5px;color:var(--mute);flex-shrink:0}
-  .file-chip{display:none;align-items:center;gap:8px;align-self:flex-start;background:#eef2ff;border:1px solid var(--border);color:var(--accent);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;flex-shrink:0}
-  .file-chip button{border:0;background:none;color:var(--ink);cursor:pointer;font-weight:700}
+  .arc-svg{position:absolute;inset:0;width:100%;height:100%;animation:arcSpin 2s linear infinite}
+  .arc-svg2{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);animation:arcSpinRev 1.6s linear infinite}
+  @keyframes arcSpin{to{transform:rotate(360deg)}}
+  @keyframes arcSpinRev{to{transform:rotate(-360deg)}}
 
-  .pill-dock{
-    display:flex;align-items:center;gap:6px;flex-shrink:0;
-    background:#fff;border:1px solid var(--border);border-radius:999px;
-    padding:6px 8px 6px 10px;box-shadow:0 8px 26px rgba(79,70,229,0.12);
+  .emblem{position:relative;width:88px;height:88px;border-radius:28px;background:linear-gradient(135deg,#4f46e5 0%,#9333ea 45%,#ec4899 78%,#06b6d4 100%);display:grid;place-items:center;box-shadow:0 22px 48px rgba(79,70,229,0.36),inset 0 1px 1px rgba(255,255,255,0.55);overflow:hidden;animation:proDrop .75s cubic-bezier(.16,1,.3,1) both}
+  .emblem::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,0.55) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 1.2s .35s cubic-bezier(.22,1,.36,1) forwards}
+  @keyframes proDrop{0%{opacity:0;transform:scale(.4) rotateX(35deg) rotateY(-25deg)}65%{opacity:1;transform:scale(1.06) rotateX(-4deg) rotateY(4deg)}100%{opacity:1;transform:scale(1) rotateX(0) rotateY(0)}}
+  @keyframes sheen{to{transform:translateX(120%)}}
+
+  .star-svg{width:46px;height:46px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.18));animation:starBreath 1.8s ease-in-out infinite}
+  @keyframes starBreath{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.08) rotate(6deg)}}
+
+  .brand-title{margin:20px 0 4px;font-size:30px;font-weight:800;letter-spacing:-0.03em;background:linear-gradient(90deg,#1e1b4b 0%,#4f46e5 35%,#ec4899 65%,#1e1b4b 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:textRise .5s .2s cubic-bezier(.22,1,.36,1) both,shimmerTxt 1.8s .2s linear infinite}
+  .brand-sub{margin:0 0 18px;font-size:11px;font-weight:700;color:#475569;letter-spacing:0.22em;text-transform:uppercase;animation:subTrack .6s .32s cubic-bezier(.22,1,.36,1) both}
+  @keyframes textRise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes shimmerTxt{to{background-position:200% center}}
+  @keyframes subTrack{from{opacity:0;letter-spacing:0.42em;transform:translateY(8px)}to{opacity:.85;letter-spacing:0.22em;transform:none}}
+
+  .loader-track{width:156px;height:3.5px;border-radius:999px;background:rgba(79,70,229,0.14);overflow:hidden;animation:textRise .4s .35s both}
+  .loader-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#ec4899,#06b6d4);animation:fillBar 1.9s cubic-bezier(.4,0,.2,1) forwards}
+  @keyframes fillBar{from{width:0}to{width:100%}}
+
+  @keyframes zaraEnter{
+    0%{opacity:0;transform:translateY(26px) scale(0.95);filter:blur(8px)}
+    65%{opacity:1;transform:translateY(-2px) scale(1.006);filter:blur(0)}
+    100%{opacity:1;transform:none;filter:none}
   }
-  .pill-dock:focus-within{border-color:var(--accent)}
-  .plus-btn,.mic-btn{
-    width:36px;height:36px;border-radius:50%;border:0;background:transparent;
-    color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;
-  }
-  .plus-btn:hover,.mic-btn:hover{background:#f1f5f9}
-  .pill-dock input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:400 14.5px/1.3 'Inter',sans-serif;outline:none;padding:6px 4px}
-  .zara-logo-btn{
-    width:38px;height:38px;border-radius:50%;border:0;flex-shrink:0;cursor:pointer;
-    background:rgba(79,70,229,0.14);color:var(--accent);display:grid;place-items:center;
-    transition:transform .15s,background .15s;
-  }
-  .zara-logo-btn.ready{background:var(--accent);color:#fff}
-  .zara-logo-btn.listening{background:#ec4899;color:#fff;transform:scale(1.06)}
+  .app{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px 12px max(20px,env(safe-area-inset-bottom,20px));opacity:0}
+  .app.anim{animation:zaraEnter .48s cubic-bezier(.22,1,.36,1) both}
 
-  .copy-foot{text-align:center;font-size:10.5px;color:var(--mute);flex-shrink:0}
+  .top{display:flex;align-items:center;justify-content:space-between;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);padding:9px 14px;border-radius:16px;flex-shrink:0}
+  .spark{background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+  .btn-sm{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 11px;border-radius:999px;font:600 11.5px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none}
+
+  .stage{flex:1;min-height:0;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .feed{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:2px}
+
+  .center-hero{text-align:center;margin:auto 0;padding:10px}
+  .star-box{width:56px;height:56px;border-radius:18px;margin:0 auto 10px;background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);color:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 12px 28px rgba(79,70,229,0.3);animation:pulseStar 3s infinite ease-in-out}
+  @keyframes pulseStar{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 12px/1 'Inter',sans-serif;cursor:pointer;color:var(--ink)}
+
+  .msg-u{align-self:flex-end;text-align:right;max-width:86%;font-size:14.5px;font-weight:500;color:var(--ink);white-space:pre-wrap}
+  .msg-z{align-self:flex-start;width:100%;font-size:14.5px;line-height:1.65;color:var(--ink)}
+  .z-row{display:flex;align-items:flex-start;gap:10px}
+  .z-ico{font-size:17px;line-height:1.4;flex-shrink:0}
+  .z-ico.spin{display:inline-block;animation:spin 1.1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .shimmer{height:10px;border-radius:99px;background:linear-gradient(90deg,#e0e7ff,#c7d2fe,#fbcfe8,#e0e7ff);background-size:200% 100%;animation:shim 1.2s infinite linear;margin:6px 0}
+  @keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .word{display:inline;animation:wIn .16s ease both}
+  @keyframes wIn{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
+
+  .disc{text-align:center;font-size:11px;color:var(--mute);flex-shrink:0}
+  .file-tag{display:none;align-self:flex-start;background:#eef2ff;border:1px solid var(--line);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600}
+
+  .pill{display:flex;align-items:center;gap:4px;width:100%;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 10px;box-shadow:0 8px 24px rgba(79,70,229,0.12);flex-shrink:0}
+  .pill input[type="text"]{flex:1;min-width:0;width:100%;border:0;outline:none;font:400 14px/1.3 'Inter',sans-serif;background:transparent;padding:6px 4px}
+  .ic{width:34px;height:34px;border-radius:50%;border:0;background:transparent;font-size:17px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;color:var(--ink)}
+  .zbtn{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;cursor:pointer;display:grid;place-items:center;flex-shrink:0;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
-<div class="shell">
-  <div class="top">
-    <div class="top-left">
-      <div class="orb-btn">Z</div>
-      <div>
-        <div class="brand-title">Zara AI <span class="status-dot"></span><span class="adm-pill" id="adminBadge">Admin Mode</span></div>
-        <span class="brand-sub" id="subRole">Your Creative &amp; Voice Studio Assistant</span>
-      </div>
-    </div>
-    <a href="/" class="back">← Studio</a>
-  </div>
 
-  <div class="sheet">
-    <div class="chips" id="quickRow">
-      <button type="button" class="chip" data-q="30 second ki viral Hindi Reel script likho">🎬 Hindi Reel Script</button>
-      <button type="button" class="chip" data-q="YouTube Shorts ke liye 5 catchy Hindi hooks do">🪝 5 Viral Hooks</button>
-      <button type="button" class="chip" data-q="AwaazLab ke plans aur Pro voices batao">💎 Plans &amp; Voices</button>
-    </div>
-
-    <div class="log" id="chatLog">
-      <div class="msg zara"><span class="lbl">Zara</span>Namaste! Main Zara hoon. Aap mujhse koi bhi sawal poochh sakte hain, ya (+) se image/video/file upload karke poochh sakte hain.</div>
-    </div>
-
-    <div class="disclaimer">Zara is AI and can make mistakes.</div>
-    <div class="file-chip" id="fileChip"><span id="fileNameTxt"></span><button type="button" id="clearFileBtn">✕</button></div>
-
-    <div class="pill-dock">
-      <input type="file" id="fileIn" accept="image/*,video/*,.pdf,.txt,.csv,.md" style="display:none">
-      <button type="button" class="plus-btn" id="plusBtn" title="Upload image, video, or file">＋</button>
-      <input type="text" id="inp" placeholder="What's next?">
-      <button type="button" class="mic-btn" id="micBtn" title="Speak">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-      </button>
-      <button type="button" class="zara-logo-btn" id="zaraActionBtn" title="Ask Zara">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="9" x2="5" y2="15"/><line x1="10" y1="5" x2="10" y2="19"/><line x1="15" y1="7" x2="15" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
-      </button>
+<div class="splash" id="zaraSplash">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="logo-stage">
+    <div class="sonar"></div>
+    <svg class="arc-svg" viewBox="0 0 164 164" fill="none">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="164" y2="164" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#4f46e5"/>
+          <stop offset="50%" stop-color="#ec4899"/>
+          <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <circle cx="82" cy="82" r="76" stroke="url(#g1)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="140 340"/>
+    </svg>
+    <svg class="arc-svg2" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="70" r="64" stroke="rgba(99,102,241,0.35)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="70 330"/>
+    </svg>
+    <div class="emblem">
+      <svg class="star-svg" viewBox="0 0 48 48" fill="none">
+        <path d="M24 3C25.6 15.2 32.8 22.4 45 24C32.8 25.6 25.6 32.8 24 45C22.4 32.8 15.2 25.6 3 24C15.2 22.4 22.4 15.2 24 3Z" fill="white"/>
+      </svg>
     </div>
   </div>
-  <div class="copy-foot">© AwaazLab · owner: prathmesh chindhe by awaazlabs.in</div>
+  <div class="brand-title">Zara AI</div>
+  <div class="brand-sub">Powered by AwaazLab</div>
+  <div class="loader-track"><div class="loader-fill" id="splashFill"></div></div>
 </div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<div class="app" id="appShell">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="/" class="btn-sm">← Studio</a>
+      <span class="spark" style="font-size:18px;">✦</span>
+      <strong style="font-size:15px;">Zara AI</strong>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn-sm" id="newChatBtn">+ New</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="feed" id="feed">
+      <div class="center-hero" id="hero">
+        <div class="star-box">✦</div>
+        <h2 style="margin:0 0 6px;font-size:22px;"><span class="spark">Hello, I'm Zara</span></h2>
+        <p style="margin:0;font-size:13.5px;color:var(--mute);">Ask anything, upload a file, or write a viral Hindi reel script.</p>
+        <div class="chips">
+          <button type="button" class="chip" data-q="Write a 30-sec Hindi motivational reel script">🎬 Reel Script</button>
+          <button type="button" class="chip" data-q="AwaazLab ke plans aur features batao">⚡ Plans &amp; Features</button>
+          <button type="button" class="chip" data-q="Shani Sade Sati ke upay batao">🕉️ Puran Verse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="file-tag" id="fileTag"></div>
+    <div class="disc">Zara is AI and can make mistakes.</div>
+    <div class="pill">
+      <input type="file" id="fileInp" hidden accept="image/*,.txt,.md,.pdf,.csv">
+      <button type="button" class="ic" id="upBtn" title="Attach file">＋</button>
+      <input type="text" id="inp" placeholder="Ask Zara anything...">
+      <button type="button" class="zbtn" id="sendBtn" aria-label="Send">✦</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const $=id=>document.getElementById(id);
-let sb=null,session=null,history=[],adminUnlocked=false,pickedFile=null;
+const feed = document.getElementById("feed");
+const splash = document.getElementById("zaraSplash");
+const appShell = document.getElementById("appShell");
+let sb = null, token = "", adminUnlocked = false;
+let historyArr = JSON.parse(localStorage.getItem("zara_hist_v2") || "[]");
+let fileB64 = "", fileMime = "", fileName = "";
 
-function syncReady(){
-  const has=Boolean($("inp").value.trim()||pickedFile);
-  $("zaraActionBtn").classList.toggle("ready",has);
+// 2.0s Pro Logo Intro
+setTimeout(() => {
+  splash.classList.add("hide");
+  appShell.classList.add("anim");
+}, 2000);
+
+(async function initAuth() {
+  try {
+    const r = await fetch("/api/public-settings");
+    const j = await r.json();
+    if (j.supabaseUrl && j.supabaseAnonKey && window.supabase) {
+      sb = window.supabase.createClient(j.supabaseUrl, j.supabaseAnonKey);
+      const { data } = await sb.auth.getSession();
+      token = data?.session?.access_token || "";
+    }
+  } catch (_) {}
+})();
+
+function saveHistory(role, text) {
+  historyArr.push({ role, text });
+  if (historyArr.length > 24) historyArr = historyArr.slice(-24);
+  localStorage.setItem("zara_hist_v2", JSON.stringify(historyArr));
 }
-$("inp").addEventListener("input",syncReady);
 
-$("plusBtn").onclick=()=>$("fileIn").click();
-$("clearFileBtn").onclick=()=>{pickedFile=null;$("fileIn").value="";$("fileChip").style.display="none";syncReady()};
-$("fileIn").onchange=()=>{
-  const f=$("fileIn").files?.[0];if(!f)return;
-  if(f.size>4*1024*1024){alert("Max 4MB file allowed");return}
-  const rd=new FileReader();
-  rd.onload=()=>{
-    const res=String(rd.result||"");
-    const b64=res.includes(",")?res.split(",")[1]:"";
-    pickedFile={name:f.name,mime:f.type||"text/plain",b64};
-    $("fileNameTxt").textContent="📎 "+f.name;
-    $("fileChip").style.display="inline-flex";
-    syncReady();
+function appendUser(q) {
+  const hero = document.getElementById("hero");
+  if (hero) hero.style.display = "none";
+  const u = document.createElement("div");
+  u.className = "msg-u";
+  u.textContent = q;
+  feed.appendChild(u);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function streamReply(zNode, text) {
+  const ico = zNode.querySelector(".z-ico");
+  ico.classList.remove("spin");
+  const box = zNode.querySelector(".z-row > div");
+  box.innerHTML = "";
+  const words = String(text || "").split(" ");
+  if (words.length <= 1) {
+    box.textContent = text;
+    return;
+  }
+  words.forEach((w, i) => {
+    setTimeout(() => {
+      const sp = document.createElement("span");
+      sp.className = "word";
+      sp.textContent = (i ? " " : "") + w;
+      box.appendChild(sp);
+      feed.scrollTop = feed.scrollHeight;
+    }, Math.min(i * 22, 1600));
+  });
+}
+
+async function send(q) {
+  const msg = (q || "").trim();
+  if (!msg && !fileB64) return;
+  appendUser(msg || `Uploaded: ${fileName}`);
+  saveHistory("user", msg || fileName);
+
+  const z = document.createElement("div");
+  z.className = "msg-z";
+  z.innerHTML = `<div class="z-row"><span class="z-ico spark spin">✦</span><div style="flex:1"><div class="shimmer" style="width:76%"></div><div class="shimmer" style="width:48%"></div></div></div>`;
+  feed.appendChild(z);
+  feed.scrollTop = feed.scrollHeight;
+
+  const ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), 18000);
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const res = await fetch("/api/zara/chat", {
+      method: "POST",
+      headers,
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        message: msg,
+        history: historyArr.slice(-6),
+        admin_unlocked: adminUnlocked,
+        file_b64: fileB64 || null,
+        file_mime: fileMime || null,
+        file_name: fileName || null
+      })
+    });
+    clearTimeout(tm);
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.detail || "Zara abhi busy hai, dubara try karein.");
+    if (j.admin_unlocked) adminUnlocked = true;
+    const reply = j.reply || "Done!";
+    saveHistory("model", reply);
+    streamReply(z, reply);
+  } catch (err) {
+    clearTimeout(tm);
+    streamReply(z, err.name === "AbortError" ? "Network slow hai — please dubara bhejein." : err.message);
+  } finally {
+    fileB64 = ""; fileMime = ""; fileName = "";
+    document.getElementById("fileTag").style.display = "none";
+  }
+}
+
+document.getElementById("sendBtn").addEventListener("click", () => {
+  const inp = document.getElementById("inp");
+  const v = inp.value;
+  inp.value = "";
+  send(v);
+});
+document.getElementById("inp").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); document.getElementById("sendBtn").click(); }
+});
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => send(c.dataset.q)));
+document.getElementById("newChatBtn").addEventListener("click", () => {
+  historyArr = [];
+  localStorage.removeItem("zara_hist_v2");
+  location.reload();
+});
+document.getElementById("upBtn").addEventListener("click", () => document.getElementById("fileInp").click());
+document.getElementById("fileInp").addEventListener("change", e => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  fileName = f.name;
+  fileMime = f.type || "text/plain";
+  const rd = new FileReader();
+  rd.onload = () => {
+    fileB64 = String(rd.result || "").split(",")[1] || "";
+    const tag = document.getElementById("fileTag");
+    tag.textContent = "📎 " + fileName;
+    tag.style.display = "inline-block";
   };
   rd.readAsDataURL(f);
-};
-
-function addMsg(role,text,showActions=false){
-  const d=document.createElement("div");d.className="msg "+role;
-  const lbl=document.createElement("span");lbl.className="lbl";lbl.textContent=role==="zara"?"Zara":"You";
-  d.appendChild(lbl);d.appendChild(document.createTextNode(text));
-  if(role==="zara"&&showActions){
-    const acts=document.createElement("div");acts.className="acts";
-    const cp=document.createElement("button");cp.type="button";cp.className="act";cp.textContent="Copy";
-    cp.onclick=()=>{navigator.clipboard?.writeText(text);cp.textContent="Copied!";setTimeout(()=>cp.textContent="Copy",1400)};
-    const use=document.createElement("a");use.className="act";use.textContent="Use in Studio →";
-    use.href="/?script="+encodeURIComponent(text.slice(0,1800));
-    acts.appendChild(cp);acts.appendChild(use);d.appendChild(acts);
-  }
-  $("chatLog").appendChild(d);$("chatLog").scrollTop=$("chatLog").scrollHeight;
-  return d;
-}
-
-async function send(custom){
-  const msg=(custom!==undefined?custom:$("inp").value).trim();
-  if(!msg&&!pickedFile)return;
-  const fileSnap=pickedFile;
-  if(custom===undefined)$("inp").value="";
-  $("clearFileBtn").click();
-  addMsg("user",(fileSnap?`[📎 ${fileSnap.name}] `:"")+msg);
-  const wait=addMsg("zara","Thinking...");
-  $("zaraActionBtn").disabled=true;
-  try{
-    const headers={"Content-Type":"application/json"};
-    if(session?.access_token)headers.Authorization="Bearer "+session.access_token;
-    const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),18000);
-    const r=await fetch("/api/zara/chat",{method:"POST",signal:ctrl.signal,headers,body:JSON.stringify({
-      message:msg,history:history.slice(-6),admin_unlocked:adminUnlocked,
-      file_name:fileSnap?.name||"",file_mime:fileSnap?.mime||"",file_b64:fileSnap?.b64||""
-    })});
-    clearTimeout(tm);
-    const txt=await r.text();let j={};try{j=JSON.parse(txt)}catch{throw new Error("Server error")}
-    if(!r.ok)throw new Error(j.detail||"Zara busy hai, dubara try karein.");
-    wait.remove();
-    if(j.admin_unlocked){adminUnlocked=true;$("adminBadge").classList.add("on");$("subRole").textContent="Admin Mode Active · Prathmesh Chindhe";}
-    addMsg("zara",j.reply,!j.admin_unlocked);
-    history.push({role:"user",text:msg||fileSnap?.name||""},{role:"model",text:j.reply});
-  }catch(e){wait.lastChild.textContent=e.name==="AbortError"?"Network slow tha, please dubara send karein.":e.message}
-  finally{$("zaraActionBtn").disabled=false;syncReady()}
-}
-
-$("zaraActionBtn").onclick=()=>{
-  if($("inp").value.trim()||pickedFile){send();return}
-  $("micBtn").click();
-};
-$("inp").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send()}});
-$("quickRow").onclick=e=>{const b=e.target.closest("button");if(b)send(b.dataset.q)};
-
-$("micBtn").onclick=()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$("inp").focus();return}
-  const rec=new SR();rec.lang="hi-IN";
-  $("zaraActionBtn").classList.add("listening");
-  rec.onresult=e=>{const t=e.results[0][0].transcript;$("zaraActionBtn").classList.remove("listening");send(t)};
-  rec.onerror=()=>{$("zaraActionBtn").classList.remove("listening")};
-  rec.start();
-};
-
-addEventListener("load",async()=>{
-  try{
-    const c=await fetch("/config").then(r=>r.json());
-    if(c.url&&c.key&&window.supabase){
-      sb=window.supabase.createClient(c.url.trim(),c.key.trim());
-      session=(await sb.auth.getSession()).data.session;
-    }
-  }catch(e){}
 });
 </script>
 </body>

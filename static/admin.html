@@ -3,434 +3,248 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AwaazLab Admin CMS</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>AwaazLab — Aurora Admin</title>
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#ffffff;--ink:#09090b;--mute:#71717a;--plum:#09090b;--plum2:#27272a;--acc:#2563eb;--card:#fafafa;--line:#e4e4e7;--ok:#16a34a;--err:#dc2626}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.5}
-h1,h2,h3{margin:0;letter-spacing:-.02em}
-.wrap{max-width:1040px;margin:0 auto;padding:20px 18px 60px}
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.logo{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:20px}
-.mark{width:28px;height:28px;border-radius:6px;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:14px}
-
-.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:18px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.kpi small{color:var(--mute);display:block;font-size:13px}
-.kpi b{font-size:26px;color:var(--ink)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tab{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13.5px}
-.tab[aria-selected=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
-.pane{display:none}.pane.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
-.btn{border:0;border-radius:8px;padding:9px 16px;font-weight:600;background:var(--plum);color:#fff;cursor:pointer;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:hover{background:var(--plum2)}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.btn.danger{background:var(--err);color:#fff}
-.btn.sm{padding:5px 10px;font-size:12.5px}
-.x-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;display:inline-grid;place-items:center;text-decoration:none;font-weight:600}
-.x-btn:hover{background:#f4f4f5}
-
-/* Sleek Admin Login Card */
-.login-shell{max-width:410px;margin:48px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 20px 45px rgba(9,9,11,.08)}
-.login-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
-.lock-badge{display:inline-flex;align-items:center;gap:6px;background:#f4f4f5;border:1px solid var(--line);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-bottom:8px}
-
-input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;margin:5px 0 12px;background:#fff;color:var(--ink)}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
-input[type=color]{height:38px;padding:2px}
-label{font-weight:600;font-size:13px;display:block;color:var(--mute)}
-.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.row-item{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}
-.chk{display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0;color:var(--ink)}
-.chk input{width:auto;margin:0}
-#status{font-weight:600;min-height:22px;margin-top:8px}
-.ok{color:var(--ok)}.err{color:var(--err)}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--card:rgba(255,255,255,0.88);--line:rgba(79,70,229,0.16);--acc:#4f46e5;--ink:#0f172a;--mute:#64748b}
+  body{margin:0;min-height:100vh;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:14px}
+  .wrap{max-width:1080px;margin:0 auto;display:grid;gap:12px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);padding:12px 16px;border-radius:18px}
+  .spark{background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+  .tab{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;font:600 12.5px/1 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+  .tab.active{background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;border-color:transparent}
+  .card{background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;padding:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+  .kpi small{color:var(--mute);font-weight:600;display:block;margin-bottom:4px}
+  .kpi strong{font-size:24px;font-weight:800}
+  .pane{display:none}.pane.active{display:block}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .btn{border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;padding:8px 14px;border-radius:10px;font:600 12.5px/1 'Inter',sans-serif;cursor:pointer}
+  .btn-o{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:10px;font:600 12px/1 'Inter',sans-serif;cursor:pointer}
+  .btn-ok{background:#059669;color:#fff;border:0;padding:6px 10px;border-radius:8px;font:600 12px/1 'Inter',sans-serif;cursor:pointer}
+  .btn-no{background:#dc2626;color:#fff;border:0;padding:6px 10px;border-radius:8px;font:600 12px/1 'Inter',sans-serif;cursor:pointer}
+  .inp{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:400 13px/1.3 'Inter',sans-serif;background:#fff}
+  .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+  .b-pend{background:#fef3c7;color:#92400e}.b-ok{background:#d1fae5;color:#065f46}.b-no{background:#fee2e2;color:#991b1b}
+  .row-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav>
-    <div class="logo"><span class="mark">अ</span>AwaazLab Admin</div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <a class="btn ghost sm" href="/">← Back to Site</a>
-      <button class="btn ghost sm" id="logoutBtn" style="display:none">Log out</button>
-      <a class="x-btn" href="/" aria-label="Close Admin Panel" title="Back to Site">✕</a>
+  <div class="bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="spark" style="font-size:20px;">✦</span>
+      <div><strong style="font-size:16px;">AwaazLab Aurora Admin</strong><div style="font-size:11.5px;color:var(--mute);" id="adminEmail">Checking session...</div></div>
     </div>
-  </nav>
-
-  <!-- ATTRACTIVE ADMIN LOGIN -->
-  <div class="login-shell" id="loginCard">
-    <div class="login-head">
-      <div>
-        <div class="lock-badge">Admin Access</div>
-        <h2 style="font-size:22px">Welcome back</h2>
-        <p style="margin:4px 0 0;font-size:13.5px;color:var(--mute)">Sign in to manage plans, revenue &amp; live site.</p>
-      </div>
-      <a class="x-btn" href="/" aria-label="Back to Site" title="Back to Site">✕</a>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a href="/" class="btn-o" style="text-decoration:none;">Studio</a>
+      <button type="button" class="btn" id="loginBtn">Sign in with Google</button>
     </div>
-    <form id="loginForm">
-      <label>Admin Email</label>
-      <input id="em" type="email" required placeholder="admin@awaazlabs.in" autocomplete="email">
-      <label>Password</label>
-      <input id="pw" type="password" required placeholder="••••••••" autocomplete="current-password">
-      <button class="btn" type="submit" style="width:100%;padding:11px;margin-top:4px">Sign in to Admin Panel</button>
-      <div id="loginMsg" class="err" style="margin-top:10px;font-size:13.5px"></div>
-    </form>
   </div>
 
-  <div id="dash" style="display:none">
-    <div class="kpis" id="kpis"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-      <div class="tabs" id="tabs">
-        <button class="tab" aria-selected="true" data-t="subs">Plans &amp; Subscriptions</button>
-        <button class="tab" aria-selected="false" data-t="users">Revenue &amp; Users</button>
-        <button class="tab" aria-selected="false" data-t="design">Design &amp; Theme</button>
-        <button class="tab" aria-selected="false" data-t="content">Content &amp; Voices</button>
-        <button class="tab" aria-selected="false" data-t="ai">Zara &amp; Password</button>
-      </div>
-      <button class="btn" id="publishBtn">Publish Live Changes</button>
+  <div class="tabs" id="tabBar">
+    <button type="button" class="tab active" data-t="overview">1. Overview</button>
+    <button type="button" class="tab" data-t="users">2. Users</button>
+    <button type="button" class="tab" data-t="payouts">3. Creator Payouts</button>
+    <button type="button" class="tab" data-t="puranverse">4. Puran Verse</button>
+    <button type="button" class="tab" data-t="cms">5. Site &amp; Plans</button>
+    <button type="button" class="tab" data-t="zara">6. Zara Copilot</button>
+  </div>
+
+  <div class="card pane active" id="p-overview">
+    <div class="grid">
+      <div class="kpi"><small>Total Users</small><strong id="kUsers">—</strong></div>
+      <div class="kpi"><small>Paid Users</small><strong id="kPaid">—</strong></div>
+      <div class="kpi"><small>Total Revenue</small><strong id="kRev">—</strong></div>
+      <div class="kpi"><small>Pending Payouts</small><strong id="kPend">—</strong></div>
+      <div class="kpi"><small>Puran Verse Orders</small><strong id="kPV">—</strong></div>
     </div>
-    <div id="status"></div>
+  </div>
 
-    <!-- TAB 1: DEDICATED PLANS & SUBSCRIPTIONS CONTROL -->
-    <div class="pane on" id="p-subs">
-      <div class="card">
-        <h3 style="margin-bottom:12px">Manage Existing Subscription Plans</h3>
-        <div class="grid3" id="plansBox"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom:10px">+ Add New Subscription Plan</h3>
-        <div class="grid3">
-          <div><label>Plan Name (e.g. Studio)</label><input id="np_name" placeholder="Studio"></div>
-          <div><label>Price (e.g. ₹299)</label><input id="np_price" placeholder="₹299"></div>
-          <div><label>Period (e.g. /month)</label><input id="np_period" value="/month"></div>
-          <div><label>Daily Char Limit</label><input id="np_limit" type="number" value="50000"></div>
-          <div style="display:flex;align-items:flex-end;padding-bottom:12px">
-            <button type="button" class="btn" id="addPlanBtn" style="width:100%">+ Add Plan &amp; Publish</button>
-          </div>
-        </div>
-      </div>
+  <div class="card pane" id="p-users">
+    <div style="overflow-x:auto;">
+      <table><thead><tr><th>Email</th><th>Plan</th><th>Chars Used</th><th>Status</th><th>Actions</th></tr></thead><tbody id="uBody"></tbody></table>
     </div>
+  </div>
 
-    <!-- TAB 2: REVENUE & USERS -->
-    <div class="pane" id="p-users">
-      <div class="card">
-        <h3 style="margin-bottom:10px">Razorpay Transactions</h3>
-        <div style="overflow-x:auto">
-          <table><thead><tr><th>Payment ID</th><th>Email</th><th>Plan</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="txBody"></tbody></table>
-        </div>
-      </div>
-      <div class="card">
-        <h3 style="margin-bottom:10px">Registered Users &amp; Quotas</h3>
-        <div style="overflow-x:auto">
-          <table><thead><tr><th>User ID</th><th>Plan</th><th>Used</th><th>Blocked</th><th>Actions</th></tr></thead><tbody id="usersBody"></tbody></table>
-        </div>
-      </div>
+  <div class="card pane" id="p-payouts">
+    <h3 style="margin:0 0 10px;">Creator Withdrawal Requests (Bank &amp; UPI)</h3>
+    <div style="overflow-x:auto;">
+      <table><thead><tr><th>Creator</th><th>Amount</th><th>Method &amp; Details</th><th>Status</th><th>Verify &amp; Approve</th></tr></thead><tbody id="payBody"></tbody></table>
     </div>
+  </div>
 
-    <!-- TAB 3: DESIGN & THEME -->
-    <div class="pane" id="p-design">
-      <div class="card">
-        <h3>Brand, Colors &amp; Maintenance</h3>
-        <div class="grid3">
-          <div><label>Brand Name</label><input id="f_brand"></div>
-          <div><label>Logo Symbol</label><input id="f_mark" maxlength="3"></div>
-          <div><label>Font Style</label><select id="f_font"><option value="modern">Minimalist (Inter)</option><option value="editorial">Editorial</option><option value="classic">Classic Serif</option></select></div>
-          <div><label>Primary Color</label><input type="color" id="f_plum"></div>
-          <div><label>Accent Color</label><input type="color" id="f_sun"></div>
-          <div><label>Background</label><input type="color" id="f_bg"></div>
-        </div>
-        <label class="chk"><input type="checkbox" id="f_banner_on"> Show Announcement Banner</label>
-        <input id="f_banner_text">
-        <label class="chk"><input type="checkbox" id="f_maint_on"> Enable Maintenance Mode</label>
-        <input id="f_maint_msg">
-        <div class="grid3">
-          <label class="chk"><input type="checkbox" id="v_speed"> Show Speed Slider</label>
-          <label class="chk"><input type="checkbox" id="v_dl"> Show MP3 Download</label>
-          <label class="chk"><input type="checkbox" id="v_plans"> Show Plans Section</label>
-          <label class="chk"><input type="checkbox" id="v_demo"> Show Paid Voice Demo</label>
-        </div>
-      </div>
+  <div class="card pane" id="p-puranverse">
+    <h3 style="margin:0 0 10px;">Puran Verse Pricing &amp; Orders</h3>
+    <div class="row-f">
+      <div><label style="font-size:12px;font-weight:600;">Course Price (₹)</label><input class="inp" id="pvCourse" type="number"></div>
+      <div><label style="font-size:12px;font-weight:600;">Sade Sati PDF (₹)</label><input class="inp" id="pvSade" type="number"></div>
+      <div><label style="font-size:12px;font-weight:600;">Janma Kundali PDF (₹)</label><input class="inp" id="pvKundali" type="number"></div>
     </div>
-
-    <!-- TAB 4: CONTENT & VOICES -->
-    <div class="pane" id="p-content">
-      <div class="card">
-        <h3>Hero &amp; Samples</h3>
-        <div class="grid2">
-          <div><label>Hero Title</label><input id="f_hero_title"></div>
-          <div><label>Hero Subtitle</label><input id="f_hero_sub"></div>
-          <div><label>Generate Button Text</label><input id="f_cta"></div>
-          <div><label>Footer Text</label><input id="f_footer"></div>
-          <div><label>Hindi Sample</label><textarea id="f_hi" rows="2"></textarea></div>
-          <div><label>English Sample</label><textarea id="f_en" rows="2"></textarea></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Voices Control (Pitch in Hz)</h3>
-        <div class="grid3" id="voicesBox"></div>
-        <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)" class="grid3">
-          <div><label>New Voice Name</label><input id="nv_name" placeholder="Vikram"></div>
-          <div><label>Tone Label</label><input id="nv_desc" placeholder="warm"></div>
-          <div style="display:flex;align-items:flex-end;padding-bottom:12px"><button type="button" class="btn sm" id="addVoiceBtn">+ Add Voice</button></div>
-        </div>
-      </div>
+    <button type="button" class="btn" id="savePvBtn">Save Puran Verse Prices</button>
+    <div style="overflow-x:auto;margin-top:14px;">
+      <table><thead><tr><th>Email</th><th>Item</th><th>Amount</th><th>Email PDF Sent</th><th>Date</th></tr></thead><tbody id="pvBody"></tbody></table>
     </div>
+  </div>
 
-    <!-- TAB 5: AI SITE MANAGER & ADMIN PASSWORD -->
-    <div class="pane" id="p-ai">
-      <div class="card">
-        <h3 style="margin-bottom:8px">Zara — Full Website Manager</h3>
-        <p style="font-size:13px;color:var(--mute);margin-bottom:12px">Zara ko koi bhi command dein — yeh aapke liye Plans, Prices, Users (upgrade/reset/block), Hero text, aur Revenue sab manage karegi.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <button type="button" class="btn ghost sm ai-chip" data-q="Aaj ka total revenue aur users summary batao">Revenue Summary</button>
-          <button type="button" class="btn ghost sm ai-chip" data-q="Hero title ko change karke India ka #1 AI Voice & Reel Studio kar do">Update Hero Title</button>
-          <button type="button" class="btn ghost sm ai-chip" data-q="Pro plan ka price 199 kar do">Set Pro ₹199</button>
-        </div>
-        <textarea id="aiCmd" rows="3" placeholder="Example: Hero subtitle update karo ya revenue summary batao..." style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit"></textarea>
-        <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
-          <button type="button" class="btn" id="aiRunBtn">Ask Zara</button>
-          <a href="/zara" class="btn ghost sm" style="text-decoration:none">Open Full-Screen Zara ↗</a>
-          <span id="aiStatus" style="font-size:13px;color:var(--mute)"></span>
-        </div>
-        <div id="aiReplyBox" style="margin-top:12px;padding:12px;border-radius:10px;background:#f4f4f5;border:1px solid var(--line);font-size:13.5px;display:none"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom:8px">Change Admin Password</h3>
-        <p style="font-size:13px;color:var(--mute);margin-bottom:12px">Apne Admin login ka naya password yahan set karein (minimum 6 characters).</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
-          <input type="password" id="admNewPw" placeholder="New password (min 6 chars)" style="padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit">
-          <input type="password" id="admConfPw" placeholder="Confirm new password" style="padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit">
-        </div>
-        <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
-          <button type="button" class="btn" id="admPwBtn">Update Password</button>
-          <span id="admPwMsg" style="font-size:13px"></span>
-        </div>
-      </div>
+  <div class="card pane" id="p-cms">
+    <h3 style="margin:0 0 10px;">Site Settings</h3>
+    <div class="row-f">
+      <div><label style="font-size:12px;font-weight:600;">Hero Title</label><input class="inp" id="cHero"></div>
+      <div><label style="font-size:12px;font-weight:600;">Hero Subtitle</label><input class="inp" id="cSub"></div>
+      <div><label style="font-size:12px;font-weight:600;">Footer</label><input class="inp" id="cFoot"></div>
     </div>
+    <button type="button" class="btn" id="saveCmsBtn">Save Site Settings</button>
+  </div>
+
+  <div class="card pane" id="p-zara">
+    <h3 style="margin:0 0 8px;">Zara AI Copilot</h3>
+    <div style="display:flex;gap:8px;">
+      <input class="inp" id="zCmd" placeholder="e.g. Approve payout ABC123 or update hero title...">
+      <button type="button" class="btn" id="zSend">Run</button>
+    </div>
+    <pre id="zOut" style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;font-family:inherit;font-size:13px;">Ready for your command.</pre>
   </div>
 </div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-let sb=null,session=null,settings=null,lastAnalytics=null;
-function setStatus(m,ok=true){$("status").textContent=m;$("status").className=ok?"ok":"err"}
+let sb = null, token = "", liveSettings = {};
 
-$("tabs").onclick=e=>{
-  const b=e.target.closest(".tab");if(!b)return;
-  [...$("tabs").children].forEach(x=>x.setAttribute("aria-selected",String(x===b)));
-  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t));
-};
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab,.pane").forEach(x => x.classList.remove("active"));
+  t.classList.add("active");
+  document.getElementById("p-" + t.dataset.t).classList.add("active");
+}));
 
-function renderPlansEditor(){
-  $("plansBox").innerHTML=Object.entries(settings.plans||{}).map(([k,p])=>`
-    <div class="row-item">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <label class="chk" style="margin:0"><input type="checkbox" data-pk="${k}" class="p-on" ${p.enabled!==false?"checked":""}> ${p.name||k.toUpperCase()}</label>
-        ${k!=="free"?`<button type="button" class="btn danger sm p-del" data-pk="${k}">Remove</button>`:""}
-      </div>
-      <label>Display Name</label><input data-pk="${k}" class="p-name" value="${p.name||k}">
-      <label>Price</label><input data-pk="${k}" class="p-price" value="${p.price||"₹0"}">
-      <label>Period</label><input data-pk="${k}" class="p-period" value="${p.period||""}">
-      <label>Daily Limit</label><input type="number" data-pk="${k}" class="p-limit" value="${p.limit||500}">
-    </div>`).join("");
+async function api(url, opts = {}) {
+  const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const r = await fetch(url, { ...opts, headers });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail || "Request failed");
+  return j;
 }
 
-function renderVoicesEditor(){
-  $("voicesBox").innerHTML=(settings.voices||[]).map((v,i)=>`
-    <div class="row-item">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <label class="chk"><input type="checkbox" data-vi="${i}" class="v-on" ${v.enabled?"checked":""}> ${v.name}</label>
-        <button type="button" class="btn danger sm v-del" data-vi="${i}">Remove</button>
-      </div>
-      <label>Tone</label><input data-vi="${i}" class="v-desc" value="${v.desc}">
-      <label>Pitch (Hz)</label><input type="number" data-vi="${i}" class="v-pitch" value="${v.pitch||0}">
-      <label class="chk"><input type="checkbox" data-vi="${i}" class="v-pro" ${v.pro_only?"checked":""}> 🔒 Paid Only (Pro)</label>
-    </div>`).join("");
-}
-
-function renderEditor(s){
-  settings=structuredClone(s);
-  $("f_brand").value=s.brand||"";$("f_mark").value=s.logoMark||"अ";$("f_font").value=s.fontPair||"modern";
-  $("f_plum").value=(s.colors&&s.colors.plum)||"#09090b";$("f_sun").value=(s.colors&&s.colors.sun)||"#2563eb";$("f_bg").value=(s.colors&&s.colors.bg)||"#ffffff";
-  $("f_banner_on").checked=Boolean(s.banner&&s.banner.enabled);$("f_banner_text").value=(s.banner&&s.banner.text)||"";
-  $("f_maint_on").checked=Boolean(s.maintenance&&s.maintenance.enabled);$("f_maint_msg").value=(s.maintenance&&s.maintenance.message)||"";
-  $("v_speed").checked=!(s.visibility&&s.visibility.speed===false);$("v_dl").checked=!(s.visibility&&s.visibility.download===false);$("v_plans").checked=!(s.visibility&&s.visibility.plans===false);$("v_demo").checked=!(s.visibility&&s.visibility.demo===false);
-  $("f_hero_title").value=s.hero_title||"";$("f_hero_sub").value=s.hero_subtitle||"";
-  $("f_cta").value=s.ctaLabel||"Generate voice";$("f_footer").value=s.footer||"";
-  $("f_hi").value=(s.samples&&s.samples.hi)||"";$("f_en").value=(s.samples&&s.samples.en)||"";
-  renderPlansEditor();
-  renderVoicesEditor();
-}
-
-async function saveAllSettings(){
-  settings.brand=$("f_brand").value.trim();settings.logoMark=$("f_mark").value.trim();settings.fontPair=$("f_font").value;
-  settings.colors={plum:$("f_plum").value,sun:$("f_sun").value,bg:$("f_bg").value};
-  settings.banner={enabled:$("f_banner_on").checked,text:$("f_banner_text").value.trim()};
-  settings.maintenance={enabled:$("f_maint_on").checked,message:$("f_maint_msg").value.trim()};
-  settings.visibility={speed:$("v_speed").checked,download:$("v_dl").checked,plans:$("v_plans").checked,demo:$("v_demo").checked};
-  settings.hero_title=$("f_hero_title").value.trim();settings.hero_subtitle=$("f_hero_sub").value.trim();
-  settings.ctaLabel=$("f_cta").value.trim();settings.footer=$("f_footer").value.trim();
-  settings.samples={...(settings.samples||{}),hi:$("f_hi").value,en:$("f_en").value};
-  document.querySelectorAll(".v-on").forEach(el=>{if(settings.voices[+el.dataset.vi])settings.voices[+el.dataset.vi].enabled=el.checked});
-  document.querySelectorAll(".v-desc").forEach(el=>{if(settings.voices[+el.dataset.vi])settings.voices[+el.dataset.vi].desc=el.value.trim()});
-  document.querySelectorAll(".v-pitch").forEach(el=>{if(settings.voices[+el.dataset.vi])settings.voices[+el.dataset.vi].pitch=Number(el.value)||0});
-  document.querySelectorAll(".v-pro").forEach(el=>{if(settings.voices[+el.dataset.vi])settings.voices[+el.dataset.vi].pro_only=el.checked});
-  document.querySelectorAll(".p-on").forEach(el=>{if(settings.plans[el.dataset.pk])settings.plans[el.dataset.pk].enabled=el.checked});
-  document.querySelectorAll(".p-name").forEach(el=>{if(settings.plans[el.dataset.pk])settings.plans[el.dataset.pk].name=el.value.trim()});
-  document.querySelectorAll(".p-price").forEach(el=>{if(settings.plans[el.dataset.pk])settings.plans[el.dataset.pk].price=el.value.trim()});
-  document.querySelectorAll(".p-period").forEach(el=>{if(settings.plans[el.dataset.pk])settings.plans[el.dataset.pk].period=el.value.trim()});
-  document.querySelectorAll(".p-limit").forEach(el=>{if(settings.plans[el.dataset.pk])settings.plans[el.dataset.pk].limit=Number(el.value)||500});
-  setStatus("Publishing...");
-  const r=await fetch("/api/admin/settings",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(settings)});
-  setStatus(r.ok?"Published live! All visitors will see changes immediately.":"Publish failed.",r.ok);
-}
-
-$("publishBtn").onclick=saveAllSettings;
-
-$("plansBox").onclick=async e=>{
-  const del=e.target.closest(".p-del");if(!del)return;
-  delete settings.plans[del.dataset.pk];
-  renderPlansEditor();
-  await saveAllSettings();
-};
-
-$("addPlanBtn").onclick=async()=>{
-  const name=$("np_name").value.trim(),price=$("np_price").value.trim(),period=$("np_period").value.trim(),limit=Number($("np_limit").value)||10000;
-  if(!name||!price){setStatus("Enter Plan Name and Price.",false);return}
-  const key=name.toLowerCase().replace(/[^a-z0-9]/g,"");
-  settings.plans[key]={name,price,period,limit,enabled:true};
-  $("np_name").value="";$("np_price").value="";
-  renderPlansEditor();
-  await saveAllSettings();
-};
-
-$("voicesBox").onclick=e=>{
-  const del=e.target.closest(".v-del");if(!del)return;
-  settings.voices.splice(+del.dataset.vi,1);renderVoicesEditor();
-};
-$("addVoiceBtn").onclick=()=>{
-  const name=$("nv_name").value.trim(),desc=$("nv_desc").value.trim()||"custom";
-  if(!name)return;
-  settings.voices.push({name,desc,pitch:0,enabled:true});
-  $("nv_name").value="";$("nv_desc").value="";
-  renderVoicesEditor();
-};
-
-async function loadAdminData(){
-  try{
-    const meRes=await fetch("/api/me",{headers:{Authorization:"Bearer "+session.access_token}});
-    if(!meRes.ok){const j=await meRes.json().catch(()=>({}));$("loginMsg").textContent=j.detail||`Error ${meRes.status}`;return}
-    const me=await meRes.json();
-    if(!me.is_admin){$("loginMsg").textContent="Access denied: not an Admin.";return}
-    $("loginCard").style.display="none";$("dash").style.display="block";$("logoutBtn").style.display="inline-flex";
-
-    const [sRes,aRes]=await Promise.all([
-      fetch("/api/settings"),
-      fetch("/api/admin/analytics",{headers:{Authorization:"Bearer "+session.access_token}})
+async function loadAll() {
+  try {
+    const [an, po, pub] = await Promise.all([
+      api("/api/admin/analytics"),
+      api("/api/admin/payouts"),
+      fetch("/api/public-settings").then(r => r.json())
     ]);
-    renderEditor(await sRes.json());
-    if(aRes.ok){
-      const a=await aRes.json();lastAnalytics=a;
-      $("kpis").innerHTML=`
-        <div class="kpi"><small>Total Users</small><b>${a.total_users}</b></div>
-        <div class="kpi"><small>Paid Subscribers</small><b>${a.paid_users}</b></div>
-        <div class="kpi"><small>Razorpay Revenue</small><b>₹${Number(a.total_revenue).toLocaleString()}</b></div>
-        <div class="kpi"><small>Transactions</small><b>${a.transactions.length}</b></div>`;
-      $("txBody").innerHTML=a.transactions.map(t=>`
-        <tr>
-          <td style="font-family:monospace;font-size:12px">${t.razorpay_payment_id||t.razorpay_order_id}</td>
-          <td>${t.user_email}</td><td><b>${t.plan.toUpperCase()}</b></td><td>₹${t.amount_inr}</td><td>${t.status}</td>
-          <td>${t.status==="captured"?`<button class="btn ghost sm ref-btn" data-pid="${t.razorpay_payment_id}">Refund</button>`:""}</td>
-        </tr>`).join("")||`<tr><td colspan="6">No Razorpay transactions yet.</td></tr>`;
-      const planOpts=Object.entries(settings.plans||{}).map(([pk,pv])=>`<option value="${pk}">${pv.name}</option>`).join("");
-      $("usersBody").innerHTML=a.users.map(u=>`
-        <tr>
-          <td style="font-family:monospace;font-size:12px">${u.user_id}</td>
-          <td><b>${u.plan.toUpperCase()}</b></td><td>${u.chars_used}</td><td>${u.is_blocked?"Yes":"No"}</td>
-          <td style="display:flex;gap:6px">
-            <select data-uid="${u.user_id}" class="u-plan" style="width:auto;margin:0;padding:4px">${planOpts}</select>
-            <button class="btn ghost sm u-rst" data-uid="${u.user_id}">Reset</button>
-            <button class="btn ghost sm u-drst" data-uid="${u.user_id}">Reset Demo</button>
-            <button class="btn ghost sm u-blk" data-uid="${u.user_id}" data-b="${!u.is_blocked}">${u.is_blocked?"Unblock":"Block"}</button>
-          </td>
-        </tr>`).join("");
-      document.querySelectorAll(".u-plan").forEach((sel,i)=>{if(a.users[i])sel.value=a.users[i].plan});
-    }
-  }catch(e){$("loginMsg").textContent="Error: "+e.message}
+    liveSettings = pub.settings || {};
+    const users = an.users || [];
+    const payouts = po.payouts || [];
+    const pvOrders = po.puranverse_orders || [];
+
+    document.getElementById("kUsers").textContent = users.length;
+    document.getElementById("kPaid").textContent = users.filter(u => u.plan && u.plan !== "free").length;
+    document.getElementById("kRev").textContent = "₹" + (an.total_revenue_inr || 0);
+    document.getElementById("kPend").textContent = payouts.filter(p => p.status === "pending").length;
+    document.getElementById("kPV").textContent = pvOrders.length;
+
+    document.getElementById("uBody").innerHTML = users.map(u => `
+      <tr>
+        <td>${u.email || u.user_id}</td>
+        <td><strong>${u.plan || "free"}</strong></td>
+        <td>${u.chars_used || 0}</td>
+        <td>${u.is_blocked ? "Blocked" : "Active"}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-o" onclick="patchUser('${u.user_id}',{plan:'pro'})">Make Pro</button>
+          <button class="btn-o" onclick="patchUser('${u.user_id}',{chars_used:0})">Reset Quota</button>
+          <button class="btn-o" onclick="patchUser('${u.user_id}',{is_blocked:${!u.is_blocked}})">${u.is_blocked ? "Unblock" : "Block"}</button>
+        </td>
+      </tr>`).join("");
+
+    document.getElementById("payBody").innerHTML = payouts.length ? payouts.map(p => {
+      const d = p.details || {};
+      const det = p.method === "bank" ? `Bank: ${d.bank_holder || ""} | A/C ${d.bank_account || ""} | ${d.bank_ifsc || ""}` : `UPI: ${d.upi_id || ""}`;
+      const cls = p.status === "approved" ? "b-ok" : p.status === "rejected" ? "b-no" : "b-pend";
+      return `<tr>
+        <td>${p.email}<br><small>${p.id}</small></td>
+        <td><strong>₹${p.amount_inr}</strong></td>
+        <td>${det}</td>
+        <td><span class="badge ${cls}">${p.status}</span></td>
+        <td style="display:flex;gap:6px;">
+          ${p.status === "pending" ? `<button class="btn-ok" onclick="decidePayout('${p.id}','approved')">Verify &amp; Approve</button><button class="btn-no" onclick="decidePayout('${p.id}','rejected')">Reject</button>` : (p.admin_note || "Done")}
+        </td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="5">No withdrawal requests yet.</td></tr>`;
+
+    const pv = liveSettings.puranverse || {};
+    document.getElementById("pvCourse").value = pv.coursePrice || 399;
+    document.getElementById("pvSade").value = pv.sadeSatiPrice || 21;
+    document.getElementById("pvKundali").value = pv.kundaliPrice || 101;
+    document.getElementById("pvBody").innerHTML = pvOrders.length ? pvOrders.map(o => `
+      <tr><td>${o.email}</td><td>${o.item_type}</td><td>₹${o.amount_inr}</td><td>${o.email_sent ? "Yes ✓" : "Download Only"}</td><td>${String(o.created_at || "").slice(0,10)}</td></tr>
+    `).join("") : `<tr><td colspan="5">No Puran Verse orders yet.</td></tr>`;
+
+    document.getElementById("cHero").value = liveSettings.hero_title || "";
+    document.getElementById("cSub").value = liveSettings.hero_subtitle || "";
+    document.getElementById("cFoot").value = liveSettings.footer || "";
+  } catch (e) {
+    document.getElementById("adminEmail").textContent = e.message;
+  }
 }
 
-$("txBody").onclick=async e=>{
-  const b=e.target.closest(".ref-btn");if(!b)return;
-  await fetch(`/api/admin/refund/${b.dataset.pid}`,{method:"POST",headers:{Authorization:"Bearer "+session.access_token}});
-  setStatus("Refunded & reverted user to Free.");loadAdminData();
+window.patchUser = async (id, patch) => {
+  await api("/api/admin/users/" + id, { method: "PATCH", body: JSON.stringify(patch) });
+  loadAll();
 };
-$("usersBody").onchange=async e=>{
-  const s=e.target.closest(".u-plan");if(!s)return;
-  await fetch(`/api/admin/users/${s.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({plan:s.value})});
-  setStatus("Plan updated live!");loadAdminData();
-};
-$("usersBody").onclick=async e=>{
-  const r=e.target.closest(".u-rst");
-  if(r){await fetch(`/api/admin/users/${r.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({reset_quota:true})});setStatus("Quota reset!");loadAdminData();return}
-  const dr=e.target.closest(".u-drst");if(dr){await fetch(`/api/admin/users/${dr.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({reset_demo:true})});setStatus("Demo reset!");loadAdminData();return}
-  const b=e.target.closest(".u-blk");
-  if(b){await fetch(`/api/admin/users/${b.dataset.uid}`,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({is_blocked:b.dataset.b==="true"})});setStatus("User status updated!");loadAdminData()}
+window.decidePayout = async (id, status) => {
+  await api(`/api/admin/payouts/${id}/decide`, { method: "POST", body: JSON.stringify({ status }) });
+  loadAll();
 };
 
-$("loginForm").onsubmit=async e=>{
-  e.preventDefault();$("loginMsg").textContent="Signing in...";
-  try{
-    if(!sb)throw new Error("Supabase not initialized.");
-    const r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
-    if(r.error){$("loginMsg").textContent=r.error.message;return}
-    session=r.data.session;await loadAdminData();
-  }catch(err){$("loginMsg").textContent=err.message}
-};
-$("logoutBtn").onclick=async()=>{await sb.auth.signOut();location.reload()};
-
-addEventListener("load",async()=>{
-  try{
-    const c=await fetch("/config").then(r=>r.json());
-    if(c.url&&c.key&&window.supabase){
-      sb=window.supabase.createClient(c.url.trim(),c.key.trim());
-      session=(await sb.auth.getSession()).data.session;if(session)loadAdminData();
-    }
-  }catch(e){$("loginMsg").textContent=e.message}
-});
-
-document.querySelectorAll(".ai-chip").forEach(c=>c.onclick=()=>{$("aiCmd").value=c.dataset.q});
-if($("aiRunBtn"))$("aiRunBtn").onclick=async()=>{
-  const cmd=$("aiCmd").value.trim();if(!cmd)return;
-  $("aiRunBtn").disabled=true;$("aiStatus").textContent="Thinking...";
-  try{
-    const r=await fetch("/api/admin/ai-copilot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({command:cmd})});
-    const txt=await r.text();let j={};try{j=JSON.parse(txt)}catch{throw new Error(txt.slice(0,120)||"Server error")};if(!r.ok)throw new Error(j.detail||"AI error");
-    $("aiReplyBox").style.display="block";$("aiReplyBox").textContent=j.reply;
-    $("aiStatus").textContent=j.updated?"Live site updated!":"Done";
-    if(j.updated)loadAdminData();
-  }catch(e){$("aiStatus").textContent=e.message}
-  finally{$("aiRunBtn").disabled=false}
-};
-if($("admPwBtn"))$("admPwBtn").onclick=async()=>{
-  const p1=$("admNewPw").value,p2=$("admConfPw").value;
-  if(p1.length<6){$("admPwMsg").style.color="#dc2626";$("admPwMsg").textContent="Password kam se kam 6 characters ka hona chahiye.";return}
-  if(p1!==p2){$("admPwMsg").style.color="#dc2626";$("admPwMsg").textContent="Dono passwords match nahi kar rahe.";return}
-  $("admPwBtn").disabled=true;$("admPwMsg").style.color="#71717a";$("admPwMsg").textContent="Updating...";
-  const {error}=await sb.auth.updateUser({password:p1});
-  if(error){$("admPwMsg").style.color="#dc2626";$("admPwMsg").textContent=error.message}
-  else{$("admPwMsg").style.color="#16a34a";$("admPwMsg").textContent="Admin password updated successfully!";$("admNewPw").value="";$("admConfPw").value=""}
-  $("admPwBtn").disabled=false;
+document.getElementById("savePvBtn").onclick = async () => {
+  liveSettings.puranverse = {
+    coursePrice: Number(document.getElementById("pvCourse").value || 399),
+    courseMrp: 999,
+    sadeSatiPrice: Number(document.getElementById("pvSade").value || 21),
+    kundaliPrice: Number(document.getElementById("pvKundali").value || 101)
+  };
+  await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(liveSettings) });
+  alert("Puran Verse prices saved!");
 };
 
+document.getElementById("saveCmsBtn").onclick = async () => {
+  liveSettings.hero_title = document.getElementById("cHero").value;
+  liveSettings.hero_subtitle = document.getElementById("cSub").value;
+  liveSettings.footer = document.getElementById("cFoot").value;
+  await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(liveSettings) });
+  alert("Site settings saved!");
+};
+
+document.getElementById("zSend").onclick = async () => {
+  const cmd = document.getElementById("zCmd").value.trim();
+  if (!cmd) return;
+  document.getElementById("zOut").textContent = "Zara thinking...";
+  try {
+    const r = await api("/api/admin/ai-copilot", { method: "POST", body: JSON.stringify({ command: cmd }) });
+    document.getElementById("zOut").textContent = r.reply;
+    if (r.updated) loadAll();
+  } catch (e) {
+    document.getElementById("zOut").textContent = e.message;
+  }
+};
+
+(async function init() {
+  const pub = await fetch("/api/public-settings").then(r => r.json());
+  if (pub.supabaseUrl && pub.supabaseAnonKey && window.supabase) {
+    sb = window.supabase.createClient(pub.supabaseUrl, pub.supabaseAnonKey);
+    const { data } = await sb.auth.getSession();
+    token = data?.session?.access_token || "";
+    document.getElementById("adminEmail").textContent = data?.session?.user?.email || "Not signed in";
+    document.getElementById("loginBtn").onclick = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/admin" } });
+    if (token) loadAll();
+  }
+})();
 </script>
 </body>
 </html>

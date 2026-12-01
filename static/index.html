@@ -2,802 +2,524 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>AwaazLab — AI Voice, Image, Reels &amp; The Puran Verse</title>
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<link rel="manifest" href="/static/manifest.json">
 <meta name="theme-color" content="#4f46e5">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/static/icon-192.png">
-<meta name="description" content="AwaazLab — India's AI Voice, Image & Reel Studio. Generate natural Hindi, English, Marathi, Gujarati, Tamil & Bengali voiceovers, AI images, and 9:16 MP4 Reels instantly.">
-<meta name="keywords" content="Hindi text to speech, AI voice generator India, AI reel maker, Indian TTS, AwaazLab, Marathi voiceover, YouTube Shorts AI">
-<link rel="canonical" href="https://awaazlabs.in/">
-<meta property="og:title" content="AwaazLab — AI Voice, Image & Reel Studio">
-<meta property="og:description" content="Create natural Indian AI voiceovers, 9:16 AI images & MP4 Reels in seconds.">
-<meta property="og:url" content="https://awaazlabs.in/">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://awaazlabs.in/static/icon-512.png">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AwaazLab","applicationCategory":"MultimediaApplication","operatingSystem":"Web, Android","url":"https://awaazlabs.in","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
-</script>
-<title>AwaazLab — Minimalist AI Voice Studio</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-12VH4ML48L"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-12VH4ML48L');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-12VH4ML48L"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-12VH4ML48L');
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
-:root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--ink:#0f172a;--mute:#475569;--plum:#4f46e5;--plum2:#4338ca;--sun:#4f46e5;--card:rgba(255,255,255,0.84);--line:rgba(79,70,229,0.16);--ok:#16a34a;--err:#dc2626;--fh:Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif}
-*{box-sizing:border-box}
-html{min-height:100%;background:var(--bg) fixed}
-body{margin:0;min-height:100vh;background:transparent;color:var(--ink);font-family:var(--fb);line-height:1.55}
-h1,h2,h3{font-family:var(--fh);line-height:1.15;margin:0;letter-spacing:-.02em}
-button,select{font:inherit}
-button{cursor:pointer}
-.banner{display:none;background:var(--plum);color:#fff;text-align:center;padding:8px 14px;font-size:13.5px;font-weight:600}
-.maint{display:none;max-width:520px;margin:48px auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:32px;text-align:center}
-.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-.logo{display:inline-flex;align-items:center;gap:8px;font-family:var(--fh);font-weight:700;font-size:20px;color:var(--ink)}
-.mark{width:28px;height:28px;border-radius:6px;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:14px}
-.nav-r{display:flex;align-items:center;gap:8px;font-size:13.5px;flex-wrap:wrap}
-.plan-pill{display:none;background:#f4f4f5;border:1px solid var(--line);color:var(--ink);padding:5px 11px;border-radius:999px;font-weight:600;font-size:12.5px}
-.plan-pill.pro{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,0.88);--line:rgba(79,70,229,0.16);--acc:#4f46e5;--acc2:#ec4899;--ink:#0f172a;--mute:#64748b}
+  body{margin:0;min-height:100dvh;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:92px}
+  .wrap{max-width:760px;margin:0 auto;padding:12px;display:grid;gap:14px}
 
-.btn{border:0;border-radius:8px;padding:9px 16px;font-weight:600;background:var(--plum);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:hover:not(:disabled){background:var(--plum2)}
-.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
-.btn.ghost:hover:not(:disabled){border-color:var(--ink)}
-.btn.accent{background:var(--sun);color:#fff}
-.btn.sm{padding:6px 11px;font-size:12.5px}
-.btn:disabled{opacity:.55;cursor:not-allowed}
+  /* TOP BAR */
+  .top{display:flex;align-items:center;justify-content:space-between;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:10px 14px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px}
+  .spark{background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .auth-btn{border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;padding:8px 14px;border-radius:999px;font:600 12.5px/1 'Inter',sans-serif;cursor:pointer;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.hero{display:grid;gap:28px;padding:28px 0 36px}
-@media(min-width:860px){.hero{grid-template-columns:1fr 1.15fr;align-items:start;padding:44px 0 44px}}
-.hero h1{font-size:clamp(30px,5.2vw,48px);color:var(--ink)}
-.hero p{color:var(--mute);font-size:17px;max-width:36ch;margin:14px 0 0}
+  /* 4 STORY CIRCLES */
+  .stories{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+  .st{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;font-family:inherit}
+  .st-ring{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#c7d2fe,#fbcfe8);transition:transform .2s}
+  .st.active .st-ring{background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);transform:scale(1.06);box-shadow:0 10px 22px rgba(79,70,229,0.25)}
+  .st-in{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:25px}
+  .st span{font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.2}
 
-.sub-card{display:none;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.sub-top{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;margin-bottom:8px}
-.bar-bg{height:7px;background:#e4e4e7;border-radius:999px;overflow:hidden}
-.bar-fill{height:100%;background:var(--sun);width:0%;transition:width .25s}
+  /* STUDIO CARD */
+  .card{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 14px 34px rgba(79,70,229,0.08)}
+  .pane{display:none}.pane.active{display:block;animation:fadeUp .25s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-.langs button,.voice{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 6px;color:var(--ink);position:relative}
-.langs button[aria-pressed=true],.voice[aria-pressed=true]{border-color:var(--ink);background:#f4f4f5;font-weight:600}
-.voices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.voice small{display:block;color:var(--mute);font-size:12px;font-weight:400}
-.lock-tag{display:inline-block;font-size:10px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 5px;border-radius:999px;margin-left:4px}
-.voice.locked{background:#fafafa;color:var(--mute)}
+  .lbl{display:block;font-size:12px;font-weight:700;margin:10px 0 5px;color:var(--ink)}
+  .inp,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:400 14px/1.4 'Inter',sans-serif;color:var(--ink);outline:none}
+  textarea{min-height:92px;resize:vertical}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{width:100%;margin-top:12px;border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;padding:12px 16px;border-radius:14px;font:700 14px/1 'Inter',sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(79,70,229,0.24)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn-o{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 12px;border-radius:11px;font:600 12.5px/1 'Inter',sans-serif;cursor:pointer}
+  .out-box{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
+  .msg-err{color:#dc2626;font-size:12.5px;font-weight:600;margin-top:8px}
 
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
-.chips span{font-size:12px;color:var(--mute);font-weight:600}
-.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink)}
-.chip:hover{border-color:var(--ink)}
+  /* PURAN VERSE FEATURED COURSE & DISTINCT ASTRO */
+  .course-hero{background:linear-gradient(135deg,#1e1b4b,#312e81 55%,#701a75);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 16px 34px rgba(30,27,75,0.28)}
+  .c-badge{display:inline-block;background:rgba(255,255,255,0.16);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em}
+  .c-price{display:flex;align-items:baseline;gap:10px;margin:10px 0}
+  .c-price strong{font-size:30px;font-weight:800}
+  .c-price del{opacity:.65;font-size:15px}
+  .c-list{margin:8px 0 14px;padding-left:18px;font-size:13px;line-height:1.55;opacity:.94}
+  .c-buy{width:100%;border:0;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;padding:14px;border-radius:14px;font:800 15px/1 'Inter',sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(236,72,153,0.35)}
 
-textarea,dialog,dialog input,.demo-input{background:#fff;color:var(--ink)}
-textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;resize:vertical}
-textarea:focus,.demo-input:focus{outline:2px solid var(--sun);border-color:transparent}
-.char-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:5px}
-.char-row .over{color:var(--err);font-weight:600}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-size:14px;color:var(--mute)}
-input[type=range]{flex:1;accent-color:var(--sun)}
-.go{width:100%;padding:12px;font-size:16px}
-#msg,#demoMsg{margin-top:10px;font-size:13.5px;min-height:20px}
-#msg.err,#demoMsg.err{color:var(--err);font-weight:500}
-#msg.ok,#demoMsg.ok{color:var(--ok);font-weight:500}
+  .sw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .sw button{border:1px solid var(--line);background:#fff;padding:10px;border-radius:12px;font:700 13px/1 'Inter',sans-serif;cursor:pointer}
+  .sw button.active{background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;border-color:transparent}
+  .pv-lines{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:13px;line-height:1.45}
+  .pv-lines li{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 
-#out{display:none;margin-top:14px;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:14px}
-.out-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.out-badge{font-size:12px;font-weight:600;background:#ecfdf5;color:var(--ok);padding:3px 9px;border-radius:999px}
-#out audio{width:100%;height:40px;margin-bottom:10px}
+  /* DRAWER & MODALS */
+  .drawer-bg{position:fixed;inset:0;background:rgba(15,23,42,0.4);backdrop-filter:blur(4px);z-index:40;display:none}
+  .drawer-bg.open{display:block}
+  .drawer{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:82vw;background:#fff;z-index:45;padding:18px 14px;display:flex;flex-direction:column;gap:8px;transform:translateX(-105%);transition:transform .24s ease;box-shadow:14px 0 36px rgba(15,23,42,0.16)}
+  .drawer.open{transform:translateX(0)}
+  .d-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#f8fafc;font:600 13.5px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none;color:var(--ink)}
 
-/* Dedicated Paid Voice Demo Card */
-.demo-sec{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:22px;margin-bottom:40px}
-.demo-grid{display:grid;gap:12px;margin-top:14px}
-@media(min-width:720px){.demo-grid{grid-template-columns:1fr 1fr auto;align-items:end}}
-.demo-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
-#demoOut{display:none;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
-#demoOut audio{width:100%;height:38px}
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,0.45);backdrop-filter:blur(5px);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:22px;max-width:520px;width:100%;max-height:88dvh;overflow-y:auto;padding:18px;box-shadow:0 24px 60px rgba(15,23,42,0.24)}
 
-.plans{display:grid;gap:14px;padding-bottom:44px}
-@media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.plan.best{border:2px solid var(--ink);background:#fff}
-.plan b{font-size:28px;color:var(--ink)}
-.plan ul{padding-left:18px;color:var(--mute);margin:10px 0 16px;font-size:14px}
-
-.hist{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:44px;display:none}
-.hist-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
-.hist-item:last-child{border-bottom:0}
-
-h2.sec{font-size:26px;margin-bottom:14px}
-footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
-.footer-links{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.footer-links button{background:none;border:none;padding:0;font:inherit;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.footer-links button:hover{color:var(--ink)}
-.policy-body{max-height:60vh;overflow-y:auto;font-size:14px;line-height:1.65;color:var(--mute);padding-right:4px}
-.policy-body h4{color:var(--ink);margin:14px 0 4px;font-size:14px;font-weight:700}
-.policy-body p{margin:0 0 10px}
-
-dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(92vw,400px);box-shadow:0 24px 55px rgba(9,9,11,.2)}
-dialog::backdrop{background:rgba(9,9,11,.55)}
-.dlg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.x-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;display:grid;place-items:center;line-height:1}
-.x-btn:hover{background:#f4f4f5}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-.auth-tabs button{border:1px solid var(--line);background:#fafafa;color:var(--mute);border-radius:8px;padding:8px;font-size:13px;font-weight:600}
-.auth-tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-dialog input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;font:inherit}
-.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;font-weight:500}
-.studio-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
-.studio-tab{padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--mute);font:600 11.5px/1.2 var(--fb);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-align:center}
-.studio-tab[aria-selected='true']{background:var(--ink);color:#fff;border-color:var(--ink)}
-.media-out{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:none}
-.media-out img,.media-out video{width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#09090b;display:block}
-
-.hub-grid{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-bottom:14px}
-@media(max-width:600px){.hub-grid{grid-template-columns:1fr}}
-.hub-card{text-align:left;background:rgba(255,255,255,0.72);backdrop-filter:blur(14px);border:1.5px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:transform .15s,border-color .15s}
-.hub-card[aria-selected="true"]{background:#fff;border-color:var(--plum);box-shadow:0 10px 26px rgba(79,70,229,0.14)}
-.hub-card strong{display:block;font-size:13.5px;margin-bottom:2px}
-.hub-card small{display:block;font-size:11.5px;color:var(--mute);margin-bottom:6px}
-.hub-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:#0f172a;color:#fff}
-.hub-badge.free{background:#dcfce7;color:#166534}
-.lock-bar{margin-top:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(79,70,229,0.10),rgba(236,72,153,0.10));border:1px dashed var(--plum);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:600}
-.zara-center-fab{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;display:inline-flex;align-items:center;gap:8px;padding:7px 16px 7px 7px;border-radius:999px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);border:1px solid rgba(79,70,229,0.22);box-shadow:0 12px 30px rgba(79,70,229,0.28);font:700 13px/1 'Inter',sans-serif}
-.zara-center-orb{width:34px;height:34px;border-radius:50%;background:conic-gradient(from 90deg,#38bdf8,#4f46e5,#ec4899,#38bdf8);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
-body{padding-bottom:74px}
+  /* BOTTOM CENTERED ASK ZARA ORB */
+  .zara-dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30}
+  .zara-orb{display:flex;align-items:center;gap:8px;border:0;background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);color:#fff;padding:12px 22px;border-radius:999px;font:700 14px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 12px 30px rgba(79,70,229,0.38);transition:transform .18s}
+  .zara-orb:hover{transform:scale(1.05)}
+  .foot{text-align:center;font-size:11.5px;color:var(--mute);margin-top:4px}
 </style>
 </head>
 <body>
-<div class="banner" id="banner"></div>
+
 <div class="wrap">
-<nav>
-  <span class="logo"><span class="mark" id="logoMark">अ</span><span id="brandName">AwaazLab</span></span>
-  <div class="nav-r">
-    <span class="plan-pill" id="who"></span>
-    
-    <button class="btn ghost sm" id="installBtn" style="display:none">Install App</button>
-    <button class="btn primary sm" id="authBtn" style="border-radius:999px;padding:9px 18px;box-shadow:0 6px 18px rgba(79,70,229,0.22)">Sign in / Start Free</button>
-  </div>
-</nav>
-
-<div class="maint" id="maintBox">
-  <h2 style="margin-bottom:8px">Maintenance Mode</h2>
-  <p id="maintMsg" style="color:var(--mute)"></p>
-</div>
-
-<div id="mainBody">
-<header class="hero">
-  <div>
-    <h1 id="heroTitle">Type your text. Hear a natural voice.</h1>
-    <p id="heroSub">Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali — plus AI Images &amp; Reels.</p>
-
-    <div class="sub-card" id="subCard">
-      <div class="sub-top">
-        <span id="subPlanLabel">FREE PLAN</span>
-        <span id="subQuotaLabel" style="color:var(--mute)">500 chars left today</span>
-      </div>
-      <div class="bar-bg"><div class="bar-fill" id="subBar"></div></div>
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <div class="brand"><img src="/static/icon-192.png" alt="" style="width:26px;height:26px;border-radius:8px;"><span class="spark">AwaazLab</span></div>
     </div>
+    <button type="button" class="auth-btn" id="authBtn">Sign in</button>
   </div>
 
-  <div class="tool">
-    <div class="hub-grid" id="studioTabs">
-      <button type="button" class="hub-card" data-panel="voicePanel" aria-selected="true">
-        <strong>🎙️ Voice Studio</strong>
-        <small>6 Indian languages + MP3</small>
-        <span class="hub-badge free">Free + Pro</span>
-      </button>
-      <button type="button" class="hub-card" data-panel="imagePanel" aria-selected="false">
-        <strong>🎨 AI Image Studio</strong>
-        <small>9:16 Reels, 1:1 &amp; 16:9</small>
-        <span class="hub-badge">🔒 Subscription</span>
-      </button>
-      <button type="button" class="hub-card" data-panel="reelPanel" aria-selected="false">
-        <strong>🎬 Reel Maker</strong>
-        <small>Voice + AI Visual → MP4</small>
-        <span class="hub-badge">🔒 Subscription</span>
-      </button>
-    </div>
-    <div id="voicePanel">
-    <div class="langs" id="lang">
-      <button aria-pressed="true" data-v="hi">Hindi</button>
-      <button aria-pressed="false" data-v="en">English</button>
-      <button aria-pressed="false" data-v="mr">Marathi</button>
-      <button aria-pressed="false" data-v="gu">Gujarati</button>
-      <button aria-pressed="false" data-v="ta">Tamil</button>
-      <button aria-pressed="false" data-v="bn">Bengali</button>
-    </div>
-    <div class="voices" id="voices">
-      <button type="button" class="voice" data-n="Arjun" aria-pressed="true"><strong>Arjun</strong><small>deep</small></button>
-      <button type="button" class="voice" data-n="Rohan" aria-pressed="false"><strong>Rohan</strong><small>neutral</small></button>
-      <button type="button" class="voice" data-n="Kabir" aria-pressed="false"><span class="lock-tag">🔒 PRO</span><strong>Kabir</strong><small>energetic</small></button>
-      <button type="button" class="voice" data-n="Priya" aria-pressed="false"><strong>Priya</strong><small>sweet</small></button>
-      <button type="button" class="voice" data-n="Ananya" aria-pressed="false"><strong>Ananya</strong><small>lively</small></button>
-      <button type="button" class="voice" data-n="Meera" aria-pressed="false"><span class="lock-tag">🔒 PRO</span><strong>Meera</strong><small>calm</small></button>
-    </div>
+  <!-- 4 STORY CIRCLES ONLY -->
+  <div class="stories">
+    <button type="button" class="st active" data-p="voice"><div class="st-ring"><div class="st-in">🎙️</div></div><span>Voice</span></button>
+    <button type="button" class="st" data-p="image"><div class="st-ring"><div class="st-in">🖼️</div></div><span>Image</span></button>
+    <button type="button" class="st" data-p="reels"><div class="st-ring"><div class="st-in">🎬</div></div><span>Reels</span></button>
+    <button type="button" class="st" data-p="puran"><div class="st-ring"><div class="st-in">🕉️</div></div><span>The Puran Verse</span></button>
+  </div>
 
-    <div class="chips" id="presets">
-      <span>Quick Samples:</span>
-      <button type="button" class="chip" data-p="greet">Greeting</button>
-      <button type="button" class="chip" data-p="yt">YouTube Intro</button>
-      <button type="button" class="chip" data-p="reel">Reel Hook</button>
-    </div>
-
-    <textarea id="text" maxlength="10000" aria-label="Text to convert" placeholder="Type or paste your text here..."></textarea>
-    <div class="char-row">
-      <span id="charInfo">0 characters</span>
-      <button type="button" class="link" id="clearTextBtn" style="font-size:12px">Clear</button>
-    </div>
-
-    <div class="row" id="speedRow">
-      <span>Speed</span>
-      <input type="range" id="speed" min="-40" max="40" value="0">
-      <span id="spdRead" style="min-width:46px;text-align:right">1.0x</span>
-    </div>
-    <button class="btn go" id="go">Generate voice</button>
-    <div id="msg" role="status"></div>
-
-    <div id="out">
-      <div class="out-head">
-        <strong id="outTitle" style="font-size:14px">Audio Ready</strong>
-        <span class="out-badge">MP3 Ready</span>
-      </div>
-      <audio id="audio" controls></audio>
-      <a id="dl" class="btn accent" style="width:100%" download="voice.mp3">⬇ Download MP3</a>
-    </div>
-    </div>
-    <div id="imagePanel" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <strong style="font-size:14px">AI Image Studio (9:16 · 1:1 · 16:9)</strong>
-        <span class="plan-pill pro" style="display:inline-block">PRO</span>
-      </div>
-      <textarea id="imgPrompt" rows="3" placeholder="Describe your scene (e.g. Cinematic sunset over Mumbai Marine Drive, glowing lights, ultra realistic)..."></textarea>
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <select id="imgAspect" style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff">
-          <option value="9:16">9:16 (Reels / Shorts)</option>
-          <option value="1:1">1:1 (Square)</option>
-          <option value="16:9">16:9 (YouTube)</option>
-        </select>
-        <button class="btn primary" id="imgGo" type="button">Generate Image</button>
-      </div>
-      <div id="imgMsg" class="msg"></div>
-      <div class="lock-bar" id="imgLockBar"><span id="imgLockTxt">🎁 2 Free Demo Images available (then Pro)</span><a href="#plansWrap" class="btn sm">Unlock Pro</a></div>
-      <div id="imgOut" class="media-out">
-        <img id="imgPreview" alt="Generated AI Image">
-        <div style="margin-top:10px;display:flex;justify-content:flex-end">
-          <a id="imgDl" class="btn ghost sm" download="awaazlab-image.png">Download PNG</a>
+  <div class="card">
+    <!-- 1. VOICE STUDIO -->
+    <div class="pane active" id="pane-voice">
+      <h3 style="margin:0 0 4px;">AI Voice Studio</h3>
+      <div style="font-size:12px;color:var(--mute);" id="quotaLbl">Free demo ready · Sign in for daily character quota</div>
+      <div class="row2">
+        <div>
+          <label class="lbl">Language</label>
+          <select id="vLang">
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="en">English (India)</option>
+            <option value="mr">Marathi (मराठी)</option>
+            <option value="gu">Gujarati (ગુજરાતી)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="bn">Bengali (বাংলা)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Voice</label>
+          <select id="vChar">
+            <option value="Rohan">Rohan (Neutral)</option>
+            <option value="Priya">Priya (Sweet)</option>
+            <option value="Arjun">Arjun (Deep)</option>
+            <option value="Ananya">Ananya (Lively)</option>
+            <option value="Kabir">Kabir (Energetic)</option>
+            <option value="Meera">Meera (Calm)</option>
+          </select>
         </div>
       </div>
+      <label class="lbl">Script</label>
+      <textarea id="vText" placeholder="Namaste! Apna script yahan likhein..."></textarea>
+      <button type="button" class="btn" id="genVoiceBtn">Generate Voice MP3</button>
+      <div class="msg-err" id="vErr"></div>
+      <div class="out-box" id="vOut">
+        <audio id="vAudio" controls style="width:100%"></audio>
+        <a id="vDl" class="btn-o" style="display:inline-block;margin-top:8px;text-decoration:none;" download="awaazlab-voice.mp3">⬇ Download MP3</a>
+      </div>
     </div>
 
-    <div id="reelPanel" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <strong style="font-size:14px">AwaazLab Reel Maker (Voice + AI Visual → MP4)</strong>
-        <span class="plan-pill pro" style="display:inline-block">PRO</span>
+    <!-- 2. AI IMAGE STUDIO -->
+    <div class="pane" id="pane-image">
+      <h3 style="margin:0 0 4px;">AI Image Generator</h3>
+      <div style="font-size:12px;color:var(--mute);">Powered by Cloudflare Flux · Fast HD Renders</div>
+      <label class="lbl">Image Prompt</label>
+      <textarea id="imgPrompt" placeholder="A glowing futuristic Mumbai skyline at sunset, cinematic lighting..."></textarea>
+      <button type="button" class="btn" id="genImgBtn">Generate AI Image</button>
+      <div class="msg-err" id="imgErr"></div>
+      <div class="out-box" id="imgOut">
+        <img id="imgRes" alt="Generated" style="width:100%;border-radius:12px;">
+        <a id="imgDl" class="btn-o" style="display:inline-block;margin-top:8px;text-decoration:none;" download="awaazlab-image.png">⬇ Download PNG</a>
       </div>
-      <textarea id="reelScript" rows="3" placeholder="Apni Reel / YouTube Short ki script likhein (Hindi, English, Marathi...)"></textarea>
-      <input id="reelScene" type="text" placeholder="Visual scene prompt (optional — khali chhodne par script se auto banega)" style="width:100%;margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit">
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="btn primary" id="reelGo" type="button">Create MP4 Reel</button>
+    </div>
+
+    <!-- 3. MP4 REEL MAKER -->
+    <div class="pane" id="pane-reels">
+      <h3 style="margin:0 0 4px;">AI MP4 Reel Maker</h3>
+      <div style="font-size:12px;color:var(--mute);">Auto-voiceover + AI visual + MP4 export</div>
+      <label class="lbl">Reel Script / Topic</label>
+      <textarea id="reelScript" placeholder="Zindagi mein har subah ek naya mauka hoti hai..."></textarea>
+      <button type="button" class="btn" id="genReelBtn">Generate MP4 Reel</button>
+      <div class="msg-err" id="reelErr"></div>
+      <div class="out-box" id="reelOut">
+        <video id="reelVid" controls playsinline style="width:100%;border-radius:12px;"></video>
+        <a id="reelDl" class="btn-o" style="display:inline-block;margin-top:8px;text-decoration:none;" download="awaazlab-reel.mp4">⬇ Download MP4</a>
       </div>
-      <div id="reelMsg" class="msg"></div>
-      <div class="lock-bar" id="reelLockBar"><span id="reelLockTxt">🎁 1 Free Demo Reel available (then Pro)</span><a href="#plansWrap" class="btn sm">Unlock Pro</a></div>
-      <div id="reelOut" class="media-out">
-        <video id="reelPreview" controls playsinline></video>
-        <div style="margin-top:10px;display:flex;justify-content:flex-end">
-          <a id="reelDl" class="btn ghost sm" download="awaazlab-reel.mp4">Download MP4</a>
+    </div>
+
+    <!-- 4. THE PURAN VERSE (COURSE + SADE SATI + KUNDALI) -->
+    <div class="pane" id="pane-puran">
+      <div class="course-hero">
+        <span class="c-badge">62% OFF · AVAILABLE NOW · 20 LESSONS + TEMPLATES</span>
+        <h2 style="margin:10px 0 4px;font-size:22px;">Grey Face Storytelling Course</h2>
+        <p style="margin:0;font-size:13px;opacity:.88;">Master moody monochrome character storytelling, parallax scenes &amp; viral reel pacing.</p>
+        <div class="c-price"><strong>₹399</strong><del>₹999</del></div>
+        <ul class="c-list">
+          <li>Signature grey-face silhouettes &amp; expressive scene templates</li>
+          <li>Word-synced subtitles &amp; atmospheric house colour grade</li>
+          <li>Epic score, SFX pack &amp; voice-first audio mixing</li>
+          <li>Starter project, setup scripts &amp; copy-paste prompt library</li>
+        </ul>
+        <button type="button" class="c-buy" id="buyCourseBtn">Buy Course Now — ₹399</button>
+      </div>
+
+      <div class="sw">
+        <button type="button" class="active" id="swSade">🪐 Sade Sati (₹21)</button>
+        <button type="button" id="swKundali">📜 Janma Kundali (₹101)</button>
+      </div>
+
+      <div id="astroForm">
+        <label class="lbl">Full Name</label>
+        <input class="inp" id="aName" placeholder="e.g. Aarav Sharma">
+        <div class="row2">
+          <div><label class="lbl">Date of Birth</label><input class="inp" id="aDob" type="date" value="1998-05-14"></div>
+          <div id="rashiWrap">
+            <label class="lbl">Moon Rashi (Optional)</label>
+            <select id="aRashi">
+              <option value="">Auto from DOB</option>
+              <option value="0">Mesha (Aries)</option><option value="1">Vrishabha (Taurus)</option>
+              <option value="2">Mithuna (Gemini)</option><option value="3">Karka (Cancer)</option>
+              <option value="4">Simha (Leo)</option><option value="5">Kanya (Virgo)</option>
+              <option value="6">Tula (Libra)</option><option value="7">Vrishchika (Scorpio)</option>
+              <option value="8">Dhanu (Sagittarius)</option><option value="9">Makara (Capricorn)</option>
+              <option value="10">Kumbha (Aquarius)</option><option value="11">Meena (Pisces)</option>
+            </select>
+          </div>
         </div>
+        <div class="row2" id="kundaliExtra" style="display:none;">
+          <div><label class="lbl">Birth Time</label><input class="inp" id="aTob" type="time" value="06:30"></div>
+          <div><label class="lbl">Birth City</label><input class="inp" id="aCity" placeholder="Pune, India" value="Pune, India"></div>
+        </div>
+        <button type="button" class="btn" id="calcAstroBtn">Calculate Free Preview</button>
+      </div>
+
+      <div class="out-box" id="astroOut">
+        <ul class="pv-lines" id="pvLines"></ul>
+        <button type="button" class="btn" id="payAstroBtn" style="background:linear-gradient(135deg,#059669,#0d9488);">Unlock Full PDF &amp; Auto-Email</button>
       </div>
     </div>
   </div>
-</header>
 
-<!-- DEDICATED PAID VOICE DEMO SECTION (MAX 20 CHARS · LISTEN ONLY · 1 PER ACCOUNT) -->
-<section class="demo-sec" id="demoSec">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-    <div>
-      <h2 class="sec" style="margin-bottom:4px">Try Paid Studio Voice (Free Demo)</h2>
-      <p style="margin:0;color:var(--mute);font-size:14px" id="demoSub">Test 1 realistic Pro voice (up to 20 characters · listen only, no download · 1 demo per account).</p>
-    </div>
-    <span class="plan-pill pro" style="display:inline-block" id="demoStatusPill">1 Free Demo Available</span>
-  </div>
-  <div class="demo-grid">
-    <div>
-      <label style="font-size:12.5px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px">Select Pro Voice</label>
-      <select id="demoVoice" class="demo-input"></select>
-    </div>
-    <div>
-      <label style="font-size:12.5px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px">Short Demo Text (<span id="demoCount">0 / 20</span>)</label>
-      <input id="demoText" class="demo-input" maxlength="20" placeholder="नमस्ते! मैं AwaazLab हूँ">
-    </div>
-    <button type="button" class="btn accent" id="demoPlayBtn">▶ Play Pro Demo</button>
-  </div>
-  <div id="demoMsg"></div>
-  <div id="demoOut" oncontextmenu="return false">
-    <div style="font-size:12.5px;color:var(--mute);margin-bottom:6px;font-weight:600">Preview Only (Download disabled on demo)</div>
-    <audio id="demoAudio" controls controlsList="nodownload noplaybackrate"></audio>
-  </div>
-</section>
-
-<div id="plansWrap">
-  <h2 class="sec">Plans</h2>
-  <section class="plans" id="plans"></section>
+  <div class="foot" id="siteFoot">© AwaazLab · owner: prathmesh chindhe by awaazlabs.in</div>
 </div>
 
-<section class="hist" id="histBox">
-  <h3 style="margin-bottom:10px">Your Recent Generations</h3>
-  <div id="histList"></div>
-</section>
-</div>
-
-<footer>
-  <span id="footerText" style="font-size:11.5px">© AwaazLab · owner: prathmesh chindhe by awaazlabs.in</span>
-  <div class="footer-links">
-    <button type="button" onclick="openPolicy('contact')">Contact Us</button>
-    <button type="button" onclick="openPolicy('privacy')">Privacy Policy</button>
-    <button type="button" onclick="openPolicy('terms')">Terms &amp; Conditions</button>
-    <button type="button" onclick="openPolicy('refund')">Refund Policy</button>
+<!-- 3-LINE DRAWER -->
+<div class="drawer-bg" id="drawerBg"></div>
+<div class="drawer" id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <strong class="spark" style="font-size:18px;">AwaazLab</strong>
+    <button type="button" class="icon-btn" id="closeDrawer">✕</button>
   </div>
-</footer>
+  <button type="button" class="d-item" id="dSign">👤 Sign in / Account</button>
+  <button type="button" class="d-item" id="dAff">💸 Affiliate &amp; Payouts</button>
+  <button type="button" class="d-item" id="dPuran">🕉️ The Puran Verse</button>
+  <a href="/zara" class="d-item">✦ Zara Chat History</a>
+  <button type="button" class="d-item" id="dPlans">⚡ Plans &amp; Upgrades</button>
 </div>
 
-<!-- ATTRACTIVE LOGIN / OTP / FORGOT PASSWORD MODAL -->
-<dialog id="dlg">
-  <div class="dlg-head">
-    <div>
-      <h3 id="dTitle" style="font-size:22px">Welcome back</h3>
-      <small style="color:var(--mute)">Access your studio, history &amp; Pro voices</small>
+<!-- AFFILIATE & PAYOUTS MODAL -->
+<div class="modal-bg" id="affModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">Affiliate &amp; Creator Payouts</h3>
+      <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
     </div>
-    <button type="button" class="x-btn" id="dClose" aria-label="Close">✕</button>
-  </div>
-  <button type="button" class="btn ghost" id="googleBtn" style="width:100%;margin-bottom:12px">
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
-    Continue with Google
-  </button>
-  <div style="text-align:center;font-size:12px;color:var(--mute);margin-bottom:10px">or continue with email</div>
-  <div class="auth-tabs" id="authTabs">
-    <button type="button" aria-pressed="true" data-mode="pass">Password</button>
-    <button type="button" aria-pressed="false" data-mode="otp">Email OTP</button>
-  </div>
-  <input id="em" type="email" placeholder="Email" autocomplete="email">
-  <input id="pw" type="password" placeholder="Password (min 6 chars)" autocomplete="current-password">
-  <input id="otpBox" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP from email" style="display:none">
-  <div id="dMsg" style="font-size:13.5px;min-height:20px;margin:4px 0;color:#dc2626"></div>
-  <button class="btn" style="width:100%;padding:11px" id="dGo">Log in</button>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13.5px;flex-wrap:wrap;gap:8px">
-    <span><span id="dAsk">New here?</span> <button class="link" id="dSwap">Create account</button></span>
-    <button class="link" id="forgotBtn" style="color:var(--mute)">Forgot password?</button>
-  </div>
-</dialog>
+    <div style="background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;margin-bottom:10px;">
+      <div><strong>User Invite (+2,500 Chars):</strong> <span id="uLink">—</span></div>
+      <div style="margin-top:4px;"><strong>Creator Invite (20% Commission):</strong> <span id="cLink">—</span></div>
+      <div style="margin-top:6px;">Referrals: <strong id="affRefs">0</strong> · Available Commission: <strong id="affBal">₹0</strong></div>
+    </div>
 
+    <label class="lbl">Withdrawal Method (Editable once every 30 days)</label>
+    <select id="payMeth">
+      <option value="upi">UPI ID</option>
+      <option value="bank">Bank Account</option>
+    </select>
+    <div id="upiBox"><label class="lbl">UPI ID</label><input class="inp" id="upiId" placeholder="name@okicici"></div>
+    <div id="bankBox" style="display:none;">
+      <label class="lbl">Account Holder</label><input class="inp" id="bHolder">
+      <div class="row2">
+        <div><label class="lbl">Account Number</label><input class="inp" id="bAcc"></div>
+        <div><label class="lbl">IFSC Code</label><input class="inp" id="bIfsc"></div>
+      </div>
+    </div>
+    <button type="button" class="btn" id="saveMethodBtn">Save Payout Method</button>
+    <div class="msg-err" id="affErr"></div>
 
-<dialog id="policyDlg" style="max-width:540px">
-  <div class="dlg-head">
-    <h3 id="pTitle">Policy</h3>
-    <button type="button" class="close-x" id="pClose" aria-label="Close">✕</button>
+    <div class="row2" style="margin-top:10px;">
+      <input class="inp" id="wAmt" type="number" min="200" placeholder="Amount ₹ (min 200)">
+      <button type="button" class="btn" style="margin-top:0;" id="withdrawBtn">Withdraw</button>
+    </div>
+    <div id="payoutHist" style="margin-top:10px;font-size:12.5px;"></div>
   </div>
-  <div id="pBody" class="policy-body"></div>
-</dialog>
-<dialog id="resetDlg">
-  <div class="dlg-head">
-    <h3>Set New Password</h3>
-    <button type="button" class="x-btn" id="rClose" aria-label="Close">✕</button>
-  </div>
-  <input id="newPw" type="password" placeholder="New password (min 6 chars)" autocomplete="new-password">
-  <div id="rMsg" style="font-size:13.5px;min-height:20px;margin:4px 0;color:#dc2626"></div>
-  <button class="btn" style="width:100%" id="rSave">Update Password</button>
-</dialog>
+</div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<!-- PLANS MODAL -->
+<div class="modal-bg" id="plansModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">Upgrade AwaazLab Plan</h3>
+      <button type="button" class="icon-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="plansGrid" style="display:grid;gap:10px;"></div>
+  </div>
+</div>
+
+<div class="zara-dock">
+  <a href="/zara" class="zara-orb">✦ Ask Zara</a>
+</div>
+
 <script>
-const $=id=>document.getElementById(id);
-const QUICK={
-  hi:{greet:"नमस्ते! यह AwaazLab की आवाज़ है।",yt:"स्वागत है आपका हमारे चैनल पर! आज हम एक शानदार टॉपिक पर बात करेंगे।",reel:"रुकिए! यह एक ट्रिक आपका बहुत सारा समय बचा सकती है।"},
-  en:{greet:"Hello! This is the AwaazLab voice.",yt:"Welcome back to the channel! Let's dive right into today's video.",reel:"Stop scrolling! Here is one simple trick you need to know."},
-  mr:{greet:"नमस्कार! ही AwaazLab ची मराठी आवाज आहे.",yt:"आमच्या चॅनेलवर तुमचे स्वागत आहे!",reel:"थांबा! ही एक खास ट्रिक तुमचा वेळ वाचवेल."},
-  gu:{greet:"નમસ્તે! આ AwaazLab નો ગુજરાતી અવાજ છે.",yt:"અમારી ચેનલમાં તમારું સ્વાગત છે!",reel:"રોકાઓ! આ એક ટ્રિક તમારો સમય બચાવશે."},
-  ta:{greet:"வணக்கம்! இது AwaazLab தமிழ் குரல்.",yt:"எங்கள் சேனலுக்கு வரவேற்கிறோம்!",reel:"நில்லுங்கள்! இந்த ஒரு டிப்ஸ் உங்களுக்கு உதவும்."},
-  bn:{greet:"নমস্কার! এটি AwaazLab বাংলা কণ্ঠস্বর।",yt:"আমাদের চ্যানেলে আপনাকে স্বাগতম!",reel:"থামুন! এই একটি ট্রিক আপনার অনেক সময় বাঁচাবে।"}
-};
-let SITE=null,ME=null,lang="hi",char="Rohan",sb=null,session=null,lastUrl=null,demoUrl=null;
-let authMode="pass",signup=false,otpSent=false,otpType="email";
+let sb = null, token = "", userEmail = "", settings = {}, astroMode = "sade_sati", lastAstroMeta = {};
 
-function applySite(s){
-  SITE=s;
-  const r=document.documentElement.style;
-  if(s.colors){const p=(s.colors.plum||"").toLowerCase().trim(),sn=(s.colors.sun||"").toLowerCase().trim(),b=(s.colors.bg||"").toLowerCase().trim();if(p&&!["#09090b","#000000","#000"].includes(p))r.setProperty("--plum",s.colors.plum);if(sn&&!["#2563eb","#000000"].includes(sn))r.setProperty("--sun",s.colors.sun);}
-  document.title=s.brand;
-  $("brandName").textContent=s.brand;$("logoMark").textContent=s.logoMark||"अ";
-  $("heroTitle").textContent=s.hero_title;$("heroSub").textContent=s.hero_subtitle;
-  $("go").textContent=s.ctaLabel||"Generate voice";$("footerText").textContent=s.footer;
-  $("speedRow").style.display=(s.visibility&&s.visibility.speed===false)?"none":"flex";
-  $("dl").style.display=(s.visibility&&s.visibility.download===false)?"none":"inline-flex";
-  $("plansWrap").style.display=(s.visibility&&s.visibility.plans===false)?"none":"block";
-  $("demoSec").style.display=(s.visibility&&s.visibility.demo===false)?"none":"block";
-  const maxDemo=Number(s.demoMaxChars)||20;
-  $("demoText").maxLength=maxDemo;
-  $("demoCount").textContent=`${$("demoText").value.length} / ${maxDemo}`;
-  $("demoSub").textContent=`Test 1 realistic Pro voice (up to ${maxDemo} characters · listen only, no download · 1 demo per account).`;
-
-  if(s.maintenance&&s.maintenance.enabled){$("maintBox").style.display="block";$("mainBody").style.display="none";$("maintMsg").textContent=s.maintenance.message||""}
-  else{$("maintBox").style.display="none";$("mainBody").style.display="block"}
-  if(s.banner&&s.banner.enabled){$("banner").style.display="block";$("banner").textContent=s.banner.text}else{$("banner").style.display="none"}
-
-  const isPaid=ME&&ME.plan!=="free";
-  const active=(s.voices||[]).filter(v=>v.enabled);
-  const freeVoices=active.filter(v=>!v.pro_only);
-  if(active.length&&!active.some(v=>v.name===char))char=(freeVoices[0]||active[0]).name;
-
-  $("voices").innerHTML=active.map(v=>{
-    const isPro=v.pro_only||["Kabir","Meera"].includes(v.name);
-    const locked=isPro&&!isPaid;
-    return `<button class="voice ${locked?"locked":""}" aria-pressed="${v.name===char}" data-n="${v.name}" data-locked="${locked}">
-      ${v.name}${isPro?`<span class="lock-tag">${locked?"🔒 PRO":"PRO"}</span>`:""}
-      <small>${v.desc}</small>
-    </button>`;
-  }).join("");
-
-  const proList=active.filter(v=>v.pro_only);
-  const demoChoices=proList.length?proList:active;
-  $("demoVoice").innerHTML=demoChoices.map(v=>`<option value="${v.name}">${v.name} (${v.desc})</option>`).join("");
-
-  if(!$("text").value.trim()&&s.samples)$("text").value=s.samples[lang]||QUICK[lang].greet;
-  updateCharInfo();
-
-  $("plans").innerHTML=Object.entries(s.plans||{}).filter(([,p])=>p.enabled!==false).map(([k,p])=>{
-    const isCurrent=ME&&ME.plan===k;
-    return `<div class="plan ${k==='pro'?'best':''}">
-      <h3>${p.name}</h3>
-      <b>${p.price}<small>${p.period||''}</small></b>
-      <ul><li>${Number(p.limit).toLocaleString()} characters per day</li><li>${k==="free"?"Standard AI voices":"Realistic Studio AI voices"}</li><li>Direct MP3 download</li></ul>
-      ${k==="free"
-        ? `<button class="btn ghost" style="width:100%" disabled>${isCurrent?"Current Plan":"Free Tier"}</button>`
-        : `<button class="btn ${k==='pro'?'':'ghost'} pay-btn" style="width:100%" data-plan="${k}" ${isCurrent?"disabled":""}>${isCurrent?"Active Plan":"Upgrade via Razorpay"}</button>`}
-    </div>`;
-  }).join("");
+function closeModals() {
+  document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open"));
 }
 
-function updateCharInfo(){
-  const len=$("text").value.length;
-  if(ME){
-    const left=Math.max(ME.limit-ME.used,0);
-    $("charInfo").textContent=`${len.toLocaleString()} / ${left.toLocaleString()} characters available`;
-    $("charInfo").className=len>left?"over":"";
-  }else{$("charInfo").textContent=`${len.toLocaleString()} characters`;$("charInfo").className=""}
-}
+// Story circles switching
+document.querySelectorAll(".st").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".st,.pane").forEach(x => x.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("pane-" + btn.dataset.p).classList.add("active");
+}));
 
-$("text").oninput=updateCharInfo;
-$("demoText").oninput=()=>{$("demoCount").textContent=`${$("demoText").value.length} / ${$("demoText").maxLength}`};
-$("clearTextBtn").onclick=()=>{$("text").value="";updateCharInfo();$("text").focus()};
-$("speed").oninput=()=>{$("spdRead").textContent=(1+Number($("speed").value)/100).toFixed(2)+"x"};
-$("presets").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;$("text").value=QUICK[lang][b.dataset.p];updateCharInfo()};
+// Drawer
+const drawer = document.getElementById("drawer"), dbg = document.getElementById("drawerBg");
+const toggleDrawer = o => { drawer.classList.toggle("open", o); dbg.classList.toggle("open", o); };
+document.getElementById("menuBtn").onclick = () => toggleDrawer(true);
+document.getElementById("closeDrawer").onclick = dbg.onclick = () => toggleDrawer(false);
 
-$("voices").onclick=e=>{
-  const b=e.target.closest(".voice");if(!b)return;
-  if(b.dataset.locked==="true"){
-    setMsg(`🔒 ${b.dataset.n} is a Pro Studio Voice. Try it in the Demo section below or upgrade your plan!`,true);
-    $("plansWrap").scrollIntoView({behavior:"smooth"});
-    return;
+async function api(url, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (!(opts.body instanceof FormData)) headers["Content-Type"] = "application/json";
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const r = await fetch(url, { ...opts, headers });
+  const ct = r.headers.get("content-type") || "";
+  if (ct.includes("application/json")) {
+    const j = await r.json();
+    if (!r.ok) throw new Error(Array.isArray(j.detail) ? j.detail.map(x => x.msg).join(", ") : (j.detail || "Error"));
+    return j;
   }
-  char=b.dataset.n;applySite(SITE);
-};
-
-$("lang").onclick=e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.v;
-  [...$("lang").children].forEach(x=>x.setAttribute("aria-pressed",x===b));
-  if(SITE&&SITE.samples)$("text").value=SITE.samples[lang]||QUICK[lang].greet;updateCharInfo()};
-
-$("demoPlayBtn").onclick=async()=>{
-  if(!session){$("demoMsg").textContent="Log in to listen to your 1 free Pro voice demo.";$("demoMsg").className="err";openDlg(false);return}
-  if(ME&&ME.demo_used){$("demoMsg").textContent="You have already used your 1 free Pro demo on this account. Upgrade below to unlock!";$("demoMsg").className="err";$("plansWrap").scrollIntoView({behavior:"smooth"});return}
-  const text=$("demoText").value.trim()||"नमस्ते!";
-  $("demoPlayBtn").disabled=true;$("demoMsg").textContent="Generating Pro demo...";$("demoMsg").className="ok";
-  try{
-    const r=await fetch("/api/demo-tts",{
-      method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
-      body:JSON.stringify({text,lang,char:$("demoVoice").value})
-    });
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||"Demo failed")}
-    if(demoUrl)URL.revokeObjectURL(demoUrl);
-    demoUrl=URL.createObjectURL(await r.blob());
-    $("demoAudio").src=demoUrl;$("demoOut").style.display="block";$("demoAudio").play().catch(()=>{});
-    $("demoMsg").textContent="Playing Pro Voice Demo! Upgrade below to unlock full length & MP3 downloads.";
-    usage();
-  }catch(err){$("demoMsg").textContent=err.message;$("demoMsg").className="err"}
-  $("demoPlayBtn").disabled=false;
-};
-
-$("plans").onclick=async e=>{
-  const b=e.target.closest(".pay-btn");if(!b)return;
-  if(!session){setMsg("Log in first to upgrade your plan.",true);openDlg(false);return}
-  const plan=b.dataset.plan;b.disabled=true;setMsg("Creating Razorpay order...");
-  try{
-    const ordRes=await fetch("/api/payments/create-order",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({plan})});
-    const ord=await ordRes.json();if(!ordRes.ok)throw new Error(ord.detail||"Order creation failed");
-    const rzp=new Razorpay({
-      key:ord.key_id,amount:ord.amount,currency:ord.currency,name:SITE.brand||"AwaazLab",description:`${plan.toUpperCase()} Plan`,order_id:ord.order_id,prefill:{email:ord.email},
-      handler:async function(res){
-        const vRes=await fetch("/api/payments/verify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({plan,...res})});
-        if(vRes.ok){setMsg(`Upgraded to ${plan.toUpperCase()}! Pro voices are now unlocked.`);usage()}
-        else setMsg("Payment verification failed.",true);
-      }
-    });
-    rzp.open();setMsg("");
-  }catch(err){setMsg(err.message,true)}
-  b.disabled=false;
-};
-
-function setMsg(t,err){$("msg").textContent=t;$("msg").className=err?"err":"ok"}
-async function loadHistory(){
-  if(!session){$("histBox").style.display="none";return}
-  try{
-    const r=await fetch("/api/history",{headers:{Authorization:"Bearer "+session.access_token}});
-    if(r.ok){
-      const {items}=await r.json();
-      if(items&&items.length){
-        $("histBox").style.display="block";
-        $("histList").innerHTML=items.map(i=>`
-          <div class="hist-item">
-            <div><b>${i.voice}</b> (${i.lang.toUpperCase()}) · <span style="color:var(--mute)">${i.chars} chars</span><div style="color:var(--mute);font-size:12.5px">${i.preview}</div></div>
-            <button type="button" class="btn ghost sm reuse-btn" data-t="${encodeURIComponent(i.preview)}">Reuse</button>
-          </div>`).join("");
-      }
-    }
-  }catch(e){}
+  if (!r.ok) throw new Error("Request failed");
+  return r.blob();
 }
-$("histList").onclick=e=>{const b=e.target.closest(".reuse-btn");if(!b)return;$("text").value=decodeURIComponent(b.dataset.t);updateCharInfo();window.scrollTo({top:0,behavior:"smooth"})};
 
-async function usage(){
-  if(!session){
-    ME=null;$("who").style.display="none";$("subCard").style.display="none";
-    $("adminLink").style.display="none";$("histBox").style.display="none";
-    $("demoStatusPill").textContent="1 Free Demo Available";
-    if(SITE)applySite(SITE);return;
+(async function init() {
+  const pub = await fetch("/api/public-settings").then(r => r.json());
+  settings = pub.settings || {};
+  if (settings.footer) document.getElementById("siteFoot").textContent = settings.footer;
+
+  if (pub.supabaseUrl && pub.supabaseAnonKey && window.supabase) {
+    sb = window.supabase.createClient(pub.supabaseUrl, pub.supabaseAnonKey);
+    const { data } = await sb.auth.getSession();
+    token = data?.session?.access_token || "";
+    userEmail = data?.session?.user?.email || "";
+    if (userEmail) {
+      document.getElementById("authBtn").textContent = userEmail.split("@")[0];
+      const u = await api("/api/me").catch(() => null);
+      if (u) document.getElementById("quotaLbl").textContent = `Plan: ${u.plan} · Used: ${u.chars_used}/${u.limit} chars`;
+      const ref = new URLSearchParams(location.search).get("ref");
+      const mode = new URLSearchParams(location.search).get("m") || "user";
+      if (ref) api("/api/affiliate/claim", { method: "POST", body: JSON.stringify({ ref_code: ref, mode, device_hash: navigator.userAgent.slice(0, 60) }) }).catch(() => {});
+    }
   }
-  $("who").style.display="inline-block";if(!$("who").textContent)$("who").textContent="Loading...";
-  try{
-    const r=await fetch("/api/me",{headers:{Authorization:"Bearer "+session.access_token}});
-    if(r.ok){
-      ME=await r.json();
-      const left=Math.max(ME.limit-ME.used,0);
-      const pct=Math.min(100,Math.round((ME.used/Math.max(ME.limit,1))*100));
-      $("who").textContent=`${ME.plan.toUpperCase()} · ${left.toLocaleString()} left`;
-      $("who").className=`plan-pill ${ME.plan!=="free"?"pro":""}`;
-      $("subCard").style.display="block";
-      $("subPlanLabel").textContent=`${ME.plan.toUpperCase()} PLAN`;
-      $("subQuotaLabel").textContent=`${left.toLocaleString()} / ${ME.limit.toLocaleString()} chars left today`;
-      $("subBar").style.width=pct+"%";
-      
-      $("demoStatusPill").textContent=ME.demo_used?"Demo Used (1/1)":"1 Free Demo Available";
-      if($("imgLockBar")){
-        if(ME.plan!=="free"){$("imgLockBar").style.display="none"}
-        else{$("imgLockBar").style.display="flex";$("imgLockTxt").textContent=ME.image_demos_left>0?`🎁 ${ME.image_demos_left} / 2 Free Demo Images Left`:"🔒 2/2 Free Demos Used — Upgrade to Unlock"}
-      }
-      if($("reelLockBar")){
-        if(ME.plan!=="free"){$("reelLockBar").style.display="none"}
-        else{$("reelLockBar").style.display="flex";$("reelLockTxt").textContent=ME.reel_demos_left>0?`🎁 ${ME.reel_demos_left} / 1 Free Demo Reel Left`:"🔒 Free Demo Used — Upgrade to Unlock"}
-      }
-      if(SITE)applySite(SITE);loadHistory();
-    }
-  }catch(e){}
+})();
+
+function signIn() {
+  if (!sb) return;
+  sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } });
 }
-function paintAuth(){$("authBtn").textContent=session?"Log out":"Sign in / Start Free";usage()}
-$("authBtn").onclick=async()=>{if(session){await sb.auth.signOut();return}openDlg(false)};
+document.getElementById("authBtn").onclick = () => userEmail ? alert("Signed in as " + userEmail) : signIn();
+document.getElementById("dSign").onclick = () => { toggleDrawer(false); signIn(); };
+document.getElementById("dPuran").onclick = () => { toggleDrawer(false); document.querySelector('[data-p="puran"]').click(); };
 
-function syncAuthUI(){
-  [...$("authTabs").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===authMode)));
-  $("pw").style.display=(authMode==="pass"&&!otpSent)?"block":"none";
-  $("otpBox").style.display=otpSent?"block":"none";
-  $("forgotBtn").style.display=(authMode==="pass"&&!signup&&!otpSent)?"inline":"none";
-  if(otpSent){$("dTitle").textContent="Verify OTP";$("dGo").textContent="Verify & Log in"}
-  else if(authMode==="otp"){$("dTitle").textContent="Email OTP Login";$("dGo").textContent="Send OTP / Link"}
-  else{$("dTitle").textContent=signup?"Create account":"Welcome back";$("dGo").textContent=signup?"Create account":"Log in"}
-  $("dAsk").textContent=signup?"Already have an account?":"New here?";
-  $("dSwap").textContent=signup?"Log in":"Create account";
-  $("pw").setAttribute("autocomplete",signup?"new-password":"current-password");
-}
-function openDlg(s){signup=s;otpSent=false;$("otpBox").value="";$("dMsg").textContent="";$("dMsg").style.color="#dc2626";syncAuthUI();if(!$("dlg").open)$("dlg").showModal()}
-$("googleBtn").onclick=async()=>{
-  if(!sb){$("dMsg").textContent="Login is not configured.";return}
-  const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}});
-  if(error)$("dMsg").textContent=error.message;
-};
-$("authTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;authMode=b.dataset.mode;otpSent=false;$("dMsg").textContent="";syncAuthUI()};
-$("dSwap").onclick=()=>{authMode="pass";openDlg(!signup)};
-$("dClose").onclick=()=>$("dlg").close();
-$("dlg").onclick=e=>{if(e.target===$("dlg"))$("dlg").close()};
-
-$("forgotBtn").onclick=async()=>{
-  if(!sb){$("dMsg").textContent="Login not configured.";return}
-  const email=$("em").value.trim();if(!email){$("dMsg").textContent="Enter your email above first.";return}
-  $("dMsg").style.color="#16a34a";$("dMsg").textContent="Sending password reset link...";
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
-  if(error){$("dMsg").style.color="#dc2626";$("dMsg").textContent=error.message}
-  else{$("dMsg").style.color="#16a34a";$("dMsg").textContent="Reset link sent! Check your email inbox."}
+// Voice
+document.getElementById("genVoiceBtn").onclick = async () => {
+  const err = document.getElementById("vErr"); err.textContent = "";
+  const text = document.getElementById("vText").value.trim();
+  if (!text) { err.textContent = "Please enter some text."; return; }
+  try {
+    const ep = token ? "/api/tts" : "/api/demo-tts";
+    const blob = await api(ep, { method: "POST", body: JSON.stringify({ text: token ? text : text.slice(0, 20), lang: document.getElementById("vLang").value, char: document.getElementById("vChar").value, speed: 0 }) });
+    const url = URL.createObjectURL(blob);
+    document.getElementById("vAudio").src = url;
+    document.getElementById("vDl").href = url;
+    document.getElementById("vOut").style.display = "block";
+  } catch (e) { err.textContent = e.message; }
 };
 
-$("dGo").onclick=async()=>{
-  if(!sb){$("dMsg").textContent="Login is not configured.";return}
-  const email=$("em").value.trim(),password=$("pw").value,token=$("otpBox").value.trim();
-  if(!email){$("dMsg").textContent="Enter your email.";return}
-  $("dMsg").style.color="#dc2626";$("dMsg").textContent="";$("dGo").disabled=true;
-  try{
-    if(otpSent){
-      if(!token){$("dMsg").textContent="Enter the 6-digit OTP from your email.";$("dGo").disabled=false;return}
-      const {error}=await sb.auth.verifyOtp({email,token,type:otpType});
-      if(error){$("dMsg").textContent=error.message}else{$("dlg").close()}
-    }else if(authMode==="otp"){
-      const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin}});
-      if(error){$("dMsg").textContent=error.message}
-      else{otpSent=true;otpType="email";syncAuthUI();$("dMsg").style.color="#16a34a";$("dMsg").textContent="Check your email! Click the login link or enter the OTP."}
-    }else if(signup){
-      if(isTempMail(email)){$("dMsg").textContent="Temp/disposable emails are blocked. Please use Google or a real email.";$("dGo").disabled=false;return}
-      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
-      if(error){$("dMsg").textContent=error.message}
-      else if(!data.session){$("dMsg").style.color="#16a34a";$("dMsg").textContent="Confirmation email sent! Click the link in your inbox."}
-      else{$("dlg").close()}
-    }else{
-      const {error}=await sb.auth.signInWithPassword({email,password});
-      if(error){$("dMsg").textContent=error.message}else{$("dlg").close()}
+// Image
+document.getElementById("genImgBtn").onclick = async () => {
+  const err = document.getElementById("imgErr"); err.textContent = "";
+  const prompt = document.getElementById("imgPrompt").value.trim();
+  if (!prompt) { err.textContent = "Enter an image prompt."; return; }
+  try {
+    const j = await api("/api/ai/image", { method: "POST", body: JSON.stringify({ prompt }) });
+    document.getElementById("imgRes").src = j.image_url;
+    document.getElementById("imgDl").href = j.image_url;
+    document.getElementById("imgOut").style.display = "block";
+  } catch (e) { err.textContent = e.message; }
+};
+
+// Reel
+document.getElementById("genReelBtn").onclick = async () => {
+  const err = document.getElementById("reelErr"); err.textContent = "";
+  const text = document.getElementById("reelScript").value.trim();
+  if (!text) { err.textContent = "Enter a reel script."; return; }
+  try {
+    const j = await api("/api/ai/reel", { method: "POST", body: JSON.stringify({ text, lang: "hi", char: "Priya" }) });
+    document.getElementById("reelVid").src = j.video_url;
+    document.getElementById("reelDl").href = j.video_url;
+    document.getElementById("reelOut").style.display = "block";
+  } catch (e) { err.textContent = e.message; }
+};
+
+// Puran Verse distinct switch
+document.getElementById("swSade").onclick = () => {
+  astroMode = "sade_sati";
+  document.getElementById("swSade").classList.add("active");
+  document.getElementById("swKundali").classList.remove("active");
+  document.getElementById("rashiWrap").style.display = "block";
+  document.getElementById("kundaliExtra").style.display = "none";
+};
+document.getElementById("swKundali").onclick = () => {
+  astroMode = "kundali";
+  document.getElementById("swKundali").classList.add("active");
+  document.getElementById("swSade").classList.remove("active");
+  document.getElementById("rashiWrap").style.display = "none";
+  document.getElementById("kundaliExtra").style.display = "grid";
+};
+
+document.getElementById("calcAstroBtn").onclick = async () => {
+  const name = document.getElementById("aName").value.trim() || "Seeker";
+  const dob = document.getElementById("aDob").value || "1998-05-14";
+  const tob = document.getElementById("aTob").value || "06:30";
+  const city = document.getElementById("aCity").value || "Pune, India";
+  const rv = document.getElementById("aRashi").value;
+  lastAstroMeta = { name, dob, tob, city, rashi_idx: rv === "" ? null : Number(rv) };
+  const res = await api("/api/puranverse/calculate", { method: "POST", body: JSON.stringify({ type: astroMode, ...lastAstroMeta }) });
+  document.getElementById("pvLines").innerHTML = res.preview_lines.map(l => `<li>${l}</li>`).join("");
+  const amt = astroMode === "sade_sati" ? (settings.puranverse?.sadeSatiPrice || 21) : (settings.puranverse?.kundaliPrice || 101);
+  document.getElementById("payAstroBtn").textContent = `Unlock Full PDF & Auto-Email — ₹${amt}`;
+  document.getElementById("astroOut").style.display = "block";
+};
+
+async function checkoutPuranVerse(itemType) {
+  if (!token) return signIn();
+  const ord = await api("/api/puranverse/create-order", { method: "POST", body: JSON.stringify({ item_type: itemType, meta: lastAstroMeta }) });
+  new Razorpay({
+    key: ord.key_id,
+    amount: ord.amount,
+    currency: "INR",
+    name: "AwaazLab · The Puran Verse",
+    order_id: ord.order_id,
+    prefill: { email: ord.email },
+    handler: async rzp => {
+      const v = await api("/api/puranverse/verify-and-send", {
+        method: "POST",
+        body: JSON.stringify({ item_type: itemType, ...rzp, meta: lastAstroMeta })
+      });
+      const link = document.createElement("a");
+      link.href = "data:application/pdf;base64," + v.pdf_b64;
+      link.download = v.filename;
+      link.click();
+      alert(v.email_sent ? `Payment verified! Full PDF emailed to ${v.email} & downloaded.` : `Payment verified! Your PDF (${v.filename}) is downloaded.`);
     }
-  }catch(err){$("dMsg").textContent=err.message}
-  $("dGo").disabled=false;
+  }).open();
+}
+document.getElementById("buyCourseBtn").onclick = () => checkoutPuranVerse("course");
+document.getElementById("payAstroBtn").onclick = () => checkoutPuranVerse(astroMode);
+
+// Affiliate Modal
+document.getElementById("dAff").onclick = async () => {
+  toggleDrawer(false);
+  if (!token) return signIn();
+  const d = await api("/api/affiliate/me");
+  document.getElementById("uLink").textContent = d.user_link;
+  document.getElementById("cLink").textContent = d.creator_link;
+  document.getElementById("affRefs").textContent = d.total_referrals;
+  document.getElementById("affBal").textContent = "₹" + d.available_inr;
+  document.getElementById("upiId").value = d.profile.upi_id || "";
+  document.getElementById("bHolder").value = d.profile.bank_holder || "";
+  document.getElementById("bAcc").value = d.profile.bank_account || "";
+  document.getElementById("bIfsc").value = d.profile.bank_ifsc || "";
+  document.getElementById("payoutHist").innerHTML = d.payouts.map(p => `<div>• ₹${p.amount_inr} (${p.method.toUpperCase()}) — <strong>${p.status === "approved" ? "Withdrawal Successful ✓" : p.status}</strong></div>`).join("");
+  document.getElementById("affModal").classList.add("open");
 };
 
-
-const POLICIES={
-  contact:{
-    title:"Contact Us",
-    html:`<p>Have questions about plans, billing, or voice generation on <strong>AwaazLab</strong>?</p>
-    <h4>Support Details</h4>
-    <p><strong>Business Name:</strong> AwaazLab<br><strong>Website:</strong> https://awaazlabs.in<br><strong>Support Email:</strong> prathmeshchindhe2008@gmail.com<br><strong>Location:</strong> Pune, Maharashtra, India<br><strong>Support Hours:</strong> Monday to Saturday, 10:00 AM – 7:00 PM IST (Response within 24–48 hours)</p>`
-  },
-  privacy:{
-    title:"Privacy Policy",
-    html:`<p>AwaazLab ("we", "our") respects your privacy. This policy explains how we handle data on <strong>https://awaazlabs.in</strong>.</p>
-    <h4>1. Information We Collect</h4>
-    <p>When you sign up via Email or Google Sign-In, we collect your email address and basic profile identifier through Supabase Authentication, along with your text-to-speech usage count and generation history.</p>
-    <h4>2. Payments &amp; Voice Processing</h4>
-    <p>Payments are processed securely by Razorpay; we do not store your card, UPI, or bank credentials on our servers. Text submitted for speech synthesis is sent only to our voice providers to return your MP3 audio.</p>
-    <h4>3. Data Retention &amp; Deletion</h4>
-    <p>We do not sell your personal data. You can request account or history deletion anytime by emailing <strong>prathmeshchindhe2008@gmail.com</strong>.</p>`
-  },
-  terms:{
-    title:"Terms & Conditions",
-    html:`<p>By accessing or using <strong>AwaazLab</strong> (https://awaazlabs.in), you agree to these terms.</p>
-    <h4>1. Service &amp; Plans</h4>
-    <p>AwaazLab provides AI Text-to-Speech services in Indian languages. Daily character quotas, available voices, and pricing are displayed on the site and apply per active plan.</p>
-    <h4>2. Acceptable Use</h4>
-    <p>You may not use AwaazLab to generate deceptive impersonations, hate speech, harassment, illegal content, or automated spam. Accounts violating these rules may be suspended.</p>
-    <h4>3. Governing Law</h4>
-    <p>These terms are governed by the laws of India, with jurisdiction in Pune, Maharashtra.</p>`
-  },
-  refund:{
-    title:"Refund & Cancellation Policy",
-    html:`<p>AwaazLab offers digital SaaS subscriptions and daily character quotas that are provisioned immediately upon payment.</p>
-    <h4>1. Cancellations</h4>
-    <p>Plans do not auto-renew unless explicitly stated. You may stop using or renewing your plan at any time; active benefits continue until the end of the paid validity period.</p>
-    <h4>2. Refunds</h4>
-    <p>Refunds are issued within <strong>5–7 business days</strong> to your original payment method in cases of duplicate charges, failed transactions where your account was debited, or unresolved technical downtime within 7 days of purchase. Email <strong>prathmeshchindhe2008@gmail.com</strong> with your Razorpay Payment ID.</p>`
-  }
+document.getElementById("payMeth").onchange = e => {
+  document.getElementById("upiBox").style.display = e.target.value === "upi" ? "block" : "none";
+  document.getElementById("bankBox").style.display = e.target.value === "bank" ? "block" : "none";
 };
-window.openPolicy=k=>{const p=POLICIES[k];if(!p)return;$("pTitle").textContent=p.title;$("pBody").innerHTML=p.html;$("policyDlg").showModal()};
-$("pClose").onclick=()=>$("policyDlg").close();
-$("policyDlg").onclick=e=>{if(e.target===$("policyDlg"))$("policyDlg").close()};
-
-$("rClose").onclick=()=>$("resetDlg").close();
-$("rSave").onclick=async()=>{
-  const np=$("newPw").value;if(np.length<6){$("rMsg").textContent="Password must be at least 6 characters.";return}
-  const {error}=await sb.auth.updateUser({password:np});
-  if(error){$("rMsg").textContent=error.message}else{$("resetDlg").close();setMsg("Password updated successfully!")}
-};
-
-$("go").onclick=async()=>{
-  if(!session){setMsg("Log in to generate a voice.",true);openDlg(false);return}
-  const text=$("text").value.trim();if(!text){setMsg("Enter some text first.",true);return}
-  if(ME&&text.length>Math.max(ME.limit-ME.used,0)){setMsg("Daily character limit exceeded. Upgrade plan below.",true);return}
-  $("go").disabled=true;$("go").textContent="Generating...";setMsg("Creating MP3 audio...");
-  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),45000);
-  try{
-    const r=await fetch("/tts",{
-      method:"POST",signal:ctrl.signal,
-      headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},
-      body:JSON.stringify({text,lang,char,speed:+$("speed").value})
+document.getElementById("saveMethodBtn").onclick = async () => {
+  const err = document.getElementById("affErr"); err.textContent = "";
+  try {
+    await api("/api/affiliate/method", {
+      method: "POST",
+      body: JSON.stringify({
+        payout_method: document.getElementById("payMeth").value,
+        upi_id: document.getElementById("upiId").value,
+        bank_holder: document.getElementById("bHolder").value,
+        bank_account: document.getElementById("bAcc").value,
+        bank_ifsc: document.getElementById("bIfsc").value
+      })
     });
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||"Could not create audio.")}
-    if(lastUrl)URL.revokeObjectURL(lastUrl);
-    lastUrl=URL.createObjectURL(await r.blob());
-    $("audio").src=lastUrl;$("dl").href=lastUrl;$("dl").download=`AwaazLab-${char}-${lang}.mp3`;
-    $("outTitle").textContent=`${char} · ${lang.toUpperCase()} (${text.length} chars)`;
-    $("out").style.display="block";$("audio").play().catch(()=>{});
-    setMsg("Voice generated! Play or download MP3 below.");usage();
-  }catch(e){setMsg(e.name==="AbortError"?"Request timed out. Please try again.":e.message,true)}
-  finally{clearTimeout(timer);$("go").disabled=false;$("go").textContent=(SITE&&SITE.ctaLabel)||"Generate voice"}
+    alert("Payout method saved!");
+  } catch (e) { err.textContent = e.message; }
+};
+document.getElementById("withdrawBtn").onclick = async () => {
+  const err = document.getElementById("affErr"); err.textContent = "";
+  try {
+    await api("/api/affiliate/withdraw", { method: "POST", body: JSON.stringify({ amount_inr: Number(document.getElementById("wAmt").value), method: document.getElementById("payMeth").value }) });
+    alert("Withdrawal request submitted for Admin verification!");
+    document.getElementById("dAff").click();
+  } catch (e) { err.textContent = e.message; }
 };
 
-addEventListener("load",async()=>{
-  const sp=new URLSearchParams(location.search).get("script");if(sp){$("text").value=sp;$("reelScript").value=sp;if($("charInfo"))$("charInfo").textContent=sp.length+" characters";}
-  try{
-    const [s,c]=await Promise.all([fetch("/api/settings").then(r=>r.json()),fetch("/config").then(r=>r.json())]);
-    applySite(s);
-    if(c.url&&c.key&&window.supabase){
-      sb=window.supabase.createClient(c.url.trim(),c.key.trim());
-      session=(await sb.auth.getSession()).data.session;paintAuth();
-      sb.auth.onAuthStateChange((ev,sess)=>{if(ev==="PASSWORD_RECOVERY")$("resetDlg").showModal();const same=(session&&sess&&session.access_token===sess.access_token)||(!session&&!sess);if(same)return;session=sess;paintAuth()});
-    }
-  }catch(e){}
-});
-
-let deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",e=>{
-  e.preventDefault();deferredPrompt=e;
-  const b=$("installBtn");if(b)b.style.display="inline-flex";
-});
-if($("installBtn"))$("installBtn").onclick=async()=>{
-  if(!deferredPrompt)return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt=null;$("installBtn").style.display="none";
-};
-window.addEventListener("appinstalled",()=>{const b=$("installBtn");if(b)b.style.display="none"});
-if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{})}
-
-
-$("studioTabs").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;
-  [...$("studioTabs").children].forEach(t=>t.setAttribute("aria-selected",String(t===b)));
-  ["voicePanel","imagePanel","reelPanel"].forEach(id=>$(id).style.display=(b.dataset.panel===id?"block":"none"));
+// Plans Modal
+document.getElementById("dPlans").onclick = () => {
+  toggleDrawer(false);
+  const plans = settings.plans || {};
+  document.getElementById("plansGrid").innerHTML = Object.entries(plans).map(([k, p]) => `
+    <div style="border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;">
+      <div><strong>${p.name}</strong><div style="font-size:12px;color:var(--mute);">${p.limit} chars/day</div></div>
+      ${k === "free" ? `<strong>${p.price}</strong>` : `<button class="btn" style="width:auto;margin:0;padding:9px 14px;" onclick="buyPlan('${k}')">${p.price}${p.period || ""}</button>`}
+    </div>`).join("");
+  document.getElementById("plansModal").classList.add("open");
 };
 
-
-function getDevCnt(k){try{return Number(localStorage.getItem(k)||"0")}catch{return 0}}
-function bumpDevCnt(k){try{localStorage.setItem(k,String(getDevCnt(k)+1))}catch{}}
-function isTempMail(e){const d=(e.split("@")[1]||"").toLowerCase();return ["tempmail.com","temp-mail.org","10minutemail.com","guerrillamail.com","mailinator.com","yopmail.com","throwawaymail.com","fakeinbox.com","trashmail.com","getnada.com","maildrop.cc"].includes(d)||d.includes("tempmail")||d.includes("yopmail")}
-
-let lastImgUrl=null,lastReelUrl=null;
-$("imgGo").onclick=async()=>{
-  if(!session){openDlg(false);return}
-  if(ME&&ME.plan==="free"&&getDevCnt("aw_img_demos")>=2){$("imgMsg").style.color="#dc2626";$("imgMsg").textContent="Device free demo limit (2/2) reached! Upgrade plan below.";return}
-  const prompt=$("imgPrompt").value.trim();
-  if(prompt.length<3){$("imgMsg").style.color="#dc2626";$("imgMsg").textContent="Enter an image prompt first.";return}
-  $("imgGo").disabled=true;$("imgGo").textContent="Generating...";$("imgMsg").style.color="#71717a";$("imgMsg").textContent="Creating AI image...";
-  try{
-    const r=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({prompt,aspect:$("imgAspect").value})});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(typeof j.detail==="string"?j.detail:(j.detail?JSON.stringify(j.detail):"Image generation failed."))}
-    if(lastImgUrl)URL.revokeObjectURL(lastImgUrl);
-    lastImgUrl=URL.createObjectURL(await r.blob());
-    $("imgPreview").src=lastImgUrl;$("imgDl").href=lastImgUrl;$("imgOut").style.display="block";
-    if(ME&&ME.plan==="free")bumpDevCnt("aw_img_demos");$("imgMsg").style.color="#16a34a";$("imgMsg").textContent="Image ready!";usage();
-  }catch(e){$("imgMsg").style.color="#dc2626";$("imgMsg").textContent=e.message}
-  finally{$("imgGo").disabled=false;$("imgGo").textContent="Generate Image"}
+window.buyPlan = async plan => {
+  if (!token) return signIn();
+  const ord = await api("/api/payments/create-order", { method: "POST", body: JSON.stringify({ plan }) });
+  new Razorpay({
+    key: ord.key_id, amount: ord.amount, currency: "INR", name: "AwaazLab", order_id: ord.order_id, prefill: { email: ord.email },
+    handler: async rzp => { await api("/api/payments/verify", { method: "POST", body: JSON.stringify({ plan, ...rzp }) }); alert("Plan activated!"); location.reload(); }
+  }).open();
 };
 
-$("reelGo").onclick=async()=>{
-  if(!session){openDlg(false);return}
-  if(ME&&ME.plan==="free"&&getDevCnt("aw_reel_demos")>=1){$("reelMsg").style.color="#dc2626";$("reelMsg").textContent="Device free demo limit (1/1) reached! Upgrade plan below.";return}
-  const script=$("reelScript").value.trim();
-  if(script.length<5){$("reelMsg").style.color="#dc2626";$("reelMsg").textContent="Enter your Reel script first.";return}
-  $("reelGo").disabled=true;$("reelGo").textContent="Rendering MP4...";$("reelMsg").style.color="#71717a";$("reelMsg").textContent="Generating voice + AI visual + MP4 (takes ~10-15s)...";
-  try{
-    const r=await fetch("/api/reel",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({script,image_prompt:$("reelScene").value.trim(),lang,char,speed:+$("speed").value})});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(typeof j.detail==="string"?j.detail:(j.detail?JSON.stringify(j.detail):"Reel creation failed."))}
-    if(lastReelUrl)URL.revokeObjectURL(lastReelUrl);
-    lastReelUrl=URL.createObjectURL(await r.blob());
-    $("reelPreview").src=lastReelUrl;$("reelDl").href=lastReelUrl;$("reelOut").style.display="block";
-    if(ME&&ME.plan==="free")bumpDevCnt("aw_reel_demos");$("reelMsg").style.color="#16a34a";$("reelMsg").textContent="Reel MP4 ready! Play or download below.";usage();
-  }catch(e){$("reelMsg").style.color="#dc2626";$("reelMsg").textContent=e.message}
-  finally{$("reelGo").disabled=false;$("reelGo").textContent="Create MP4 Reel"}
-};
-
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
 </script>
-<a href="/zara" class="zara-center-fab"><span class="zara-center-orb">Z</span><span>Ask Zara</span></a>
 </body>
 </html>
