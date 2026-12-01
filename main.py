@@ -618,9 +618,9 @@ class ZaraChatRequest(BaseModel):
     message: str = Field("", max_length=2000)
     history: list[dict[str, str]] = []
     admin_unlocked: bool = False
-    file_name: str = ""
-    file_mime: str = ""
-    file_b64: str = ""
+    file_name: str | None = ""
+    file_mime: str | None = ""
+    file_b64: str | None = ""
 
 
 ZARA_ADMIN_CODE = "".join(os.getenv("ZARA_ADMIN_CODE", "zara prathmesh").split()).lower()
