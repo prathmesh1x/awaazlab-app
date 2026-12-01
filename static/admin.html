@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
-  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--card:rgba(255,255,255,0.88);--line:rgba(79,70,229,0.16);--acc:#4f46e5;--ink:#0f172a;--mute:#64748b}
+  :root{--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--card:rgba(255,255,255,0.9);--line:rgba(79,70,229,0.16);--acc:#4f46e5;--ink:#0f172a;--mute:#64748b}
   body{margin:0;min-height:100vh;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:14px}
   .wrap{max-width:1080px;margin:0 auto;display:grid;gap:12px}
   .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);padding:12px 16px;border-radius:18px}
@@ -25,26 +25,45 @@
   .pane{display:none}.pane.active{display:block}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-  .btn{border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;padding:8px 14px;border-radius:10px;font:600 12.5px/1 'Inter',sans-serif;cursor:pointer}
-  .btn-o{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:10px;font:600 12px/1 'Inter',sans-serif;cursor:pointer}
+  .btn{border:0;background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;padding:10px 14px;border-radius:11px;font:600 13px/1 'Inter',sans-serif;cursor:pointer}
+  .btn-o{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:10px;font:600 12px/1 'Inter',sans-serif;cursor:pointer}
   .btn-ok{background:#059669;color:#fff;border:0;padding:6px 10px;border-radius:8px;font:600 12px/1 'Inter',sans-serif;cursor:pointer}
   .btn-no{background:#dc2626;color:#fff;border:0;padding:6px 10px;border-radius:8px;font:600 12px/1 'Inter',sans-serif;cursor:pointer}
-  .inp{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:400 13px/1.3 'Inter',sans-serif;background:#fff}
+  .inp{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:400 13.5px/1.3 'Inter',sans-serif;background:#fff}
   .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
   .b-pend{background:#fef3c7;color:#92400e}.b-ok{background:#d1fae5;color:#065f46}.b-no{background:#fee2e2;color:#991b1b}
   .row-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px}
+  .login-gate{max-width:420px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:10px;box-shadow:0 20px 50px rgba(79,70,229,0.14)}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<div class="login-gate" id="loginGate">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span class="spark" style="font-size:22px;">✦</span>
+    <h2 style="margin:0;font-size:19px;">AwaazLab Admin Login</h2>
+  </div>
+  <div style="font-size:12.5px;color:var(--mute);" id="gateMsg">Sign in with your Admin Google account or Email &amp; Password.</div>
+  <button type="button" class="btn" id="loginBtn">G Sign in with Google</button>
+  <div style="text-align:center;font-size:11.5px;color:var(--mute);">— OR Email &amp; Password —</div>
+  <input class="inp" id="aEmail" type="email" placeholder="Admin Email (prathmeshchindhe2008@gmail.com)">
+  <input class="inp" id="aPass" type="password" placeholder="Password">
+  <button type="button" class="btn" id="emailLoginBtn">Sign In</button>
+  <div style="display:flex;justify-content:space-between;gap:8px;">
+    <a href="/" class="btn-o" style="text-decoration:none;">← Back to Studio</a>
+    <button type="button" class="btn-o" id="switchAccBtn" style="display:none;color:#dc2626;">Sign Out / Switch</button>
+  </div>
+</div>
+
+<div class="wrap" id="adminShell" style="display:none;">
   <div class="bar">
     <div style="display:flex;align-items:center;gap:10px;">
       <span class="spark" style="font-size:20px;">✦</span>
-      <div><strong style="font-size:16px;">AwaazLab Aurora Admin</strong><div style="font-size:11.5px;color:var(--mute);" id="adminEmail">Checking session...</div></div>
+      <div><strong style="font-size:16px;">AwaazLab Aurora Admin</strong><div style="font-size:11.5px;color:var(--mute);" id="adminEmail">Verified Admin</div></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
       <a href="/" class="btn-o" style="text-decoration:none;">Studio</a>
-      <button type="button" class="btn" id="loginBtn">Sign in with Google</button>
+      <button type="button" class="btn-o" style="color:#dc2626;" id="logoutBtn">Log Out</button>
     </div>
   </div>
 
@@ -142,6 +161,9 @@ async function loadAll() {
       api("/api/admin/payouts"),
       fetch("/api/public-settings").then(r => r.json())
     ]);
+    document.getElementById("loginGate").style.display = "none";
+    document.getElementById("adminShell").style.display = "grid";
+
     liveSettings = pub.settings || {};
     const users = an.users || [];
     const payouts = po.payouts || [];
@@ -155,10 +177,7 @@ async function loadAll() {
 
     document.getElementById("uBody").innerHTML = users.map(u => `
       <tr>
-        <td>${u.email || u.user_id}</td>
-        <td><strong>${u.plan || "free"}</strong></td>
-        <td>${u.chars_used || 0}</td>
-        <td>${u.is_blocked ? "Blocked" : "Active"}</td>
+        <td>${u.email || u.user_id}</td><td><strong>${u.plan || "free"}</strong></td><td>${u.chars_used || 0}</td><td>${u.is_blocked ? "Blocked" : "Active"}</td>
         <td style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn-o" onclick="patchUser('${u.user_id}',{plan:'pro'})">Make Pro</button>
           <button class="btn-o" onclick="patchUser('${u.user_id}',{chars_used:0})">Reset Quota</button>
@@ -177,57 +196,33 @@ async function loadAll() {
       const d = p.details || {};
       const det = p.method === "bank" ? `Bank: ${d.bank_holder || ""} | A/C ${d.bank_account || ""} | ${d.bank_ifsc || ""}` : `UPI: ${d.upi_id || ""}`;
       const cls = p.status === "approved" ? "b-ok" : p.status === "rejected" ? "b-no" : "b-pend";
-      return `<tr>
-        <td>${p.email}<br><small>${p.id}</small></td>
-        <td><strong>₹${p.amount_inr}</strong></td>
-        <td>${det}</td>
-        <td><span class="badge ${cls}">${p.status}</span></td>
-        <td style="display:flex;gap:6px;">
-          ${p.status === "pending" ? `<button class="btn-ok" onclick="decidePayout('${p.id}','approved')">Verify &amp; Approve</button><button class="btn-no" onclick="decidePayout('${p.id}','rejected')">Reject</button>` : (p.admin_note || "Done")}
-        </td>
-      </tr>`;
+      return `<tr><td>${p.email}<br><small>${p.id}</small></td><td><strong>₹${p.amount_inr}</strong></td><td>${det}</td><td><span class="badge ${cls}">${p.status}</span></td><td style="display:flex;gap:6px;">${p.status === "pending" ? `<button class="btn-ok" onclick="decidePayout('${p.id}','approved')">Verify &amp; Approve</button><button class="btn-no" onclick="decidePayout('${p.id}','rejected')">Reject</button>` : (p.admin_note || "Done")}</td></tr>`;
     }).join("") : `<tr><td colspan="5">No withdrawal requests yet.</td></tr>`;
 
     const pv = liveSettings.puranverse || {};
     document.getElementById("pvCourse").value = pv.coursePrice || 399;
     document.getElementById("pvSade").value = pv.sadeSatiPrice || 21;
     document.getElementById("pvKundali").value = pv.kundaliPrice || 101;
-    document.getElementById("pvBody").innerHTML = pvOrders.length ? pvOrders.map(o => `
-      <tr><td>${o.email}</td><td>${o.item_type}</td><td>₹${o.amount_inr}</td><td>${o.email_sent ? "Yes ✓" : "Download Only"}</td><td>${String(o.created_at || "").slice(0,10)}</td></tr>
-    `).join("") : `<tr><td colspan="5">No Puran Verse orders yet.</td></tr>`;
+    document.getElementById("pvBody").innerHTML = pvOrders.length ? pvOrders.map(o => `<tr><td>${o.email}</td><td>${o.item_type}</td><td>₹${o.amount_inr}</td><td>${o.email_sent ? "Yes ✓" : "Download Only"}</td><td>${String(o.created_at || "").slice(0,10)}</td></tr>`).join("") : `<tr><td colspan="5">No Puran Verse orders yet.</td></tr>`;
 
     document.getElementById("cHero").value = liveSettings.hero_title || "";
     document.getElementById("cSub").value = liveSettings.hero_subtitle || "";
     document.getElementById("cFoot").value = liveSettings.footer || "";
   } catch (e) {
-    document.getElementById("adminEmail").textContent = e.message;
+    document.getElementById("gateMsg").textContent = e.message + " — Please sign in with Admin account.";
+    document.getElementById("switchAccBtn").style.display = "inline-block";
   }
 }
 
-window.patchUser = async (id, patch) => {
-  await api("/api/admin/users/" + id, { method: "PATCH", body: JSON.stringify(patch) });
-  loadAll();
-};
-window.verifyCreator = async (uid, status) => {
-  await api(`/api/admin/creators/${uid}/verify`, { method: "POST", body: JSON.stringify({ status }) });
-  loadAll();
-};
-window.decidePayout = async (id, status) => {
-  await api(`/api/admin/payouts/${id}/decide`, { method: "POST", body: JSON.stringify({ status }) });
-  loadAll();
-};
+window.patchUser = async (id, patch) => { await api("/api/admin/users/" + id, { method: "PATCH", body: JSON.stringify(patch) }); loadAll(); };
+window.verifyCreator = async (uid, status) => { await api(`/api/admin/creators/${uid}/verify`, { method: "POST", body: JSON.stringify({ status }) }); loadAll(); };
+window.decidePayout = async (id, status) => { await api(`/api/admin/payouts/${id}/decide`, { method: "POST", body: JSON.stringify({ status }) }); loadAll(); };
 
 document.getElementById("savePvBtn").onclick = async () => {
-  liveSettings.puranverse = {
-    coursePrice: Number(document.getElementById("pvCourse").value || 399),
-    courseMrp: 999,
-    sadeSatiPrice: Number(document.getElementById("pvSade").value || 21),
-    kundaliPrice: Number(document.getElementById("pvKundali").value || 101)
-  };
+  liveSettings.puranverse = { coursePrice: Number(document.getElementById("pvCourse").value || 399), courseMrp: 999, sadeSatiPrice: Number(document.getElementById("pvSade").value || 21), kundaliPrice: Number(document.getElementById("pvKundali").value || 101) };
   await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(liveSettings) });
   alert("Puran Verse prices saved!");
 };
-
 document.getElementById("saveCmsBtn").onclick = async () => {
   liveSettings.hero_title = document.getElementById("cHero").value;
   liveSettings.hero_subtitle = document.getElementById("cSub").value;
@@ -235,19 +230,15 @@ document.getElementById("saveCmsBtn").onclick = async () => {
   await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(liveSettings) });
   alert("Site settings saved!");
 };
-
 document.getElementById("zSend").onclick = async () => {
-  const cmd = document.getElementById("zCmd").value.trim();
-  if (!cmd) return;
+  const cmd = document.getElementById("zCmd").value.trim(); if (!cmd) return;
   document.getElementById("zOut").textContent = "Zara thinking...";
-  try {
-    const r = await api("/api/admin/ai-copilot", { method: "POST", body: JSON.stringify({ command: cmd }) });
-    document.getElementById("zOut").textContent = r.reply;
-    if (r.updated) loadAll();
-  } catch (e) {
-    document.getElementById("zOut").textContent = e.message;
-  }
+  try { const r = await api("/api/admin/ai-copilot", { method: "POST", body: JSON.stringify({ command: cmd }) }); document.getElementById("zOut").textContent = r.reply; if (r.updated) loadAll(); } catch (e) { document.getElementById("zOut").textContent = e.message; }
 };
+
+async function signOutAdmin() { if (sb) await sb.auth.signOut(); location.reload(); }
+document.getElementById("logoutBtn").onclick = signOutAdmin;
+document.getElementById("switchAccBtn").onclick = signOutAdmin;
 
 (async function init() {
   const pub = await fetch("/api/public-settings").then(r => r.json());
@@ -255,8 +246,17 @@ document.getElementById("zSend").onclick = async () => {
     sb = window.supabase.createClient(pub.supabaseUrl, pub.supabaseAnonKey);
     const { data } = await sb.auth.getSession();
     token = data?.session?.access_token || "";
-    document.getElementById("adminEmail").textContent = data?.session?.user?.email || "Not signed in";
+    const email = data?.session?.user?.email || "";
+    if (email) {
+      document.getElementById("adminEmail").textContent = email;
+      document.getElementById("gateMsg").textContent = `Signed in as ${email}. Verifying admin access...`;
+      document.getElementById("switchAccBtn").style.display = "inline-block";
+    }
     document.getElementById("loginBtn").onclick = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/admin" } });
+    document.getElementById("emailLoginBtn").onclick = async () => {
+      const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("aEmail").value.trim(), password: document.getElementById("aPass").value });
+      if (error) document.getElementById("gateMsg").textContent = error.message; else location.reload();
+    };
     if (token) loadAll();
   }
 })();
