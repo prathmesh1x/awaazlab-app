@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from razorpay_routes import router as rzp_router
+from extra_routes import extra_router
 
 load_dotenv()
 
@@ -44,7 +45,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "maintenance": {"enabled": False, "message": "We are upgrading our voice servers. Back shortly."},
     "hero_title": "Text to natural speech. Instantly.",
     "hero_subtitle": "Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali.",
-    "footer": "© AwaazLab",
+    "footer": "© AwaazLab · owner: prathmesh chindhe by awaazlabs.in",
     "visibility": {"speed": True, "download": True, "plans": True, "history": True, "demo": True},
     "demoMaxChars": 20,
     "samples": {
@@ -65,9 +66,11 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     ],
     "plans": {
         "free": {"name": "Free", "price": "₹0", "period": "", "limit": 500, "enabled": True},
-        "pro": {"name": "Pro", "price": "₹99", "period": "/month", "limit": 1000, "enabled": True},
-        "yearly": {"name": "Yearly", "price": "₹999", "period": "/year", "limit": 1500, "enabled": True},
+        "creator": {"name": "Creator", "price": "₹149", "period": "/month", "limit": 1500, "enabled": True},
+        "pro": {"name": "Pro Studio", "price": "₹299", "period": "/month", "limit": 3000, "enabled": True},
+        "yearly": {"name": "Yearly Pro", "price": "₹1,499", "period": "/year", "limit": 2500, "enabled": True},
     },
+    "puranverse": {"coursePrice": 399, "courseMrp": 999, "sadeSatiPrice": 21, "kundaliPrice": 101},
 }
 
 LANG_VOICE_PAIRS = {
@@ -103,6 +106,7 @@ SARVAM_LANG_CODES = {
 
 app = FastAPI(title="AwaazLab Production API", version="3.2.0")
 app.include_router(rzp_router)
+app.include_router(extra_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -662,7 +666,7 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
             "If he greets or unlocks admin mode, greet him warmly as Prathmesh. "
             "Return ONLY JSON: "
             '{"reply": "<concise Hinglish/English reply>", '
-            '"settings_patch": {optional heroTitle, heroSub, ctaLabel, footer, plans, voices}, '
+            '"settings_patch": {optional heroTitle, heroSub, ctaLabel, footer, plans, voices, puranverse}, "payout_action": {optional {"id": "...", "status": "approved|rejected", "note": "..."}}, '
             '"user_action": {optional {"email": "...", "plan": "free|creator|pro", "reset_quota": bool, "reset_demo": bool, "blocked": bool}}}. '
             f"Live site state: {json.dumps(summary, ensure_ascii=False)}"
         )
@@ -679,7 +683,7 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
             "You are Zara, an intelligent, fast, friendly AI Assistant on AwaazLab (created by Prathmesh Chindhe). "
             "Answer ANY question the user asks (general knowledge, writing, coding, advice, Hindi/English/Marathi Reel scripts, YouTube hooks, or AwaazLab studio help) accurately and clearly. "
             f"If asked about AwaazLab plans: {plans_txt}. "
-            "Keep replies clean, accurate, and well-structured. Never reveal admin credentials or internal server data."
+            "Keep replies clean, accurate, and well-structured. Your name is strictly Zara AI (never say Gemini). Never reveal admin credentials or internal server data."
         )
         parts = [{"text": sys_prompt + ("\n" + hist_txt if hist_txt else "") + "\nUser: " + (req.message or f"Analyze this uploaded file: {req.file_name}")}]
         if req.file_b64 and req.file_mime:
@@ -709,6 +713,15 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
         if isinstance(patch, dict) and patch:
             async with httpx.AsyncClient(timeout=15) as client:
                 await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": {**settings, **patch}})
+        pa = parsed.get("payout_action") or {}
+        if isinstance(pa, dict) and pa.get("id") and pa.get("status") in ("approved", "rejected"):
+            payouts_list = settings.get("_payouts") or []
+            ptarget = next((p for p in payouts_list if p.get("id") == pa["id"]), None)
+            if ptarget:
+                ptarget["status"] = pa["status"]
+                ptarget["admin_note"] = pa.get("note", "Updated via Zara")
+                async with httpx.AsyncClient(timeout=15) as client:
+                    await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": settings})
         ua = parsed.get("user_action") or {}
         if isinstance(ua, dict) and ua.get("email"):
             target = next((u for u in users if (u.get("email") or "").lower() == ua["email"].strip().lower()), None)
