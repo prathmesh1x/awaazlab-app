@@ -847,13 +847,13 @@ async def zara_speak(req: ZaraSpeakRequest):
         raise HTTPException(503, f"Voice unavailable: {e}")
 
 
-@app.get("/robots.txt")
+@app.api_route("/robots.txt", methods=["GET", "HEAD"])
 async def robots_txt():
     body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://awaazlabs.in/sitemap.xml\n"
     return Response(content=body, media_type="text/plain")
 
 
-@app.get("/sitemap.xml")
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"])
 async def sitemap_xml():
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -868,7 +868,7 @@ async def health():
     return {"status": "ok"}
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 async def serve_index():
     return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
@@ -878,7 +878,7 @@ async def serve_admin():
     return FileResponse(STATIC_DIR / "admin.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
-@app.get("/zara")
+@app.api_route("/zara", methods=["GET", "HEAD"])
 async def serve_zara():
     return FileResponse(STATIC_DIR / "zara.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
