@@ -439,7 +439,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-let sb = null, token = "", userEmail = "", settings = {}, astroMode = "sade_sati", lastAstroMeta = {};
+let sb = null, token = "", userEmail = "", userPlan = "free", settings = {}, astroMode = "sade_sati", lastAstroMeta = {};
 let selectedVoice = "Rohan", selectedAspect = "9:16";
 let voiceHist = JSON.parse(localStorage.getItem("al_vhist") || "[]");
 
@@ -581,7 +581,8 @@ renderVoiceHist();
       if (u) {
         const used = Number(u.chars_used ?? u.charsUsed ?? 0);
         const lim = Number(u.limit ?? 500);
-        document.getElementById("dProfPlan").textContent = `Plan: ${u.plan || "free"}`;
+        userPlan = u.plan || "free";
+        document.getElementById("dProfPlan").textContent = `Plan: ${userPlan}`;
         document.getElementById("quotaLbl").textContent = `Plan: ${u.plan || "free"} · ${used} / ${lim} chars`;
         document.getElementById("quotaBar").style.width = Math.min(100, Math.round((used / Math.max(1, lim)) * 100)) + "%";
       }
@@ -603,7 +604,7 @@ const demoCache = {};
 async function playVoiceClip(text, char) {
   let url = demoCache[char];
   if (!url) {
-    const blob = await api("/api/zara/speak", { method: "POST", body: JSON.stringify({ text }) });
+    const blob = await api("/api/zara/speak", { method: "POST", body: JSON.stringify({ text, char: char.split(" ")[0] }) });
     url = URL.createObjectURL(blob);
     demoCache[char] = url;
   }
@@ -624,8 +625,10 @@ document.getElementById("genVoiceBtn").onclick = async () => {
   if (!text) { err.textContent = "Please enter some text."; return; }
   btn.disabled = true; anim.classList.add("show");
   try {
-    const ep = token ? "/tts" : "/api/demo-tts";
-    const blob = await api(ep, { method: "POST", body: JSON.stringify({ text: token ? text : text.slice(0, 20), lang: document.getElementById("vLang").value, char: selectedVoice, speed: 0 }) });
+    const isPaidVoice = ["Kabir", "Ananya", "Meera"].includes(selectedVoice);
+    const ep = (isPaidVoice && userPlan === "free") ? "/api/demo-tts" : "/tts";
+    if (!token) { document.getElementById("loginModal").classList.add("open"); return; }
+    const blob = await api(ep, { method: "POST", body: JSON.stringify({ text: ep === "/api/demo-tts" ? text.slice(0, 100) : text, lang: document.getElementById("vLang").value, char: selectedVoice, speed: 0 }) });
     const url = URL.createObjectURL(blob);
     document.getElementById("vAudio").src = url;
     document.getElementById("vDl").href = url;
