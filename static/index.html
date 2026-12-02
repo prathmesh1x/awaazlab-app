@@ -491,7 +491,7 @@ async function api(url, opts = {}) {
     if (!r.ok) throw new Error(Array.isArray(j.detail) ? j.detail.map(x => x.msg).join(", ") : (j.detail || "Error"));
     return j;
   }
-  if (!r.ok) throw new Error("Request failed");
+  if (!r.ok) { const txt = await r.text().catch(() => ""); throw new Error(txt ? txt.slice(0, 120) : `HTTP ${r.status}`); }
   return r.blob();
 }
 
