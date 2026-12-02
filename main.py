@@ -283,7 +283,10 @@ async def synthesize_edge(text: str, lang: str, char: str, speed: int, settings:
     voice_id = female_v if char in FEMALE_VOICES else male_v
     base_pitch, base_rate = CHAR_EDGE_TUNING.get(char, (0, 0))
     v_obj = next((v for v in settings.get("voices", []) if v.get("name") == char), None)
-    pitch_hz = int(v_obj.get("pitch", base_pitch)) if v_obj and v_obj.get("pitch") not in (None, 0) else base_pitch
+    try:
+        pitch_hz = int(str(v_obj.get("pitch", base_pitch)).replace("Hz", "").strip()) if v_obj and v_obj.get("pitch") not in (None, 0, "") else base_pitch
+    except Exception:
+        pitch_hz = base_pitch
     final_rate = max(-40, min(40, int(speed) + base_rate))
     buf = io.BytesIO()
     communicate = edge_tts.Communicate(text=text, voice=voice_id, rate=f"{final_rate:+d}%", pitch=f"{pitch_hz:+d}Hz")
@@ -831,8 +834,14 @@ async def zara_speak(req: ZaraSpeakRequest):
                 return StreamingResponse(io.BytesIO(audio), media_type="audio/wav")
             except Exception:
                 pass
-        audio = await synthesize_edge(clean, req.lang, req.char, 2, settings)
-        return StreamingResponse(io.BytesIO(audio), media_type="audio/mpeg")
+        try:
+            audio = await synthesize_edge(clean, req.lang, req.char, 2, settings)
+            return StreamingResponse(io.BytesIO(audio), media_type="audio/mpeg")
+        except Exception:
+            if SARVAM_API_KEY:
+                audio = await synthesize_sarvam(clean[:200], req.lang, req.char, 0)
+                return StreamingResponse(io.BytesIO(audio), media_type="audio/wav")
+            raise
     except Exception as e:
         raise HTTPException(503, f"Voice unavailable: {e}")
 
@@ -1094,15 +1103,18 @@ async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)
     row = await get_or_init_usage(user["id"])
     if row.get("is_blocked"):
         raise HTTPException(status_code=403, detail="Account blocked by admin")
-    plan = row.get("plan", "free")
+    plan = row.get("plan") or "free"
 
     # Enforce pro_only voice lock on backend
-    v_obj = next((v for v in settings.get("voices", []) if v.get("name") == req.char), None)
+    voices_list = settings.get("voices") if isinstance(settings.get("voices"), list) else []
+    v_obj = next((v for v in voices_list if isinstance(v, dict) and v.get("name") == req.char), None)
     if plan == "free" and v_obj and v_obj.get("pro_only"):
         raise HTTPException(status_code=403, detail=f"{req.char} is a Pro voice. Please upgrade your plan to unlock it.")
 
-    limit = settings["plans"].get(plan, {}).get("limit", 500)
-    used = row.get("chars_used", 0)
+    raw_plans = settings.get("plans") or {}
+    plan_cfg = raw_plans.get(plan, {}) if isinstance(raw_plans, dict) else {}
+    limit = int((plan_cfg.get("limit") if isinstance(plan_cfg, dict) else None) or 500)
+    used = int(row.get("chars_used") or 0)
     if used + len(text) > limit:
         raise HTTPException(status_code=429, detail=f"Daily limit reached ({used}/{limit} chars).")
 
@@ -1125,7 +1137,14 @@ async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)
         try:
             audio_bytes = await synthesize_edge(text, req.lang, req.char, req.speed, settings)
         except Exception as exc:
-            raise HTTPException(status_code=502, detail=f"TTS synthesis failed: {exc}") from exc
+            if SARVAM_API_KEY:
+                try:
+                    audio_bytes = await synthesize_sarvam(text[:500], req.lang, req.char, req.speed)
+                    media_type = "audio/wav"
+                except Exception as s_exc:
+                    raise HTTPException(status_code=502, detail=f"TTS failed: {exc} | {s_exc}") from s_exc
+            else:
+                raise HTTPException(status_code=502, detail=f"TTS synthesis failed: {exc}") from exc
 
     async with httpx.AsyncClient(timeout=8.0) as client:
         await client.patch(
