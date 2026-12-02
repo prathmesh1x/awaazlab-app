@@ -108,9 +108,9 @@
   .modal-bg.open{display:flex}
   .modal{background:#fff;border-radius:22px;max-width:560px;width:100%;max-height:88dvh;overflow-y:auto;padding:18px;box-shadow:0 24px 60px rgba(15,23,42,0.24)}
 
-  .zara-dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;transition:opacity .2s,transform .2s}
-  .zara-dock.hide{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
-  .zara-orb{display:flex;align-items:center;gap:8px;border:0;background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);color:#fff;padding:12px 22px;border-radius:999px;font:700 14px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 12px 30px rgba(79,70,229,0.38)}
+  .zara-dock{position:fixed;right:14px;bottom:14px;z-index:30;transition:opacity .2s,transform .2s}
+  .zara-dock.hide{opacity:0;pointer-events:none;transform:translateY(20px)}
+  .zara-orb{display:flex;align-items:center;gap:6px;border:0;background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);color:#fff;padding:10px 16px;border-radius:999px;font:700 13px/1 'Inter',sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 10px 26px rgba(79,70,229,0.38)}
   .foot{text-align:center;font-size:11.5px;color:var(--mute);margin-top:4px}
   .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:600;display:none;z-index:80}
 </style>
@@ -579,7 +579,7 @@ renderVoiceHist();
       document.getElementById("dSignOut").style.display = "flex";
       const u = await api("/api/me").catch(() => null);
       if (u) {
-        const used = Number(u.chars_used ?? u.charsUsed ?? 0);
+        const used = Number(u.used ?? u.chars_used ?? u.charsUsed ?? 0);
         const lim = Number(u.limit ?? 500);
         userPlan = u.plan || "free";
         document.getElementById("dProfPlan").textContent = `Plan: ${userPlan}`;
@@ -630,9 +630,12 @@ document.getElementById("genVoiceBtn").onclick = async () => {
     if (!token) { document.getElementById("loginModal").classList.add("open"); return; }
     const blob = await api(ep, { method: "POST", body: JSON.stringify({ text: ep === "/api/demo-tts" ? text.slice(0, 100) : text, lang: document.getElementById("vLang").value, char: selectedVoice, speed: 0 }) });
     const url = URL.createObjectURL(blob);
-    document.getElementById("vAudio").src = url;
+    const va = document.getElementById("vAudio");
+    va.src = url;
     document.getElementById("vDl").href = url;
     document.getElementById("vOut").style.display = "block";
+    va.play().catch(() => {});
+    document.getElementById("vOut").scrollIntoView({ behavior: "smooth", block: "nearest" });
     voiceHist.unshift({ char: selectedVoice, preview: text.slice(0, 26), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
     voiceHist = voiceHist.slice(0, 5);
     localStorage.setItem("al_vhist", JSON.stringify(voiceHist));
