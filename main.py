@@ -48,7 +48,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "hero_subtitle": "Natural AI voices across Hindi, English, Marathi, Gujarati, Tamil, and Bengali.",
     "footer": "© AwaazLab · owner: prathmesh chindhe by awaazlabs.in",
     "visibility": {"speed": True, "download": True, "plans": True, "history": True, "demo": True},
-    "demoMaxChars": 20,
+    "demoMaxChars": 100,
     "samples": {
         "hi": "नमस्ते! यह AwaazLab की आवाज़ है।",
         "en": "Hello! This is the AwaazLab voice.",
@@ -138,7 +138,7 @@ class TTSRequest(BaseModel):
 
 
 class DemoTTSRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=25)
+    text: str = Field(..., min_length=1, max_length=100)
     lang: Literal["hi", "en", "mr", "gu", "ta", "bn"] = "hi"
     char: str = "Meera"
 
@@ -268,13 +268,25 @@ async def synthesize_sarvam(text: str, lang: str, char: str, speed: int = 0) -> 
     return base64.b64decode(audios[0])
 
 
+CHAR_EDGE_TUNING = {
+    "Arjun": (-18, -6),
+    "Rohan": (0, 0),
+    "Kabir": (14, 10),
+    "Priya": (8, 3),
+    "Ananya": (20, 12),
+    "Meera": (-10, -8),
+}
+
+
 async def synthesize_edge(text: str, lang: str, char: str, speed: int, settings: dict) -> bytes:
     male_v, female_v = LANG_VOICE_PAIRS.get(lang, LANG_VOICE_PAIRS["hi"])
     voice_id = female_v if char in FEMALE_VOICES else male_v
+    base_pitch, base_rate = CHAR_EDGE_TUNING.get(char, (0, 0))
     v_obj = next((v for v in settings.get("voices", []) if v.get("name") == char), None)
-    pitch_hz = int(v_obj.get("pitch", 0)) if v_obj else 0
+    pitch_hz = int(v_obj.get("pitch", base_pitch)) if v_obj and v_obj.get("pitch") not in (None, 0) else base_pitch
+    final_rate = max(-40, min(40, int(speed) + base_rate))
     buf = io.BytesIO()
-    communicate = edge_tts.Communicate(text=text, voice=voice_id, rate=f"{speed:+d}%", pitch=f"{pitch_hz:+d}Hz")
+    communicate = edge_tts.Communicate(text=text, voice=voice_id, rate=f"{final_rate:+d}%", pitch=f"{pitch_hz:+d}Hz")
     async for chunk in communicate.stream():
         if chunk["type"] == "audio":
             buf.write(chunk["data"])
@@ -569,6 +581,82 @@ async def call_free_text_ai(prompt_text: str, json_mode: bool = False, parts_ext
     return "", ""
 
 
+
+def _extract_json_obj(raw_txt: str) -> dict[str, Any]:
+    s = (raw_txt or "").strip()
+    if s.startswith("```"):
+        s = s.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+    try:
+        obj = json.loads(s)
+        if isinstance(obj, dict):
+            return obj
+    except Exception:
+        pass
+    import re as _re
+    m = _re.search(r"\{[\s\S]*\}", s)
+    if m:
+        try:
+            obj = json.loads(m.group(0))
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            pass
+    return {"reply": s[:500]}
+
+
+async def _execute_zara_admin_actions(parsed: dict[str, Any], settings: dict[str, Any], users: list[dict[str, Any]]) -> bool:
+    updated = False
+    zcfg = parsed.get("zara_cfg") or {}
+    if isinstance(zcfg, dict) and zcfg:
+        cur_z = settings.get("_zara_cfg") or {"active_mins": 60, "lock_hours": 5, "login_required": True}
+        cur_z.update(zcfg)
+        settings["_zara_cfg"] = cur_z
+        updated = True
+
+    unlock_email = (parsed.get("zara_unlock_email") or "").strip().lower()
+    if unlock_email:
+        timers = settings.get("_zara_timers") or {}
+        for k, v in timers.items():
+            if (v.get("email") or "").lower() == unlock_email:
+                v["window_start"] = datetime.now(timezone.utc).isoformat()
+                v["lock_until"] = None
+                updated = True
+
+    pa = parsed.get("payout_action") or {}
+    if isinstance(pa, dict) and pa.get("id") and pa.get("status") in ("approved", "rejected"):
+        pt = next((p for p in (settings.get("_payouts") or []) if p.get("id") == pa["id"]), None)
+        if pt:
+            pt["status"] = pa["status"]
+            pt["admin_note"] = pa.get("note", "Updated via Zara Admin")
+            updated = True
+
+    patch = parsed.get("settings_patch") or {}
+    if isinstance(patch, dict) and patch:
+        for k, v in patch.items():
+            if not str(k).startswith("_"):
+                settings[k] = v
+        updated = True
+
+    if updated:
+        async with httpx.AsyncClient(timeout=15) as client:
+            await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": settings})
+
+    ua = parsed.get("user_action") or {}
+    if isinstance(ua, dict) and ua.get("email"):
+        target = next((u for u in users if (u.get("email") or "").lower() == ua["email"].strip().lower()), None)
+        if target:
+            u_patch: dict[str, Any] = {}
+            if ua.get("plan"): u_patch["plan"] = ua["plan"]
+            if ua.get("reset_quota"): u_patch["chars_used"] = 0
+            if ua.get("reset_demo"): u_patch["demo_used"] = False
+            if "blocked" in ua and ua["blocked"] is not None: u_patch["is_blocked"] = bool(ua["blocked"])
+            if u_patch:
+                async with httpx.AsyncClient(timeout=15) as client:
+                    await client.patch(f"{SUPABASE_URL}/rest/v1/user_usage?user_id=eq.{target['user_id']}", headers=sb_headers(), json=u_patch)
+                updated = True
+    return updated
+
+
 class AICopilotRequest(BaseModel):
     command: str = Field(..., min_length=1, max_length=1500)
     history: list[dict[str, str]] = []
@@ -624,62 +712,8 @@ async def admin_ai_copilot(req: AICopilotRequest, user=Depends(require_admin)):
     raw_txt, _used = await call_free_text_ai(full_cop_prompt, json_mode=True)
     if not raw_txt:
         raise HTTPException(502, "Zara thodi busy hai (Gemini/Groq/Cloudflare), dubara try karein.")
-    try:
-        if raw_txt.startswith("```"):
-            raw_txt = raw_txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-        parsed = json.loads(raw_txt)
-    except Exception:
-        parsed = {"reply": raw_txt[:400]}
-    updated = False
-
-    zcfg = parsed.get("zara_cfg") or {}
-    if isinstance(zcfg, dict) and zcfg:
-        cur_z = settings.get("_zara_cfg") or {"active_mins": 60, "lock_hours": 5, "login_required": True}
-        cur_z.update(zcfg)
-        settings["_zara_cfg"] = cur_z
-        async with httpx.AsyncClient(timeout=15) as client:
-            await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": settings})
-        updated = True
-
-    pa = parsed.get("payout_action") or {}
-    if isinstance(pa, dict) and pa.get("id") and pa.get("status") in ("approved", "rejected"):
-        pt = next((p for p in (settings.get("_payouts") or []) if p.get("id") == pa["id"]), None)
-        if pt:
-            pt["status"] = pa["status"]
-            pt["admin_note"] = pa.get("note", "Updated via Zara Admin")
-            async with httpx.AsyncClient(timeout=15) as client:
-                await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": settings})
-            updated = True
-
-    patch = parsed.get("settings_patch") or {}
-    if isinstance(patch, dict) and patch:
-        merged = {**settings, **patch}
-        async with httpx.AsyncClient(timeout=15) as client:
-            await client.patch(
-                f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1",
-                headers=sb_headers(),
-                json={"data": merged},
-            )
-        updated = True
-
-    ua = parsed.get("user_action") or {}
-    if isinstance(ua, dict) and ua.get("email"):
-        target = next((u for u in users if (u.get("email") or "").lower() == ua["email"].strip().lower()), None)
-        if target:
-            u_patch = {}
-            if ua.get("plan"): u_patch["plan"] = ua["plan"]
-            if ua.get("reset_quota"): u_patch["chars_used"] = 0
-            if ua.get("reset_demo"): u_patch["demo_used"] = False
-            if "blocked" in ua and ua["blocked"] is not None: u_patch["blocked"] = bool(ua["blocked"])
-            if u_patch:
-                async with httpx.AsyncClient(timeout=15) as client:
-                    await client.patch(
-                        f"{SUPABASE_URL}/rest/v1/user_usage?user_id=eq.{target['user_id']}",
-                        headers=sb_headers(),
-                        json=u_patch,
-                    )
-                updated = True
-
+    parsed = _extract_json_obj(raw_txt)
+    updated = await _execute_zara_admin_actions(parsed, settings, users)
     return {"reply": parsed.get("reply", "Zara: Done!"), "updated": updated}
 
 
@@ -768,37 +802,8 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
     if not raw_txt:
         raise HTTPException(502, "Zara thodi busy hai, please dubara try karein.")
     if unlocked:
-        try:
-            if raw_txt.startswith("```"):
-                raw_txt = raw_txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-            parsed = json.loads(raw_txt)
-        except Exception:
-            parsed = {"reply": raw_txt}
-        patch = parsed.get("settings_patch") or {}
-        if isinstance(patch, dict) and patch:
-            async with httpx.AsyncClient(timeout=15) as client:
-                await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": {**settings, **patch}})
-        pa = parsed.get("payout_action") or {}
-        if isinstance(pa, dict) and pa.get("id") and pa.get("status") in ("approved", "rejected"):
-            payouts_list = settings.get("_payouts") or []
-            ptarget = next((p for p in payouts_list if p.get("id") == pa["id"]), None)
-            if ptarget:
-                ptarget["status"] = pa["status"]
-                ptarget["admin_note"] = pa.get("note", "Updated via Zara")
-                async with httpx.AsyncClient(timeout=15) as client:
-                    await client.patch(f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.1", headers=sb_headers(), json={"data": settings})
-        ua = parsed.get("user_action") or {}
-        if isinstance(ua, dict) and ua.get("email"):
-            target = next((u for u in users if (u.get("email") or "").lower() == ua["email"].strip().lower()), None)
-            if target:
-                u_patch = {}
-                if ua.get("plan"): u_patch["plan"] = ua["plan"]
-                if ua.get("reset_quota"): u_patch["chars_used"] = 0
-                if ua.get("reset_demo"): u_patch["demo_used"] = False
-                if "blocked" in ua and ua["blocked"] is not None: u_patch["blocked"] = bool(ua["blocked"])
-                if u_patch:
-                    async with httpx.AsyncClient(timeout=15) as client:
-                        await client.patch(f"{SUPABASE_URL}/rest/v1/user_usage?user_id=eq.{target['user_id']}", headers=sb_headers(), json=u_patch)
+        parsed = _extract_json_obj(raw_txt)
+        await _execute_zara_admin_actions(parsed, settings, users)
         return {"reply": parsed.get("reply", "Done!"), "admin_unlocked": True, "provider_used": used_provider}
 
     return {"reply": raw_txt, "admin_unlocked": False, "provider_used": used_provider}
@@ -809,6 +814,8 @@ async def zara_public_chat(req: ZaraChatRequest, user=Depends(optional_user)):
 
 class ZaraSpeakRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=600)
+    char: str = "Priya"
+    lang: Literal["hi", "en", "mr", "gu", "ta", "bn"] = "hi"
 
 
 @app.post("/api/zara/speak")
@@ -818,7 +825,13 @@ async def zara_speak(req: ZaraSpeakRequest):
         raise HTTPException(400, "Empty text")
     settings = await fetch_live_settings()
     try:
-        audio = await synthesize_edge(clean, "hi", "Priya", 4, settings)
+        if req.char in ("Kabir", "Ananya", "Meera") and SARVAM_API_KEY:
+            try:
+                audio = await synthesize_sarvam(clean[:120], req.lang, req.char, 0)
+                return StreamingResponse(io.BytesIO(audio), media_type="audio/wav")
+            except Exception:
+                pass
+        audio = await synthesize_edge(clean, req.lang, req.char, 2, settings)
         return StreamingResponse(io.BytesIO(audio), media_type="audio/mpeg")
     except Exception as e:
         raise HTTPException(503, f"Voice unavailable: {e}")
@@ -1021,40 +1034,45 @@ async def generate_paid_voice_demo(req: DemoTTSRequest, user: dict = Depends(get
     if settings.get("visibility", {}).get("demo") is False:
         raise HTTPException(status_code=403, detail="Paid voice demo is currently disabled")
 
-    max_demo = int(settings.get("demoMaxChars", 20))
+    max_demo = int(settings.get("demoMaxChars", 100))
     if len(text) > max_demo:
-        raise HTTPException(status_code=400, detail=f"Demo is limited to {max_demo} characters.")
+        raise HTTPException(status_code=400, detail=f"Daily Paid Voice Demo is limited to {max_demo} characters.")
 
     row = await get_or_init_usage(user["id"])
-    if row.get("is_blocked"):
+    if row.get("is_blocked") or row.get("blocked"):
         raise HTTPException(status_code=403, detail="Account blocked by admin")
-    if row.get("demo_used"):
-        raise HTTPException(status_code=403, detail="You already used your 1 free Pro demo on this account. Upgrade to unlock unlimited Pro voices!")
+
+    today_start = datetime.now(timezone.utc).date().isoformat() + "T00:00:00+00:00"
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        chk = await client.get(
+            f"{SUPABASE_URL}/rest/v1/generations",
+            params={"user_id": f"eq.{user['id']}", "voice": "eq.PAID_DEMO", "created_at": f"gte.{today_start}", "select": "id"},
+            headers=sb_headers(),
+        )
+    if chk.status_code == 200 and len(chk.json() or []) >= 1:
+        raise HTTPException(status_code=403, detail="Aaj ka 1 Paid Voice Demo (100 chars) use ho chuka hai. Kal dubara milega ya plan upgrade karein!")
 
     audio_bytes: bytes | None = None
     media_type = "audio/mpeg"
-    if ELEVENLABS_API_KEY:
-        try:
-            audio_bytes = await synthesize_elevenlabs(text, req.char)
-        except Exception:
-            audio_bytes = None
-    elif SARVAM_API_KEY:
+    if SARVAM_API_KEY:
         try:
             audio_bytes = await synthesize_sarvam(text, req.lang, req.char, 0)
             media_type = "audio/wav"
         except Exception:
             audio_bytes = None
-
+    if audio_bytes is None and ELEVENLABS_API_KEY:
+        try:
+            audio_bytes = await synthesize_elevenlabs(text, req.char)
+        except Exception:
+            audio_bytes = None
     if audio_bytes is None:
         audio_bytes = await synthesize_edge(text, req.lang, req.char, 0, settings)
 
-    # Mark demo_used = True for this account permanently (across all characters)
     async with httpx.AsyncClient(timeout=8.0) as client:
-        await client.patch(
-            f"{SUPABASE_URL}/rest/v1/user_usage",
-            params={"user_id": f"eq.{user['id']}"},
+        await client.post(
+            f"{SUPABASE_URL}/rest/v1/generations",
             headers=sb_headers(),
-            json={"demo_used": True},
+            json={"user_id": user["id"], "voice": "PAID_DEMO", "lang": req.lang, "chars": len(text), "preview": text[:60]},
         )
 
     return StreamingResponse(
