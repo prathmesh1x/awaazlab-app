@@ -261,7 +261,7 @@ async def synthesize_sarvam(text: str, lang: str, char: str, speed: int = 0) -> 
             },
         )
     if resp.status_code != 200:
-        raise RuntimeError(f"Sarvam error {resp.status_code}")
+        raise RuntimeError(f"Sarvam error {resp.status_code}: {resp.text[:120]}")
     audios = resp.json().get("audios") or []
     if not audios:
         raise RuntimeError("Empty audio from Sarvam")
@@ -282,7 +282,8 @@ async def synthesize_edge(text: str, lang: str, char: str, speed: int, settings:
     male_v, female_v = LANG_VOICE_PAIRS.get(lang, LANG_VOICE_PAIRS["hi"])
     voice_id = female_v if char in FEMALE_VOICES else male_v
     base_pitch, base_rate = CHAR_EDGE_TUNING.get(char, (0, 0))
-    v_obj = next((v for v in settings.get("voices", []) if v.get("name") == char), None)
+    voices_raw = settings.get("voices") if isinstance(settings.get("voices"), list) else []
+    v_obj = next((v for v in voices_raw if isinstance(v, dict) and v.get("name") == char), None)
     try:
         pitch_hz = int(str(v_obj.get("pitch", base_pitch)).replace("Hz", "").strip()) if v_obj and v_obj.get("pitch") not in (None, 0, "") else base_pitch
     except Exception:
