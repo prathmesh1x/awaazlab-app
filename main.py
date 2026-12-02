@@ -1066,7 +1066,10 @@ async def generate_paid_voice_demo(req: DemoTTSRequest, user: dict = Depends(get
         except Exception:
             audio_bytes = None
     if audio_bytes is None:
-        audio_bytes = await synthesize_edge(text, req.lang, req.char, 0, settings)
+        try:
+            audio_bytes = await synthesize_edge(text, req.lang, req.char, 0, settings)
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Demo voice failed: {exc}") from exc
 
     async with httpx.AsyncClient(timeout=8.0) as client:
         await client.post(
