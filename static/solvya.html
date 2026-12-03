@@ -635,6 +635,12 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 .a hr{border:0;border-top:1px solid var(--gb);margin:10px 0}
 .dock{background:linear-gradient(to top,var(--dk) 78%,transparent)!important}
 
+
+/* Fix lock timer width in Dynamic Island + clean 1-line locked placeholder */
+#isl.isl.has-txt.lock{width:auto!important;min-width:116px;max-width:165px;padding:0 12px!important}
+#isl.isl.lock .isl-bars{display:none!important}
+#isl.isl.lock .isl-lbl{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
+
 </style>
 </head>
 <body>
@@ -663,7 +669,7 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
     <div class="stu-bar"><i id="stuBar" style="width:100%"></i></div>
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mu)">
       <span>20k chars ke baad 3-hr cooldown lock</span>
-      <button id="simUseBtn" style="font-weight:700;color:#4f46e5">🧪 Demo lock</button>
+      
     </div>
   </div>
   <div class="stu-lock" id="stuLock">
@@ -676,12 +682,12 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
       <b style="font-size:14px">🎁 Student Referral (+20,000 Chars)</b>
       <span id="refUserBadge" style="font-size:11.5px;font-weight:700;color:#4f46e5">@guest</span>
     </div>
-    <div style="font-size:12px;color:var(--mu)">Apni link share karo — har friend join hone par <b>+20,000 chars</b> add honge aur lock unlock hoga. <i>(Demo: asli version mein friend ka sign-up server par verify hoga.)</i></div>
+    <div style="font-size:12px;color:var(--mu)">Apni link share karo — har friend join hone par <b>+20,000 chars</b> add honge aur lock unlock hoga.</div>
     <div class="ref-link"><span id="refUrl">…</span><button id="refCopy" style="font-weight:700;color:#4f46e5">Copy</button></div>
     <div class="ref-btns">
       <button class="pri" id="refShare">📤 Share Link</button>
       <button id="refWa">💬 WhatsApp</button>
-      <button id="simRefBtn">🧪 DEMO: Friend Join (+20k)</button>
+      
     </div>
     <div class="ref-stats">
       <div><b id="refCnt">0</b><span style="font-size:11px;color:var(--mu)">Friends Joined</span></div>
@@ -1173,7 +1179,7 @@ function syncStudyCredits(){
   var blockChat=(studyMode && locked);
   $("ta").disabled=blockChat;
   $("sd").disabled=blockChat;
-  $("ta").placeholder=blockChat?"🔒 Locked · friend ko refer karein":"";
+  $("ta").placeholder=blockChat?"🔒 Locked · Refer to unlock":"";
   if(!blockChat && typeof applyLang==="function" && !studyMode){/* normal */}
   else if(studyMode && !blockChat){$("ta").placeholder="Ask Maths, Science, Coding, GK..."}
 
@@ -1220,7 +1226,7 @@ $("sd").addEventListener("click",function(e){
 },true);
 
 // Test 20k lock button
-$("simUseBtn").onclick=function(){
+if($("simUseBtn"))$("simUseBtn").onclick=function(){
   uData.credits=0;
   uData.lockUntil=Date.now()+LOCK_MS;
   saveU();syncStudyCredits();
@@ -1239,7 +1245,7 @@ $("refShare").onclick=function(){
   if(navigator.share){navigator.share({title:"SolvyaOne Study",text:msg,url:url}).catch(function(){})}
   else{navigator.clipboard&&navigator.clipboard.writeText(msg);toast("Share message copied!")}
 };
-$("simRefBtn").onclick=function(){
+if($("simRefBtn"))$("simRefBtn").onclick=function(){
   var names=["rohan_jee","sneha_neet","aman_cs","riya_upsc","kabir_12th"];
   var pick=names[uData.refs.length % names.length];
   uData.refs.unshift({u:pick,t:Date.now()});
@@ -1456,7 +1462,7 @@ if($("stuArr"))$("stuArr").textContent=studyMode?"←":"➜";
 // WhatsApp referral + floating +20k animation
 $("refWa").onclick=function(){var u=$("refUrl").textContent;window.open("https://wa.me/?text="+encodeURIComponent("SolvyaOne Study Mode join karo aur free 20,000 AI study credits pao: "+u),"_blank")};
 function floatTxt(s){var d=document.createElement("div");d.className="fl20";d.textContent=s;document.body.appendChild(d);setTimeout(function(){d.remove()},1200)}
-$("simRefBtn").addEventListener("click",function(){floatTxt("+20,000 🎁")});
+if($("simRefBtn"))$("simRefBtn").addEventListener("click",function(){floatTxt("+20,000 🎁")});
 
 // ===== v3 JS: count-up, ripple, haptics, confetti =====
 function countTo(el,v,max){window._cv=window._cv||{};var _c=window._cv,id=el.id,from=_c[id]==null?v:_c[id],t0=performance.now(),d=600;_c[id]=v;
@@ -1467,7 +1473,7 @@ b.classList.add("rp");var r=b.getBoundingClientRect(),s=document.createElement("
 try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
 function burst(){var cs=["#4f46e5","#ec4899","#06b6d4","#f59e0b","#10b981"];for(var i=0;i<24;i++){var d=document.createElement("i");d.className="cf";var a=Math.random()*Math.PI*2,m=90+Math.random()*130;
 d.style.background=cs[i%5];d.style.setProperty("--dx",Math.cos(a)*m+"px");d.style.setProperty("--dy",(Math.sin(a)*m-40)+"px");d.style.setProperty("--rt",(Math.random()*720-360)+"deg");document.body.appendChild(d);(function(x){setTimeout(function(){x.remove()},1150)})(d)}}
-$("simRefBtn").addEventListener("click",burst);
+if($("simRefBtn"))$("simRefBtn").addEventListener("click",burst);
 
 // ===== v4: Setu / Study modes + iPhone island =====
 var iBusy=false;
