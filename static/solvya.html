@@ -627,6 +627,14 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 .turn.cur{min-height:var(--h,100%)!important;padding-bottom:calc(var(--dh,130px) + 30px)!important}
 
 .a{white-space:pre-wrap}
+
+/* Clean formatted AI responses + frosted dock so text doesn't clash behind credit */
+.a h3,.a h4{margin:10px 0 4px;font-size:16px;font-weight:800;color:var(--tx)}
+.a strong{font-weight:800;color:var(--tx)}
+.a code{background:rgba(79,70,229,.12);padding:2px 6px;border-radius:6px;font-size:13.5px;font-family:ui-monospace,monospace}
+.a hr{border:0;border-top:1px solid var(--gb);margin:10px 0}
+.dock{background:linear-gradient(to top,var(--dk) 78%,transparent)!important}
+
 </style>
 </head>
 <body>
@@ -1736,14 +1744,32 @@ var _m9=msSync;msSync=function(){_m9();mark()};mark();
         uData.refs=data.user.refs||uData.refs;
         saveU();syncStudyCredits();
       }
+      function mdFmt(raw){
+        var s=esc(raw).replace(/&lt;br\s*\/?&gt;/gi,"\n");
+        s=s.replace(/^###\s+(.+)$/gm,"<h4>$1</h4>");
+        s=s.replace(/^##\s+(.+)$/gm,"<h3>$1</h3>");
+        s=s.replace(/^---$/gm,"<hr>");
+        s=s.replace(/^\|[-:\s|]+\|$/gm,"");
+        s=s.replace(/^\|\s*(.+?)\s*\|$/gm,function(_,row){
+          return "• "+row.split(/\s*\|\s*/).join(" — ");
+        });
+        s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+        s=s.replace(/\*(.+?)\*/g,"<em>$1</em>");
+        s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
+        return s.replace(/\n{3,}/g,"\n\n").trim();
+      }
       a.innerHTML="";
       var ws=ans.split(" "),i=0;
-      island(Math.min(4000,ws.length*32+300),"✨ "+(data.model||"Replying"));
+      island(Math.min(4000,ws.length*28+300),"✨ "+(data.model||"Replying"));
       (function nx(){
-        if(i>=ws.length){done(a,match(q));return}
-        var chunk=ws.slice(i,i+3).join(" ");i+=3;
+        if(i>=ws.length){
+          a.innerHTML=mdFmt(ans);
+          done(a,match(q));
+          return;
+        }
+        var chunk=ws.slice(i,i+4).join(" ");i+=4;
         var s=document.createElement("span");s.className="w";s.textContent=chunk+" ";a.appendChild(s);
-        setTimeout(nx,28);
+        setTimeout(nx,24);
       })();
     }catch(err){
       if(err&&err.message)toast('AI: '+err.message);
