@@ -2,7 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e0e7ff">
-<title>SolvyaOne – Admin Demo</title>
+<title>SolvyaOne Admin</title>
+<link rel="manifest" href="/solvya-admin-manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/solvya-icon-192.png">
+<link rel="apple-touch-icon" href="/static/solvya-icon-512.png">
+
 <style>
 :root{--bg:linear-gradient(145deg,#e0e7ff,#fae8ff 50%,#cffafe);--gl:rgba(255,255,255,.62);--bd:rgba(255,255,255,.8);--tx:#1b1740;--mu:#5b5f80;--g:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);--ok:#059669;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:linear-gradient(145deg,#161a3d,#2a1740 50%,#0f2b3a);--gl:rgba(30,32,66,.7);--bd:rgba(255,255,255,.13);--tx:#eef0ff;--mu:#a8aecf;--ok:#34d399;--bad:#f87171}}
@@ -459,5 +463,7 @@ if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcu
   }
 })();
 
+
+if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-admin-sw.js',{scope:'/admin'}).catch(function(){})}
 </script><div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body></html>
