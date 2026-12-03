@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e0e7ff">
-<title>SolvyaOne – Aurora Prism</title>
+<title>SolvyaOne</title>
+<link rel="manifest" href="/solvya-manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/solvya-icon-192.png">
+<link rel="apple-touch-icon" href="/static/solvya-icon-512.png">
+
 <style>
 :root{--ta-min:36px;--ta-max:140px;--dk:rgba(255,255,255,.94);--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,.55);--gb:rgba(255,255,255,.7);--tx:#1b1740;--mu:#5b5f80;--g:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);--ease:cubic-bezier(.22,1,.36,1);box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dk:rgba(30,32,66,.94);color-scheme:dark;--bg:linear-gradient(145deg,#161a3d 0%,#2a1740 50%,#0f2b3a 100%);--glass:rgba(30,32,66,.55);--gb:rgba(255,255,255,.12);--tx:#eef0ff;--mu:#a8aecf}}
@@ -1751,6 +1755,8 @@ var _m9=msSync;msSync=function(){_m9();mark()};mark();
   $("sd").onclick=send;
 })();
 
+
+if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js').catch(function(){})}
 </script>
 </body>
 </html>

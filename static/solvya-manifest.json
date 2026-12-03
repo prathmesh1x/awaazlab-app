@@ -1,0 +1,32 @@
+{
+  "id": "https://solvyaone.awaazlabs.in/?app=solvyaone",
+  "name": "SolvyaOne",
+  "short_name": "SolvyaOne",
+  "description": "Har Digital Problem Ka Simple Solution & Student Study Mode",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e1b4b",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/static/solvya-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/solvya-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/solvya-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
