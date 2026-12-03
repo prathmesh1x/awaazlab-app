@@ -204,21 +204,27 @@ async def _get_user(username: str) -> Optional[Dict[str, Any]]:
     return _MEM_USERS.get(un)
 
 
+_SB_USER_COLS = {"username", "password_hash", "credits", "max_credits", "lock_until", "refs", "referred_by"}
+
 async def _upsert_user(user: Dict[str, Any]) -> Dict[str, Any]:
     un = user["username"].strip().lower()
     _MEM_USERS[un] = user
     if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
         try:
+            payload = {k: v for k, v in user.items() if k in _SB_USER_COLS}
             async with httpx.AsyncClient(timeout=8.0) as client:
                 headers = _sb_headers()
                 headers["Prefer"] = "resolution=merge-duplicates,return=representation"
                 r = await client.post(
-                    f"{SUPABASE_URL}/rest/v1/solvya_users",
+                    f"{SUPABASE_URL}/rest/v1/solvya_users?on_conflict=username",
                     headers=headers,
-                    json=user,
+                    json=payload,
                 )
                 if r.status_code in (200, 201) and r.json():
-                    return r.json()[0]
+                    merged = dict(user)
+                    merged.update(r.json()[0])
+                    _MEM_USERS[un] = merged
+                    return merged
         except Exception:
             pass
     return user
@@ -368,6 +374,7 @@ class AuthReq(BaseModel):
     username: str
     password: str
     ref_by: Optional[str] = None
+    device_id: Optional[str] = None
 
 
 class ForgotReq(BaseModel):
@@ -430,6 +437,38 @@ async def chat_endpoint(req: ChatReq):
     return {"reply": res["reply"], "model": res["model"], "user": user_info}
 
 
+async def _apply_referral_credit(ref_code: str, new_un: str, device_id: str, ip: str) -> None:
+    ref_code = (ref_code or "").strip().lower().lstrip("@")
+    if not ref_code or ref_code == new_un:
+        return
+    ref_u = await _get_user(ref_code)
+    if not ref_u:
+        return
+    st = await _load_state()
+    dev_map = st.get("device_accounts") or {}
+    if device_id and ref_code in (dev_map.get(device_id) or []):
+        return
+    pub = _public_user(ref_u)
+    refs = list(pub["refs"])
+    if any(r.get("u") == new_un for r in refs if isinstance(r, dict)):
+        return
+    now_ms = int(time.time() * 1000)
+    refs.insert(0, {"u": new_un, "t": now_ms})
+    ref_u["refs"] = refs
+    ref_u["credits"] = pub["credits"] + STU_BASE
+    ref_u["max_credits"] = max(pub["max_credits"], ref_u["credits"])
+    ref_u["lock_until"] = 0
+    await _upsert_user(ref_u)
+
+    ref_logs = list(st.get("ref_logs") or [])
+    ref_logs.insert(0, {"u": new_un, "by": ref_code, "t": now_ms, "chars": STU_BASE})
+    st["ref_logs"] = ref_logs[:100]
+    act = list(st.get("act") or [])
+    act.insert(0, {"t": f"🎁 @{new_un} joined via @{ref_code} (+20,000 chars)", "ts": now_ms})
+    st["act"] = act[:10]
+    await _save_state(st)
+
+
 @solvya_router.post("/auth/register")
 async def auth_register(req: AuthReq, request: Request):
     un = "".join(c for c in req.username.strip().lower() if c.isalnum() or c == "_")
@@ -440,8 +479,23 @@ async def auth_register(req: AuthReq, request: Request):
         raise HTTPException(409, "Yeh @username pehle se registered hai. Sign In karein.")
 
     ip = _client_ip(request)
+    dev_id = (req.device_id or "").strip()[:80]
     if _is_temp_email(req.username):
         raise HTTPException(403, "Temporary / disposable email allowed nahi hai.")
+
+    st = await _load_state()
+    dev_map = dict(st.get("device_accounts") or {})
+    if dev_id and len(dev_map.get(dev_id) or []) >= 1:
+        prev_u = dev_map[dev_id][0]
+        raise HTTPException(
+            403,
+            f"Is device par pehle se ek account (@{prev_u}) bana hua hai. Usi se Sign In karein ya Google Sign-In use karein.",
+        )
+
+    ref_code = (req.ref_by or "").strip().lower().lstrip("@") or None
+    if ref_code == un:
+        ref_code = None
+
     new_u = {
         "username": un,
         "password_hash": _hash_pw(req.password.strip()),
@@ -449,24 +503,27 @@ async def auth_register(req: AuthReq, request: Request):
         "max_credits": STU_BASE,
         "lock_until": 0,
         "refs": [],
-        "referred_by": (req.ref_by or "").strip().lower() or None,
-        "signup_ip": ip,
+        "referred_by": ref_code,
     }
     await _upsert_user(new_u)
 
-    # Credit referrer +20,000 chars and unlock 3-hr lock!
-    ref_code = (req.ref_by or "").strip().lower().lstrip("@")
-    if ref_code and ref_code != un:
-        ref_u = await _get_user(ref_code)
-        if ref_u and (ref_u.get("signup_ip") != ip or ip == "unknown"):
-            pub = _public_user(ref_u)
-            refs = list(pub["refs"])
-            refs.insert(0, {"u": un, "t": int(time.time() * 1000)})
-            ref_u["refs"] = refs
-            ref_u["credits"] = pub["credits"] + STU_BASE
-            ref_u["max_credits"] = max(pub["max_credits"], ref_u["credits"])
-            ref_u["lock_until"] = 0
-            await _upsert_user(ref_u)
+    if dev_id:
+        lst = list(dev_map.get(dev_id) or [])
+        if un not in lst:
+            lst.append(un)
+        dev_map[dev_id] = lst
+        st["device_accounts"] = dev_map
+    ip_map = dict(st.get("ip_accounts") or {})
+    if ip and ip != "unknown":
+        ilst = list(ip_map.get(ip) or [])
+        if un not in ilst:
+            ilst.append(un)
+        ip_map[ip] = ilst
+        st["ip_accounts"] = ip_map
+    await _save_state(st)
+
+    if ref_code:
+        await _apply_referral_credit(ref_code, un, dev_id, ip)
 
     return {"user": _public_user(new_u)}
 
@@ -474,6 +531,9 @@ async def auth_register(req: AuthReq, request: Request):
 @solvya_router.post("/auth/login")
 async def auth_login(req: AuthReq):
     un = "".join(c for c in req.username.strip().lower() if c.isalnum() or c == "_")
+    st = await _load_state()
+    if un in (st.get("blocked_users") or []):
+        raise HTTPException(403, "Yeh account admin dwara block kiya gaya hai.")
     u = await _get_user(un)
     if not u or not _verify_pw(req.password.strip(), u.get("password_hash") or ""):
         raise HTTPException(401, "Username ya password galat hai.")
@@ -494,6 +554,17 @@ async def auth_forgot(req: ForgotReq):
     return {"status": "ok"}
 
 
+@solvya_router.get("/auth/check-username")
+async def auth_check_username(username: str = ""):
+    un = "".join(c for c in username.strip().lower() if c.isalnum() or c == "_")
+    if len(un) < 3 or len(un) > 20:
+        return {"available": False, "username": un, "reason": "Username 3–20 letters/numbers ka rakhein"}
+    existing = await _get_user(un)
+    if existing:
+        return {"available": False, "username": un, "reason": "Already taken"}
+    return {"available": True, "username": un}
+
+
 @solvya_router.post("/auth/google")
 async def auth_google(request: Request):
     body = await request.json()
@@ -509,23 +580,61 @@ async def auth_google(request: Request):
             raise HTTPException(401, "Google session invalid.")
         g_user = r.json()
     raw_g_email = (g_user.get("email") or "").strip().lower()
-    if _is_temp_email(raw_g_email):
+    if not raw_g_email or _is_temp_email(raw_g_email):
         raise HTTPException(403, "Temporary / disposable email accounts blocked.")
-    email = (raw_g_email or "student").split("@")[0]
-    un = "".join(c for c in email.lower() if c.isalnum() or c == "_")[:18] or "student"
-    u = await _get_user(un)
-    if not u:
-        u = {
-            "username": un,
-            "password_hash": _hash_pw(secrets.token_hex(12)),
-            "credits": STU_BASE,
-            "max_credits": STU_BASE,
-            "lock_until": 0,
-            "refs": [],
-            "referred_by": (body.get("ref_by") or "").strip().lower() or None,
-        }
-        await _upsert_user(u)
-    return {"user": _public_user(u)}
+
+    st = await _load_state()
+    g_map = dict(st.get("google_users") or {})
+    u_emails = dict(st.get("user_emails") or {})
+    blk = set(st.get("blocked_users") or [])
+
+    mapped_un = g_map.get(raw_g_email)
+    if mapped_un:
+        if mapped_un in blk:
+            raise HTTPException(403, "Yeh account admin dwara block kiya gaya hai.")
+        u = await _get_user(mapped_un)
+        if u:
+            return {"needs_username": False, "user": _public_user(u), "email": raw_g_email}
+
+    chosen_raw = (body.get("chosen_username") or "").strip()
+    if not chosen_raw:
+        base_sug = "".join(c for c in raw_g_email.split("@")[0].lower() if c.isalnum() or c == "_")[:14] or "student"
+        return {"needs_username": True, "email": raw_g_email, "suggested": base_sug}
+
+    un = "".join(c for c in chosen_raw.lower() if c.isalnum() or c == "_")
+    if len(un) < 3 or len(un) > 20:
+        raise HTTPException(400, "Username 3–20 letters/numbers ka rakhein.")
+    if un in blk:
+        raise HTTPException(403, "Yeh account admin dwara block kiya gaya hai.")
+    if await _get_user(un):
+        raise HTTPException(409, "Already taken — koi aur username chunein.")
+
+    ref_code = (body.get("ref_by") or "").strip().lower().lstrip("@") or None
+    if ref_code == un:
+        ref_code = None
+
+    u = {
+        "username": un,
+        "password_hash": _hash_pw(secrets.token_hex(12)),
+        "credits": STU_BASE,
+        "max_credits": STU_BASE,
+        "lock_until": 0,
+        "refs": [],
+        "referred_by": ref_code,
+    }
+    await _upsert_user(u)
+
+    g_map[raw_g_email] = un
+    u_emails[un] = raw_g_email
+    st["google_users"] = g_map
+    st["user_emails"] = u_emails
+    await _save_state(st)
+
+    if ref_code:
+        dev_id = (body.get("device_id") or "").strip()[:80]
+        await _apply_referral_credit(ref_code, un, dev_id, _client_ip(request))
+
+    return {"needs_username": False, "user": _public_user(u), "email": raw_g_email}
 
 
 @solvya_router.get("/user/{username}")
@@ -544,13 +653,16 @@ async def admin_login(req: AdminLoginReq):
     return {"token": _sign_admin(em), "email": em}
 
 
-async def _list_all_users() -> List[Dict[str, Any]]:
+async def _list_all_users(blocked_list: Optional[List[str]] = None, user_emails: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
+    blk = set(blocked_list or [])
+    uem = user_emails or {}
     users_map: Dict[str, Dict[str, Any]] = {}
     for un, u in _MEM_USERS.items():
         users_map[un] = _public_user(u) | {
+            "email": uem.get(un, ""),
             "referred_by": u.get("referred_by"),
             "created_at": u.get("created_at"),
-            "blocked": bool(u.get("blocked")),
+            "blocked": un in blk,
         }
     if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
         try:
@@ -563,9 +675,10 @@ async def _list_all_users() -> List[Dict[str, Any]]:
                     for row in (r.json() or []):
                         pub = _public_user(row)
                         users_map[pub["username"]] = pub | {
+                            "email": uem.get(pub["username"], ""),
                             "referred_by": row.get("referred_by"),
                             "created_at": row.get("created_at"),
-                            "blocked": False,
+                            "blocked": pub["username"] in blk,
                         }
         except Exception:
             pass
@@ -577,7 +690,21 @@ async def admin_get_state(x_solvya_admin: Optional[str] = Header(None)):
     await _verify_active_token(x_solvya_admin)
     st = await _load_state()
     st_out = dict(st)
-    st_out["real_users"] = await _list_all_users()
+    users = await _list_all_users(st.get("blocked_users") or [], st.get("user_emails") or {})
+    st_out["real_users"] = users
+    logs = list(st.get("ref_logs") or [])
+    seen = {(l.get("u"), l.get("by")) for l in logs if isinstance(l, dict)}
+    for u in users:
+        un = u.get("username")
+        for r in (u.get("refs") or []):
+            if isinstance(r, dict) and r.get("u") and (r["u"], un) not in seen:
+                logs.append({"u": r["u"], "by": un, "t": r.get("t") or 0, "chars": STU_BASE})
+                seen.add((r["u"], un))
+        if u.get("referred_by") and (un, u["referred_by"]) not in seen:
+            logs.append({"u": un, "by": u["referred_by"], "t": 0, "chars": STU_BASE})
+            seen.add((un, u["referred_by"]))
+    logs.sort(key=lambda x: x.get("t") or 0, reverse=True)
+    st_out["ref_logs"] = logs[:100]
     return st_out
 
 
@@ -585,22 +712,31 @@ async def admin_get_state(x_solvya_admin: Optional[str] = Header(None)):
 async def admin_user_action(request: Request, x_solvya_admin: Optional[str] = Header(None)):
     await _verify_active_token(x_solvya_admin)
     body = await request.json()
-    un = (body.get("username") or "").strip().lower()
-    action = body.get("action")
+    un = (body.get("username") or "").strip().lower().lstrip("@")
+    act = (body.get("action") or "").strip()
+    if act in ("block", "unblock"):
+        st = await _load_state()
+        blk = list(st.get("blocked_users") or [])
+        if act == "block" and un not in blk:
+            blk.append(un)
+        elif act == "unblock":
+            blk = [x for x in blk if x != un]
+        st["blocked_users"] = blk
+        await _save_state(st)
+        return {"status": "ok", "blocked": act == "block"}
     u = await _get_user(un)
     if not u:
         raise HTTPException(404, "User not found.")
-    if action == "add_20k":
-        pub = _public_user(u)
-        u["credits"] = pub["credits"] + STU_BASE
-        u["max_credits"] = max(pub["max_credits"], u["credits"])
+    if act == "add_20k":
+        u["credits"] = int(u.get("credits") or 0) + STU_BASE
+        u["max_credits"] = max(int(u.get("max_credits") or STU_BASE), u["credits"])
         u["lock_until"] = 0
-        await _upsert_user(u)
-    elif action == "unlock":
-        u["credits"] = max(int(u.get("credits") or 0), STU_BASE)
+    elif act == "unlock":
         u["lock_until"] = 0
-        await _upsert_user(u)
-    return {"status": "ok", "user": _public_user(u)}
+        if int(u.get("credits") or 0) <= 0:
+            u["credits"] = STU_BASE
+    await _upsert_user(u)
+    return {"user": _public_user(u)}
 
 
 @solvya_router.post("/admin/state")
