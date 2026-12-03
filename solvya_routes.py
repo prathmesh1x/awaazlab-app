@@ -506,12 +506,65 @@ async def admin_login(req: AdminLoginReq):
     return {"token": _sign_admin(em), "email": em}
 
 
+async def _list_all_users() -> List[Dict[str, Any]]:
+    users_map: Dict[str, Dict[str, Any]] = {}
+    for un, u in _MEM_USERS.items():
+        users_map[un] = _public_user(u) | {
+            "referred_by": u.get("referred_by"),
+            "created_at": u.get("created_at"),
+            "blocked": bool(u.get("blocked")),
+        }
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                r = await client.get(
+                    f"{SUPABASE_URL}/rest/v1/solvya_users?select=username,credits,max_credits,lock_until,refs,referred_by,created_at&order=created_at.desc",
+                    headers=_sb_headers(),
+                )
+                if r.status_code == 200:
+                    for row in (r.json() or []):
+                        pub = _public_user(row)
+                        users_map[pub["username"]] = pub | {
+                            "referred_by": row.get("referred_by"),
+                            "created_at": row.get("created_at"),
+                            "blocked": False,
+                        }
+        except Exception:
+            pass
+    return list(users_map.values())
+
+
 @solvya_router.get("/admin/state")
 async def admin_get_state(x_solvya_admin: Optional[str] = Header(None)):
     if not _check_admin_token(x_solvya_admin):
         raise HTTPException(401, "Admin authorization required.")
     st = await _load_state()
-    return st
+    st_out = dict(st)
+    st_out["real_users"] = await _list_all_users()
+    return st_out
+
+
+@solvya_router.post("/admin/user-action")
+async def admin_user_action(request: Request, x_solvya_admin: Optional[str] = Header(None)):
+    if not _check_admin_token(x_solvya_admin):
+        raise HTTPException(401, "Admin authorization required.")
+    body = await request.json()
+    un = (body.get("username") or "").strip().lower()
+    action = body.get("action")
+    u = await _get_user(un)
+    if not u:
+        raise HTTPException(404, "User not found.")
+    if action == "add_20k":
+        pub = _public_user(u)
+        u["credits"] = pub["credits"] + STU_BASE
+        u["max_credits"] = max(pub["max_credits"], u["credits"])
+        u["lock_until"] = 0
+        await _upsert_user(u)
+    elif action == "unlock":
+        u["credits"] = max(int(u.get("credits") or 0), STU_BASE)
+        u["lock_until"] = 0
+        await _upsert_user(u)
+    return {"status": "ok", "user": _public_user(u)}
 
 
 @solvya_router.post("/admin/state")
