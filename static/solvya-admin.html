@@ -190,7 +190,7 @@ users:function(){return'<h2>Users</h2><input id="us" placeholder="Search name or
 '<label class="mu" style="margin-top:10px;display:block">Add team member</label><input id="tn" placeholder="Name"><input id="te" type="email" placeholder="Email"><div class="row"><select id="tr">'+ROLES.slice(1).map(function(r){return"<option>"+r+"</option>"}).join("")+'</select><button class="btn" id="ta">Add</button></div><p class="mu">Demo: roles are shown only. Real permissions are enforced by the backend.</p></div>'},
 home:function(){return'<div class="c"><h2>Top banner</h2><div class="row"><span>Show banner</span><span class="sp"></span>'+sw(S.banner.on,'id="bt"')+'</div><label class="mu">Banner text</label><input id="bx" value="'+E(S.banner.text)+'"></div><div class="c"><h2>Quick chips</h2><label class="mu">Comma separated</label><input id="cp2" value="'+E(S.chips.join(", "))+'"><button class="btn" id="hs">Publish changes</button><p class="mu">Open the Live site tab to see the change instantly.</p></div>'},
 fb:function(){return'<h2>Feedback</h2>'+S.P.map(function(p){var t=p.up+p.dn,r=t?p.up/t:1;return'<div class="c"><h3>'+E(p.t.en)+'</h3><div class="row mu"><span>👍 '+p.up+'</span><span>👎 '+p.dn+'</span><span class="sp"></span>'+(r<.7&&t?'<b style="color:var(--bad)">Needs review</b>':"")+'</div><div class="fb" style="margin-top:8px"><i style="transform:scaleX('+r+')"></i></div></div>'}).join("")+'<p class="mu">Demo numbers. Low scores flag answers that may be wrong.</p>'},
-set:function(){var islHtml='<div class="c"><h3>🎛 Dynamic Island Position (Demo: sirf is browser mein)</h3><div class="mu">Drag dot anywhere to move Dynamic Island on the public front page.</div><div class="isl-prev"><div class="isl-prev-row"><span>☰ 💬 🎙</span><span>हि | EN | मरा 🌓</span></div><div class="isl-prev-stage"><div class="isl-mini" id="islMini"><b></b><b></b><b></b><b></b><span>✨ SolvyaOne</span></div></div></div><div class="xypad" id="xyPad"><div class="xy-cx"></div><div class="xy-cy"></div><div class="xy-ring"></div><div class="xy-puck" id="xyPuck"></div></div><div class="row" style="margin-bottom:8px"><span class="mu" id="xyRead">X: 0px · Y: 0px</span><span class="sp"></span><button class="btn s" id="xyReset">Reset Center</button><button class="btn" id="xyPub">Publish Live</button></div></div>'+"";var s=S.set,T=function(k,l,d){return'<div class="it row"><div><div>'+l+'</div>'+(d?'<div class="mu">'+d+'</div>':"")+'</div><span class="sp"></span>'+sw(s[k],'data-sk="'+k+'"')+'</div>'};
+set:function(){var islHtml='<div class="c"><h3>🎛 Dynamic Island Position (Live Global Sync)</h3><div class="mu">Drag dot anywhere to move Dynamic Island on the public front page.</div><div class="isl-prev"><div class="isl-prev-row"><span>☰ 💬 🎙</span><span>हि | EN | मरा 🌓</span></div><div class="isl-prev-stage"><div class="isl-mini" id="islMini"><b></b><b></b><b></b><b></b><span>✨ SolvyaOne</span></div></div></div><div class="xypad" id="xyPad"><div class="xy-cx"></div><div class="xy-cy"></div><div class="xy-ring"></div><div class="xy-puck" id="xyPuck"></div></div><div class="row" style="margin-bottom:8px"><span class="mu" id="xyRead">X: 0px · Y: 0px</span><span class="sp"></span><button class="btn s" id="xyReset">Reset Center</button><button class="btn" id="xyPub">Publish Live</button></div></div>'+"";var s=S.set,T=function(k,l,d){return'<div class="it row"><div><div>'+l+'</div>'+(d?'<div class="mu">'+d+'</div>':"")+'</div><span class="sp"></span>'+sw(s[k],'data-sk="'+k+'"')+'</div>'};
 return'<h2>Settings</h2>'+islHtml+'<div class="c"><h3 style="margin-bottom:8px">Brand</h3><label class="mu">Site name</label><input id="sn" value="'+E(s.name)+'"><label class="mu">Tagline</label><input id="st" value="'+E(s.tag)+'"><label class="mu">Support email</label><input id="se" value="'+E(s.email)+'"><button class="btn" id="sb">Save brand</button></div>'+
 '<div class="c"><h3>Site status</h3>'+T("maint","🚧 Maintenance mode","Customers see only the message below")+'<label class="mu" style="margin-top:8px;display:block">Maintenance message</label><input id="sm" value="'+E(s.maintMsg)+'"><button class="btn s" id="sms">Save message</button></div>'+
 '<div class="c"><h3>Features</h3>'+T("ai","🤖 AI helper","Turn off to stop AI costs instantly")+T("voice","🎙 Voice input")+T("upload","📎 Upload button")+T("share","↗ Share button")+'</div>'+
@@ -293,7 +293,7 @@ if(g("xyPad")){
   pad.onpointermove=function(e){if(down)upd(e)};
   pad.onpointerup=function(){down=false};
   g("xyReset").onclick=function(){pos={x:0,y:0,s:1};drawPuck();localStorage.setItem("solvya_isl_pos",JSON.stringify(pos));toast("Dynamic Island reset to center")};
-  g("xyPub").onclick=function(){localStorage.setItem("solvya_isl_pos",JSON.stringify(pos));log("Dynamic Island moved: X="+pos.x+"px Y="+pos.y+"px");toast("Saved in this browser (demo). Asli publish ke liye backend chahiye.")};
+  g("xyPub").onclick=function(){localStorage.setItem("solvya_isl_pos",JSON.stringify(pos));log("Dynamic Island moved: X="+pos.x+"px Y="+pos.y+"px");toast("Publishing to live server...")};
 }
 
 if(g("sms"))g("sms").onclick=function(){S.set.maintMsg=g("sm").value.trim()||S.set.maintMsg;log("Maintenance message updated");draw()}}
@@ -439,9 +439,9 @@ if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcu
     if(g("xyPub")){
       var _origPub=g("xyPub").onclick;
       g("xyPub").onclick=async function(){
-        if(_origPub)_origPub();
+        localStorage.setItem("solvya_isl_pos",JSON.stringify(pos));log("Dynamic Island moved: X="+pos.x+"px Y="+pos.y+"px");
         await syncToServer();
-        toast("Dynamic Island position published live for all users!");
+        toast("✅ Dynamic Island position live published!");
       };
     }
     var uacts=document.querySelectorAll("[data-uact]");

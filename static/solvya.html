@@ -641,6 +641,10 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 #isl.isl.lock .isl-bars{display:none!important}
 #isl.isl.lock .isl-lbl{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
 
+
+#isl.isl{transform:translate3d(var(--ix,0px),var(--iy,0px),0) scale(var(--is,1))!important}
+#isl.isl.on{transform:translate3d(var(--ix,0px),var(--iy,0px),0) scale(calc(var(--is,1) * 1.05))!important}
+
 </style>
 </head>
 <body>
@@ -1167,7 +1171,8 @@ function syncStudyCredits(){
     saveU();
     toast("3-Hour Study cooldown complete! 20,000 chars reset.");
   }
-  var locked=Boolean(uData.lockUntil && now<uData.lockUntil);
+  if(uData.credits>0 && uData.lockUntil){uData.lockUntil=0;saveU();}
+  var locked=Boolean(uData.credits<=0 && uData.lockUntil && now<uData.lockUntil);
   var pct=Math.max(0,Math.min(100,Math.round((uData.credits/Math.max(1,uData.maxCredits))*100)));
   countTo($("stuCredTxt"),uData.credits,uData.maxCredits);$("stuBar").classList.toggle("low",pct<20);
   $("stuBar").style.transform="scaleX("+(pct/100)+")";
@@ -1316,6 +1321,7 @@ $("authGoogle").onclick=function(){
   var gName="student_"+Math.floor(100+Math.random()*899);
   uData.username=gName;
   uData.credits=uData.credits||STU_BASE;
+  if(uData.credits>0)uData.lockUntil=0;
   uData.maxCredits=Math.max(uData.maxCredits||STU_BASE,STU_BASE);
   saveU();
   $("authOv").classList.remove("on");
@@ -1792,6 +1798,71 @@ var _m9=msSync;msSync=function(){_m9();mark()};mark();
 
 
 if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js').catch(function(){})}
+
+
+// === Real Google OAuth + 5s Live Admin Sync ===
+(function(){
+  var sbUrl="";
+  async function refreshPublic(){
+    try{
+      var r=await fetch("/api/solvya/public");
+      if(!r.ok)return;
+      var d=await r.json();
+      if(d.supabaseUrl)sbUrl=d.supabaseUrl;
+      if(d.island_pos){
+        localStorage.setItem("solvya_isl_pos",JSON.stringify(d.island_pos));
+        if(typeof applyIslPos==="function")applyIslPos();
+      }
+    }catch(e){}
+  }
+  refreshPublic();
+  setInterval(refreshPublic,5000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshPublic()});
+
+  // Handle Google OAuth redirect (#access_token=...)
+  (async function handleOAuthReturn(){
+    try{
+      if(location.hash && location.hash.indexOf("access_token=")>-1){
+        var hp=new URLSearchParams(location.hash.slice(1));
+        var tok=hp.get("access_token");
+        if(tok){
+          history.replaceState(null,"",location.pathname+location.search);
+          var ref=localStorage.getItem("solvya_pending_ref")||"";
+          var r=await fetch("/api/solvya/auth/google",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({access_token:tok,ref_by:ref||null})
+          });
+          var d=await r.json();
+          if(r.ok&&d.user){
+            var u=d.user;
+            uData.username=u.username;
+            uData.credits=u.credits;
+            uData.maxCredits=u.max_credits;
+            uData.lockUntil=(u.credits>0)?0:u.lock_until;
+            uData.refs=u.refs||[];
+            saveU();
+            localStorage.removeItem("solvya_pending_ref");
+            _origSetState(true);
+            syncIdentityUI();
+            syncStudyCredits();
+            toast("Google Sign-In successful: @"+u.username);
+          }
+        }
+      }
+    }catch(e){}
+  })();
+
+  $("authGoogle").onclick=async function(){
+    if(!sbUrl)await refreshPublic();
+    if(sbUrl){
+      location.href=sbUrl+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.origin+location.pathname);
+    }else{
+      toast("Google Auth server se connect nahi hua. Username/Password se sign in karein.");
+    }
+  };
+})();
+
 </script>
 </body>
 </html>
