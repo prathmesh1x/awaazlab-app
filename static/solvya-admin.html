@@ -130,6 +130,30 @@ nav button.on{color:var(--tx);background:rgba(79,70,229,.14)}
 #v>*{animation:cardIn .28s cubic-bezier(.22,1,.36,1) both}
 .qr-box{animation:cardIn .28s cubic-bezier(.22,1,.36,1) both}
 
+
+#pubAll{
+  padding:4px 9px;border-radius:999px;background:var(--g);color:#fff;
+  font-size:10.5px;font-weight:800;white-space:nowrap;flex:none;
+  box-shadow:0 2px 10px rgba(236,72,153,.35);transition:transform .15s;
+}
+#pubAll:active{transform:scale(.94)}
+.bug-card{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.35)}
+
+
+/* Refresh inside Live Timer Pill + Laser Scan Animation for Team Member QR */
+.bar{gap:5px!important;padding:8px 8px!important}
+.brand-b{font-size:14.5px!important}
+#liveBadge{padding:3px 4px 3px 8px!important;gap:5px!important}
+#refNow{
+  width:20px!important;height:20px!important;border-radius:50%!important;
+  background:rgba(255,255,255,.22)!important;border:0!important;color:#fff!important;
+  font-size:12px!important;display:grid!important;place-items:center!important;margin-left:2px;
+}
+#pubAll{padding:4px 8px!important;font-size:10px!important}
+.scan-stage{position:relative;border-radius:16px;overflow:hidden;background:#09090b;min-height:150px;display:grid;place-items:center}
+.scan-laser{position:absolute;left:10%;right:10%;height:2.5px;background:linear-gradient(90deg,transparent,#ec4899,#06b6d4,transparent);box-shadow:0 0 12px #ec4899;animation:laser 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes laser{0%,100%{top:16%}50%{top:84%}}
+
 </style></head><body>
 
 <div id="login" class="wrap" style="padding-top:8vh">
@@ -153,7 +177,11 @@ nav button.on{color:var(--tx);background:rgba(79,70,229,.14)}
       <button class="btn s" id="qrScanClose" style="padding:4px 10px">✕</button>
     </div>
     <div class="mu">Admin se mila QR Code camera se scan karein ya gallery se upload karein:</div>
-    <video id="qrVid" playsinline muted style="display:none;width:100%;max-height:220px;border-radius:14px;background:#000;object-fit:cover"></video>
+    <div class="scan-stage">
+      <video id="qrVid" playsinline muted style="display:none;width:100%;max-height:210px;object-fit:cover"></video>
+      <div id="tmScanHint" style="color:#cbd5e1;font-size:12px;padding:14px;text-align:center">Camera Scan ya Upload QR chunein</div>
+      <div class="scan-laser"></div>
+    </div>
     <div class="row">
       <button class="btn" id="qrCamBtn" style="flex:1">📷 Camera Scan</button>
       <label class="btn s" style="flex:1;text-align:center;cursor:pointer">🖼 Upload QR<input id="qrFile" type="file" accept="image/*" hidden></label>
@@ -168,8 +196,8 @@ nav button.on{color:var(--tx);background:rgba(79,70,229,.14)}
   <b class="gt brand-b">SolvyaOne</b>
   <span class="tag" id="role">ADMIN</span>
   <span class="sp"></span>
-  <span id="liveBadge"><i class="ldot"></i><span id="liveTxt">LIVE</span></span>
-  <button id="refNow" title="Refresh Now">↻</button>
+  <span id="liveBadge"><i class="ldot"></i><span id="liveTxt">LIVE</span><button id="refNow" title="Refresh Now">↻</button></span>
+  <button id="pubAll" title="Publish All Edits Live">🚀 Publish</button>
  </div>
  <div class="wrap" id="v"></div>
  <nav id="nav"></nav>
@@ -300,7 +328,7 @@ var V={
       '<div class="c"><h3>Active Team Members ('+extra+'/10)</h3>'+
       S.team.map(function(t,i){
         var ps=(t.perms&&t.perms.length)?t.perms.join(", "):"All";
-        return'<div class="it row"><div><b>'+E(t.n)+'</b><div class="mu">Allowed: '+E(ps)+'</div></div><span class="sp"></span>'+
+        var actB=t.active?'<span class="tag" style="background:#059669;margin-left:5px">● Logged In</span>':"";return'<div class="it row"><div><b>'+E(t.n)+'</b>'+actB+'<div class="mu">Allowed: '+E(ps)+'</div></div><span class="sp"></span>'+
           (t.r=="Owner"?'<span class="tag">Owner</span>':'<button class="btn s" data-tqr="'+i+'" style="padding:5px 10px;font-size:12px">📱 QR</button><button class="btn d" data-td="'+i+'" style="padding:5px 10px">✕</button>')+'</div>';
       }).join("")+'</div>';
   },
@@ -431,7 +459,7 @@ async function fetchLiveState(silent){
   if(!admToken)return false;
   try{
     var r=await fetch("/api/solvya/admin/state",{headers:{"X-Solvya-Admin":admToken}});
-    if(r.status===401){admToken="";localStorage.removeItem("solvya_adm_tok");return false}
+    if(r.status===401){admToken="";activePerms=null;localStorage.removeItem("solvya_adm_tok");if(pollTimer)clearInterval(pollTimer);$("role").textContent="ADMIN";$("app").classList.add("hide");$("login").classList.remove("hide");toast("🔒 Access revoked / QR removed. Logged out.",true);return false}
     if(!r.ok)return false;
     var st=await r.json();
     ["banner","chips","set","P","plans","coupons","team","act"].forEach(function(k){if(st[k])S[k]=st[k]});
@@ -472,7 +500,7 @@ $("out").onclick=function(){admToken="";activePerms=null;localStorage.removeItem
 
 // Team QR Scanner (Camera + Upload)
 var camStream=null,scanTimer=null;
-function stopCam(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(camStream){camStream.getTracks().forEach(function(t){t.stop()});camStream=null}$("qrVid").style.display="none"}
+function stopCam(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(camStream){camStream.getTracks().forEach(function(t){t.stop()});camStream=null}$("qrVid").style.display="none";if($("tmScanHint"))$("tmScanHint").style.display="block"}
 async function processQr(raw){
   var tok=(raw||"").trim();try{if(tok.indexOf("team_qr=")>-1)tok=new URL(tok).searchParams.get("team_qr")||tok}catch(e){}
   stopCam();
@@ -489,7 +517,7 @@ $("qrCamBtn").onclick=async function(){
   if(!navigator.mediaDevices){toast("Camera unavailable — Upload QR use karein",true);return}
   try{
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-    $("qrVid").srcObject=camStream;$("qrVid").style.display="block";await $("qrVid").play();
+    if($("tmScanHint"))$("tmScanHint").style.display="none";$("qrVid").srcObject=camStream;$("qrVid").style.display="block";await $("qrVid").play();
     if("BarcodeDetector" in window){var det=new BarcodeDetector({formats:["qr_code"]});scanTimer=setInterval(async function(){try{var c=await det.detect($("qrVid"));if(c&&c[0])processQr(c[0].rawValue)}catch(e){}},350)}
   }catch(e){toast("Camera permission denied",true)}
 };
@@ -506,4 +534,105 @@ $("qrFile").onchange=async function(){
   if(admToken){var ok=await fetchLiveState(false);if(ok){go(true);startPoll()}}
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/solvya-admin-sw.js',{scope:'/admin'}).catch(function(){})}
+
+
+// === Referral Monitor Card on Admin Dashboard ===
+(function(){
+  var _d0=V.dash;
+  V.dash=function(){
+    var h=_d0();
+    var rows=[];
+    (S.users||[]).forEach(function(u){
+      (u.refs||[]).forEach(function(r){
+        rows.push('<div class="it row"><span><b>@'+E(r.u)+'</b> <span class="mu">joined via</span> <b>'+E(u.n)+'</b></span><span class="sp"></span><span class="tag">+20k</span></div>');
+      });
+    });
+    var mon='<div class="c"><h2>🎁 Referral Monitor ('+rows.length+')</h2>'+(rows.length?rows.slice(0,10).join(""):'<div class="mu">Abhi koi referral record nahi hai.</div>')+'</div>';
+    return h+mon;
+  };
+})();
+
+
+
+// === Global 🚀 Publish Live + Live Bug Monitor & Phone Push Notifications ===
+(function(){
+  S.bugs=S.bugs||[];
+  var lastBugCount=0;
+
+  if($("pubAll")){
+    $("pubAll").onclick=async function(){
+      var b=this;b.textContent="⏳ ...";
+      await syncToServer();
+      log("All changes published live");
+      b.textContent="🚀 Publish";
+      toast("✅ All edits synced & live on solvyaone.online!");
+    };
+  }
+
+  // Request Phone Notification permission for live bug alerts
+  function reqNotify(){
+    if("Notification" in window && Notification.permission==="default"){
+      Notification.requestPermission().then(function(p){
+        toast(p==="granted"?"🔔 Phone bug alerts ON!":"Notifications blocked");
+      });
+    }else if("Notification" in window && Notification.permission==="granted"){
+      toast("🔔 Phone bug alerts already ON!");
+    }else{
+      toast("Browser notifications not supported",true);
+    }
+  }
+
+  function pushPhoneBug(msg){
+    if("Notification" in window && Notification.permission==="granted"){
+      try{new Notification("🚨 SolvyaOne Bug Alert",{body:msg})}catch(e){}
+    }
+    try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+  }
+
+  var _prevDashB=V.dash;
+  V.dash=function(){
+    var h=_prevDashB();
+    var bugs=S.bugs||[];
+    var bHtml='<div class="c '+(bugs.length?'bug-card':'')+'">'+
+      '<div class="row"><b>🚨 Site Bug Alerts ('+bugs.length+')</b><span class="sp"></span>'+
+      '<button class="btn s" id="enNotify" style="padding:4px 10px;font-size:11.5px">🔔 Phone Alerts</button>'+
+      (bugs.length?'<button class="btn d" id="clrBugs" style="padding:4px 10px;font-size:11.5px">Clear</button>':"")+'</div>'+
+      (bugs.length?bugs.slice(0,5).map(function(b){
+        var tm=b.ts?new Date(b.ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"now";
+        return'<div class="it row"><span style="font-size:12.5px">'+E(b.msg)+'</span><span class="sp"></span><small class="mu">'+tm+'</small></div>';
+      }).join(""):'<div class="mu" style="margin-top:6px">✅ Koi bug ya error nahi mila hai.</div>')+'</div>';
+    return h+bHtml;
+  };
+
+  var _prevBindB=bind;
+  bind=function(){
+    _prevBindB();
+    if(g("enNotify"))g("enNotify").onclick=reqNotify;
+    if(g("clrBugs"))g("clrBugs").onclick=async function(){
+      S.bugs=[];save();
+      if(admToken){
+        try{await fetch("/api/solvya/admin/state",{method:"POST",headers:{"Content-Type":"application/json","X-Solvya-Admin":admToken},body:JSON.stringify({bugs:[]})})}catch(e){}
+      }
+      draw();toast("Bug alerts cleared");
+    };
+  };
+
+  // Detect new bugs during live fetch
+  var _origFetchLive=fetchLiveState;
+  fetchLiveState=async function(silent){
+    var ok=await _origFetchLive(silent);
+    if(ok && Array.isArray(S.bugs) && S.bugs.length>lastBugCount && lastBugCount>=0){
+      if(lastBugCount>0 || S.bugs.length>0){
+        var latest=S.bugs[0];
+        if(latest&&latest.ts&&(Date.now()-latest.ts)<15000){
+          pushPhoneBug(latest.msg);
+          toast("🚨 New site bug: "+latest.msg,true);
+        }
+      }
+      lastBugCount=S.bugs.length;
+    }
+    return ok;
+  };
+})();
+
 </script></body></html>

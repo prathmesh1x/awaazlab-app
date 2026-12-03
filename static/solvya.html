@@ -688,6 +688,20 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 .tog.on:active::after{transform:translateX(16px)!important}
 .auth-box,.ref-modal{animation:pop .32s cubic-bezier(.22,1,.36,1) both}
 
+
+
+.ref-qr-box{background:#fff;padding:10px;border-radius:14px;display:inline-block;margin:4px auto}
+
+
+.ref-qr-wrap{display:none;position:relative;text-align:center;padding:12px;background:var(--glass);border:1px solid var(--gb);border-radius:16px;animation:pop .32s cubic-bezier(.22,1,.36,1) both}
+.ref-qr-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--dk);border:1px solid var(--gb);font-size:13px;font-weight:800;display:grid;place-items:center}
+.scan-ov{position:fixed;inset:0;z-index:75;background:rgba(2,6,23,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;padding:16px}
+.scan-ov.on{display:grid}
+.scan-box{width:100%;max-width:360px;background:var(--dk);border:1px solid var(--gb);border-radius:22px;padding:16px;display:grid;gap:10px;text-align:center;animation:pop .32s cubic-bezier(.22,1,.36,1) both}
+.scan-stage{position:relative;border-radius:16px;overflow:hidden;background:#09090b;min-height:170px;display:grid;place-items:center}
+.scan-laser{position:absolute;left:10%;right:10%;height:2.5px;background:linear-gradient(90deg,transparent,#ec4899,#06b6d4,transparent);box-shadow:0 0 12px #ec4899;animation:laser 1.8s ease-in-out infinite}
+@keyframes laser{0%,100%{top:18%}50%{top:82%}}
+
 </style>
 </head>
 <body>
@@ -858,8 +872,38 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
       <div><b id="refCntM">0</b><span style="font-size:11px;color:var(--mu)">Friends Joined</span></div>
       <div><b id="refBonusM">0</b><span style="font-size:11px;color:var(--mu)">Bonus Chars</span></div>
     </div>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px">
+      <button class="set-act pri" id="refGenQrBtn">📱 Generate QR</button>
+      <button class="set-act" id="refScanOpenBtn">📷 Scan &amp; Upload QR</button>
+    </div>
+    <div id="refQrWrap" class="ref-qr-wrap">
+      <button class="ref-qr-x" id="refQrClose" aria-label="close">✕</button>
+      <div style="font-size:11.5px;font-weight:700;color:var(--mu);margin-bottom:4px">Permanent QR · @<span id="refQrSlug">guest</span></div>
+      <div class="ref-qr-box"><img id="refQrImg" width="170" height="170" alt="Referral QR" style="display:block;border-radius:6px"></div>
+      <div style="margin-top:6px"><button class="set-act" id="refQrDl" style="padding:6px 12px;font-size:12px">⬇ Download QR PNG</button></div>
+    </div>
     <div style="font-size:12px;font-weight:700;color:var(--mu)">Tracking History:</div>
     <div class="ref-list" id="refListM"></div>
+  </div>
+</div>
+
+
+<div class="scan-ov" id="scanOv">
+  <div class="scan-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>📷 Scan &amp; Upload Referral QR</b>
+      <button class="ib" id="scanClose" aria-label="close">✕</button>
+    </div>
+    <div class="scan-stage">
+      <video id="refVid" playsinline muted style="display:none;width:100%;max-height:210px;object-fit:cover"></video>
+      <div id="scanHint" style="color:#cbd5e1;font-size:12.5px;padding:16px">Camera start karein ya gallery se QR photo upload karein</div>
+      <div class="scan-laser"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="set-act pri" id="refCamStart">📷 Camera Scan</button>
+      <label class="set-act" style="cursor:pointer">🖼 Upload QR<input id="refScanFile" type="file" accept="image/*" hidden></label>
+    </div>
   </div>
 </div>
 
@@ -1967,6 +2011,174 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
       $("authOv").classList.add("on");
     }
   },1750);
+})();
+
+
+
+// === Clear Preview + Action-Only Login Lock + Referral QR Generate & Scan ===
+(function(){
+  document.body.classList.remove("site-locked");
+  if($("authClose"))$("authClose").style.display="grid";
+
+  function needLogin(e){
+    if(uData && uData.username)return false;
+    if(e){e.preventDefault();e.stopImmediatePropagation();}
+    if($("tabNew"))$("tabNew").click();
+    $("authOv").classList.add("on");
+    toast("🔒 Use karne ke liye pehle Sign In ya New Account banayein");
+    return true;
+  }
+
+  // Allow closing login modal anytime to view the site clearly, while keeping actions locked until login
+  $("authClose").onclick=function(){$("authOv").classList.remove("on")};
+  $("authOv").onclick=function(e){if(e.target===$("authOv"))$("authOv").classList.remove("on")};
+
+  // Block chat / topic clicks / mic / upload / voice / refer until logged in (capture phase!)
+  ["sd","fsSend","mic","up","go","openRefDash"].forEach(function(id){
+    if($(id)) $(id).addEventListener("click",needLogin,true);
+  });
+  ["sgrid","chips","st-chips","turns"].forEach(function(id){
+    if($(id)) $(id).addEventListener("click",function(e){
+      if(e.target.closest("button")||e.target.closest("[data-a]")) needLogin(e);
+    },true);
+  });
+  if($("ta")){
+    $("ta").addEventListener("keydown",function(e){
+      if(e.key==="Enter"&&!e.shiftKey) needLogin(e);
+    },true);
+    $("ta").addEventListener("focus",function(){
+      if(!uData.username){
+        $("ta").blur();
+        needLogin();
+      }
+    });
+  }
+
+  // Generate Referral QR
+  var refQrSrc="";
+  if($("refGenQrBtn")){
+    $("refGenQrBtn").onclick=function(){
+      var u=REF_BASE()+"?ref="+(uData.username||"guest");
+      refQrSrc="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data="+encodeURIComponent(u);
+      $("refQrImg").src=refQrSrc;
+      $("refQrWrap").style.display="block";
+      toast("✅ Referral QR generated!");
+    };
+  }
+  if($("refQrDl")){
+    $("refQrDl").onclick=async function(){
+      if(!refQrSrc)return;
+      try{
+        var r=await fetch(refQrSrc),b=await r.blob(),a=document.createElement("a");
+        a.href=URL.createObjectURL(b);a.download="solvyaone-ref-"+(uData.username||"qr")+".png";a.click();
+      }catch(e){window.open(refQrSrc,"_blank")}
+    };
+  }
+
+  // Scan Referral QR image -> apply ?ref= and open New Account signup!
+  if($("refScanFile")){
+    $("refScanFile").onchange=async function(){
+      var f=this.files&&this.files[0];if(!f)return;
+      if("BarcodeDetector" in window){
+        try{
+          var bmp=await createImageBitmap(f),det=new BarcodeDetector({formats:["qr_code"]}),codes=await det.detect(bmp);
+          if(codes&&codes[0]&&codes[0].rawValue){
+            var m=codes[0].rawValue.match(/[?&]ref=([a-zA-Z0-9_]+)/);
+            var refUser=m?m[1]:codes[0].rawValue.trim();
+            localStorage.setItem("solvya_pending_ref",refUser);
+            $("refOv").classList.remove("on");
+            if($("tabNew"))$("tabNew").click();
+            $("authOv").classList.add("on");
+            toast("✅ Referral QR scanned (@"+refUser+")! Ab New Account banayein.");
+            return;
+          }
+        }catch(e){}
+      }
+      toast("QR image read nahi ho paaya — link paste/share karein.",true);
+    };
+  }
+})();
+
+
+
+// === Permanent Account QR + ❌ Back + Animated Scan/Upload Modal + Auto Bug Reporter ===
+(function(){
+  if($("refQrClose")){
+    $("refQrClose").onclick=function(){$("refQrWrap").style.display="none"};
+  }
+  if($("refGenQrBtn")){
+    $("refGenQrBtn").onclick=function(){
+      var slug=uData.username||"guest";
+      var u=REF_BASE()+"?ref="+encodeURIComponent(slug);
+      var src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data="+encodeURIComponent(u);
+      if($("refQrSlug"))$("refQrSlug").textContent=slug;
+      $("refQrImg").src=src;
+      $("refQrWrap").style.display="block";
+    };
+  }
+
+  var rStream=null,rTimer=null;
+  function stopRefCam(){
+    if(rTimer){clearInterval(rTimer);rTimer=null}
+    if(rStream){rStream.getTracks().forEach(function(t){t.stop()});rStream=null}
+    if($("refVid"))$("refVid").style.display="none";
+    if($("scanHint"))$("scanHint").style.display="block";
+  }
+  function applyScannedRef(raw){
+    stopRefCam();
+    var m=(raw||"").match(/[?&]ref=([a-zA-Z0-9_]+)/);
+    var refUser=m?m[1]:(raw||"").trim().replace(/^@/,"");
+    if(!refUser){toast("Valid Referral QR nahi mila",true);return}
+    localStorage.setItem("solvya_pending_ref",refUser);
+    $("scanOv").classList.remove("on");
+    $("refOv").classList.remove("on");
+    if($("tabNew"))$("tabNew").click();
+    $("authOv").classList.add("on");
+    toast("✅ Referral QR scanned (@"+refUser+")!");
+  }
+  if($("refScanOpenBtn"))$("refScanOpenBtn").onclick=function(){$("scanOv").classList.add("on")};
+  if($("scanClose"))$("scanClose").onclick=function(){stopRefCam();$("scanOv").classList.remove("on")};
+  if($("scanOv"))$("scanOv").onclick=function(e){if(e.target===$("scanOv")){stopRefCam();$("scanOv").classList.remove("on")}};
+  if($("refCamStart")){
+    $("refCamStart").onclick=async function(){
+      if(!navigator.mediaDevices){toast("Camera unavailable — Upload QR use karein");return}
+      try{
+        rStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+        $("scanHint").style.display="none";
+        $("refVid").srcObject=rStream;$("refVid").style.display="block";await $("refVid").play();
+        if("BarcodeDetector" in window){
+          var det=new BarcodeDetector({formats:["qr_code"]});
+          rTimer=setInterval(async function(){
+            try{var c=await det.detect($("refVid"));if(c&&c[0]&&c[0].rawValue)applyScannedRef(c[0].rawValue)}catch(e){}
+          },350);
+        }
+      }catch(e){toast("Camera permission denied — Upload QR use karein")}
+    };
+  }
+  if($("refScanFile")){
+    $("refScanFile").onchange=async function(){
+      var f=this.files&&this.files[0];if(!f)return;
+      if("BarcodeDetector" in window){
+        try{
+          var bmp=await createImageBitmap(f),det=new BarcodeDetector({formats:["qr_code"]}),c=await det.detect(bmp);
+          if(c&&c[0]&&c[0].rawValue){applyScannedRef(c[0].rawValue);return}
+        }catch(e){}
+      }
+      toast("QR image read nahi ho paaya — Camera Scan use karein");
+    };
+  }
+
+  // Silent Auto Bug Reporter -> /api/solvya/report-bug
+  function sendBug(msg){
+    try{
+      fetch("/api/solvya/report-bug",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({msg:String(msg||"").slice(0,250),page:location.pathname})
+      }).catch(function(){});
+    }catch(e){}
+  }
+  addEventListener("error",function(e){if(e&&e.message)sendBug(e.message)});
+  addEventListener("unhandledrejection",function(e){if(e&&e.reason)sendBug(e.reason.message||String(e.reason))});
 })();
 
 </script>
