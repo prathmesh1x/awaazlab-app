@@ -625,6 +625,8 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 /* v9: only the latest turn is full-screen; older turns shrink to their content (no big gaps) */
 .turn{min-height:0!important;padding-bottom:16px!important}
 .turn.cur{min-height:var(--h,100%)!important;padding-bottom:calc(var(--dh,130px) + 30px)!important}
+
+.a{white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -1744,6 +1746,7 @@ var _m9=msSync;msSync=function(){_m9();mark()};mark();
         setTimeout(nx,28);
       })();
     }catch(err){
+      if(err&&err.message)toast('AI: '+err.message);
       // Graceful fallback to local reply if offline
       var k=match(q),r=studyMode?studyReply(q):(k?U[LG].em+" "+R[k][LG]:U[LG].nm);
       t.dataset.txt=q+"\n\n"+r+"\n\n— SolvyaOne";t.dataset.ans=r;
