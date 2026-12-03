@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from razorpay_routes import router as rzp_router
 from extra_routes import extra_router
+from solvya_routes import solvya_router
 
 load_dotenv()
 
@@ -108,6 +109,7 @@ SARVAM_LANG_CODES = {
 app = FastAPI(title="AwaazLab Production API", version="3.2.0")
 app.include_router(rzp_router)
 app.include_router(extra_router)
+app.include_router(solvya_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -847,15 +849,27 @@ async def zara_speak(req: ZaraSpeakRequest):
         raise HTTPException(503, f"Voice unavailable: {e}")
 
 
+def _is_solvya(request: Request) -> bool:
+    host = (request.headers.get("host") or "").lower()
+    return "solvya" in host
+
+
 @app.api_route("/robots.txt", methods=["GET", "HEAD"])
-async def robots_txt():
-    body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://awaazlabs.in/sitemap.xml\n"
+async def robots_txt(request: Request):
+    dom = "https://solvyaone.awaazlabs.in" if _is_solvya(request) else "https://awaazlabs.in"
+    body = f"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: {dom}/sitemap.xml\n"
     return Response(content=body, media_type="text/plain")
 
 
 @app.api_route("/sitemap.xml", methods=["GET", "HEAD"])
-async def sitemap_xml():
-    xml = """<?xml version="1.0" encoding="UTF-8"?>
+async def sitemap_xml(request: Request):
+    if _is_solvya(request):
+        xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://solvyaone.awaazlabs.in/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+</urlset>"""
+    else:
+        xml = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://awaazlabs.in/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
   <url><loc>https://awaazlabs.in/zara</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -869,13 +883,25 @@ async def health():
 
 
 @app.api_route("/", methods=["GET", "HEAD"])
-async def serve_index():
-    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
+async def serve_index(request: Request):
+    target = "solvya.html" if _is_solvya(request) else "index.html"
+    return FileResponse(STATIC_DIR / target, headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
-@app.get("/admin")
-async def serve_admin():
-    return FileResponse(STATIC_DIR / "admin.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
+@app.api_route("/admin", methods=["GET", "HEAD"])
+async def serve_admin(request: Request):
+    target = "solvya-admin.html" if _is_solvya(request) else "admin.html"
+    return FileResponse(STATIC_DIR / target, headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
+
+
+@app.api_route("/solvya", methods=["GET", "HEAD"])
+async def serve_solvya_alias():
+    return FileResponse(STATIC_DIR / "solvya.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
+
+
+@app.api_route("/solvya-admin", methods=["GET", "HEAD"])
+async def serve_solvya_admin_alias():
+    return FileResponse(STATIC_DIR / "solvya-admin.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 @app.api_route("/zara", methods=["GET", "HEAD"])

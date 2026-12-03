@@ -1,0 +1,502 @@
+"""
+SolvyaOne Backend Routes (FastAPI + Supabase + Groq/Gemini/Cloudflare Auto-Fallback)
+Mounted on main.py so solvyaone.awaazlabs.in shares the AwaazLab server & database.
+"""
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import time
+from typing import Any, Dict, List, Optional
+
+import httpx
+from fastapi import APIRouter, Header, HTTPException, Request
+from pydantic import BaseModel
+
+solvya_router = APIRouter(prefix="/api/solvya", tags=["solvyaone"])
+
+SUPABASE_URL = "".join(os.getenv("SUPABASE_URL", "").split()).rstrip("/")
+SUPABASE_ANON_KEY = "".join(os.getenv("SUPABASE_ANON_KEY", "").split())
+SUPABASE_SERVICE_ROLE_KEY = "".join(os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").split())
+
+GEMINI_API_KEY = "".join(os.getenv("GEMINI_API_KEY", "").split())
+GROQ_API_KEY = "".join(os.getenv("GROQ_API_KEY", "").split())
+CF_ACCOUNT_ID = "".join(os.getenv("CF_ACCOUNT_ID", "").split())
+CF_API_TOKEN = "".join(os.getenv("CF_API_TOKEN", "").split())
+
+SOLVYA_ADMIN_EMAIL = (os.getenv("SOLVYA_ADMIN_EMAIL") or os.getenv("ADMIN_EMAIL", "admin@solvyaone.demo")).split(",")[0].strip().lower()
+SOLVYA_ADMIN_PASS = (os.getenv("SOLVYA_ADMIN_PASS") or "demo1234").strip()
+SOLVYA_SECRET = (os.getenv("SUPABASE_SERVICE_ROLE_KEY") or "solvya-local-secret-key").encode("utf-8")
+
+STU_BASE = 20000
+LOCK_MS = 3 * 3600 * 1000
+
+# In-memory fallback when Supabase tables aren't created yet
+_MEM_STATE: Dict[str, Any] = {
+    "island_pos": {"x": 0, "y": 0, "s": 1},
+    "banner": {"on": True, "text": "Never share your OTP, PIN or password with anyone."},
+    "chips": ["UPI payment failed", "Aadhaar mobile link", "IRCTC refund", "Fraud call"],
+    "set": {
+        "name": "SolvyaOne",
+        "tag": "Har Digital Problem Ka Simple Solution",
+        "email": "prathmeshchindhe2008@gmail.com",
+        "maint": False,
+        "maintMsg": "We are improving SolvyaOne. Please visit again soon.",
+        "ads": True,
+        "ai": True,
+        "voice": True,
+        "upload": True,
+        "share": True,
+        "payments": False,
+        "langs": {"hi": True, "en": True, "mr": True},
+    },
+    "P": [],
+    "plans": [
+        {"id": 1, "name": "Free", "price": 0, "limit": 10, "on": True, "hl": False, "feat": ["10 questions per day", "Ads shown", "All languages"]},
+        {"id": 2, "name": "Pro", "price": 99, "limit": 100, "on": False, "hl": True, "feat": ["100 questions per day", "No ads", "Priority answers"]},
+        {"id": 3, "name": "Max", "price": 299, "limit": 0, "on": False, "hl": False, "feat": ["Unlimited questions", "No ads", "Priority support"]},
+    ],
+    "coupons": [{"code": "WELCOME20", "pct": 20, "on": True}],
+    "team": [{"n": "Prathmesh Chindhe", "e": "prathmeshchindhe2008@gmail.com", "r": "Owner"}],
+    "act": ["SolvyaOne live backend ready"],
+}
+_MEM_USERS: Dict[str, Dict[str, Any]] = {}
+
+
+def _sb_headers() -> Dict[str, str]:
+    return {
+        "apikey": SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": f"Bearer {SUPABASE_SERVICE_ROLE_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation",
+    }
+
+
+def _hash_pw(pw: str, salt: Optional[str] = None) -> str:
+    s = salt or secrets.token_hex(8)
+    dk = hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), s.encode("utf-8"), 60000).hex()
+    return f"{s}${dk}"
+
+
+def _verify_pw(pw: str, stored: str) -> bool:
+    if "$" not in stored:
+        return False
+    s, _ = stored.split("$", 1)
+    return hmac.compare_digest(_hash_pw(pw, s), stored)
+
+
+def _sign_admin(email: str) -> str:
+    exp = int(time.time()) + 7 * 86400
+    msg = f"{email}:{exp}".encode("utf-8")
+    sig = hmac.new(SOLVYA_SECRET, msg, hashlib.sha256).hexdigest()
+    return f"{email}:{exp}:{sig}"
+
+
+def _check_admin_token(token: Optional[str]) -> bool:
+    if not token:
+        return False
+    parts = token.split(":")
+    if len(parts) != 3:
+        return False
+    email, exp_s, sig = parts
+    try:
+        if int(exp_s) < int(time.time()):
+            return False
+    except ValueError:
+        return False
+    expected = hmac.new(SOLVYA_SECRET, f"{email}:{exp_s}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(sig, expected)
+
+
+async def _load_state() -> Dict[str, Any]:
+    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+        return _MEM_STATE
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            r = await client.get(
+                f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.2&select=data",
+                headers=_sb_headers(),
+            )
+            if r.status_code == 200 and r.json():
+                data = r.json()[0].get("data") or {}
+                merged = dict(_MEM_STATE)
+                merged.update(data)
+                return merged
+    except Exception:
+        pass
+    return _MEM_STATE
+
+
+async def _save_state(new_state: Dict[str, Any]) -> Dict[str, Any]:
+    _MEM_STATE.update(new_state)
+    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+        return _MEM_STATE
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            r = await client.get(
+                f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.2&select=id",
+                headers=_sb_headers(),
+            )
+            if r.status_code == 200 and r.json():
+                await client.patch(
+                    f"{SUPABASE_URL}/rest/v1/site_settings?id=eq.2",
+                    headers=_sb_headers(),
+                    json={"data": _MEM_STATE},
+                )
+            else:
+                await client.post(
+                    f"{SUPABASE_URL}/rest/v1/site_settings",
+                    headers=_sb_headers(),
+                    json={"id": 2, "data": _MEM_STATE},
+                )
+    except Exception:
+        pass
+    return _MEM_STATE
+
+
+async def _get_user(username: str) -> Optional[Dict[str, Any]]:
+    un = username.strip().lower()
+    if not un:
+        return None
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                r = await client.get(
+                    f"{SUPABASE_URL}/rest/v1/solvya_users?username=eq.{un}&select=*",
+                    headers=_sb_headers(),
+                )
+                if r.status_code == 200 and r.json():
+                    return r.json()[0]
+        except Exception:
+            pass
+    return _MEM_USERS.get(un)
+
+
+async def _upsert_user(user: Dict[str, Any]) -> Dict[str, Any]:
+    un = user["username"].strip().lower()
+    _MEM_USERS[un] = user
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                headers = _sb_headers()
+                headers["Prefer"] = "resolution=merge-duplicates,return=representation"
+                r = await client.post(
+                    f"{SUPABASE_URL}/rest/v1/solvya_users",
+                    headers=headers,
+                    json=user,
+                )
+                if r.status_code in (200, 201) and r.json():
+                    return r.json()[0]
+        except Exception:
+            pass
+    return user
+
+
+def _public_user(u: Dict[str, Any]) -> Dict[str, Any]:
+    now_ms = int(time.time() * 1000)
+    lock_until = int(u.get("lock_until") or 0)
+    credits = int(u.get("credits") if u.get("credits") is not None else STU_BASE)
+    max_credits = int(u.get("max_credits") or STU_BASE)
+    if lock_until and now_ms >= lock_until:
+        lock_until = 0
+        credits = STU_BASE
+        max_credits = STU_BASE
+    return {
+        "username": u["username"],
+        "credits": credits,
+        "max_credits": max_credits,
+        "lock_until": lock_until,
+        "refs": u.get("refs") or [],
+    }
+
+
+async def _call_ai(question: str, history: List[Dict[str, str]], mode: str, lang: str, tier: str) -> Dict[str, str]:
+    lang_map = {
+        "hi": "Hindi (Devanagari or natural Hinglish)",
+        "en": "English",
+        "mr": "Marathi",
+    }
+    lang_label = lang_map.get(lang, lang or "Hindi/English")
+    if mode == "study":
+        sys_prompt = (
+            f"You are SolvyaOne Study Assistant for Engineering, Medical, and College students. "
+            f"Reply in {lang_label}. Give clear, accurate, step-by-step, exam-ready explanations with formulas, "
+            f"code examples, or clinical points where relevant. Remember all prior turns for follow-up questions."
+        )
+    else:
+        sys_prompt = (
+            f"You are SolvyaOne (Managed by AwaazLabs), an Indian digital & everyday helper (UPI, Aadhaar, IRCTC, "
+            f"DigiLocker, PAN, FASTag, Cyber Safety, and general questions). Reply clearly in {lang_label}. "
+            f"Never ask for OTP, PIN, passwords, or Aadhaar numbers. Remember prior turns for follow-up questions."
+        )
+
+    clean_hist: List[Dict[str, str]] = []
+    for m in (history or [])[-10:]:
+        role = "assistant" if m.get("role") == "assistant" else "user"
+        content = str(m.get("content") or "").strip()
+        if content:
+            clean_hist.append({"role": role, "content": content[:2500]})
+
+    max_tok = 950 if tier == "Pro" else (1200 if tier == "Max" else 650)
+
+    # 1. Groq (Fastest)
+    if GROQ_API_KEY:
+        try:
+            msgs = [{"role": "system", "content": sys_prompt}] + clean_hist + [{"role": "user", "content": question}]
+            model = "llama-3.1-8b-instant" if tier == "Lite" else "llama-3.3-70b-versatile"
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                r = await client.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
+                    json={"model": model, "messages": msgs, "temperature": 0.55, "max_tokens": max_tok},
+                )
+                if r.status_code == 200:
+                    txt = r.json()["choices"][0]["message"]["content"].strip()
+                    return {"reply": txt, "model": f"Groq · {model}"}
+        except Exception:
+            pass
+
+    # 2. Gemini (Fallback + Strong Hindi/Marathi)
+    if GEMINI_API_KEY:
+        try:
+            contents = [
+                {"role": ("model" if m["role"] == "assistant" else "user"), "parts": [{"text": m["content"]}]}
+                for m in clean_hist
+            ]
+            contents.append({"role": "user", "parts": [{"text": question}]})
+            async with httpx.AsyncClient(timeout=25.0) as client:
+                r = await client.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}",
+                    headers={"Content-Type": "application/json"},
+                    json={
+                        "system_instruction": {"parts": [{"text": sys_prompt}]},
+                        "contents": contents,
+                        "generationConfig": {"maxOutputTokens": max_tok, "temperature": 0.55},
+                    },
+                )
+                if r.status_code == 200:
+                    data = r.json()
+                    txt = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    return {"reply": txt, "model": "Gemini 2.5 Flash"}
+        except Exception:
+            pass
+
+    # 3. Cloudflare Workers AI (Backup)
+    if CF_ACCOUNT_ID and CF_API_TOKEN:
+        try:
+            msgs = [{"role": "system", "content": sys_prompt}] + clean_hist + [{"role": "user", "content": question}]
+            async with httpx.AsyncClient(timeout=25.0) as client:
+                r = await client.post(
+                    f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.1-8b-instruct",
+                    headers={"Authorization": f"Bearer {CF_API_TOKEN}", "Content-Type": "application/json"},
+                    json={"messages": msgs, "max_tokens": max_tok},
+                )
+                if r.status_code == 200:
+                    txt = r.json()["result"]["response"].strip()
+                    return {"reply": txt, "model": "Cloudflare Llama 3.1"}
+        except Exception:
+            pass
+
+    raise HTTPException(503, "No AI API key configured on server (GROQ_API_KEY / GEMINI_API_KEY).")
+
+
+class ChatReq(BaseModel):
+    question: str
+    history: List[Dict[str, str]] = []
+    mode: str = "setu"
+    lang: str = "hi"
+    tier: str = "Lite"
+    username: Optional[str] = None
+
+
+class AuthReq(BaseModel):
+    username: str
+    password: str
+    ref_by: Optional[str] = None
+
+
+class ForgotReq(BaseModel):
+    username: str
+    new_password: str
+
+
+class AdminLoginReq(BaseModel):
+    email: str
+    password: str
+
+
+@solvya_router.get("/public")
+async def get_public():
+    st = await _load_state()
+    return {
+        "island_pos": st.get("island_pos") or {"x": 0, "y": 0, "s": 1},
+        "banner": st.get("banner") or {},
+        "chips": st.get("chips") or [],
+        "set": st.get("set") or {},
+        "problems": [p for p in (st.get("P") or []) if p.get("on")],
+        "plans": [p for p in (st.get("plans") or []) if p.get("on")],
+        "supabaseUrl": SUPABASE_URL,
+        "supabaseAnonKey": SUPABASE_ANON_KEY,
+    }
+
+
+@solvya_router.post("/chat")
+async def chat_endpoint(req: ChatReq):
+    q = (req.question or "").strip()
+    if not q:
+        raise HTTPException(400, "Question is required.")
+
+    user_info = None
+    now_ms = int(time.time() * 1000)
+
+    if req.username:
+        u = await _get_user(req.username)
+        if u and req.mode == "study":
+            pub = _public_user(u)
+            if pub["lock_until"] and now_ms < pub["lock_until"]:
+                raise HTTPException(429, detail={"code": "STUDY_LOCKED", "lock_until": pub["lock_until"]})
+            user_info = pub
+
+    res = await _call_ai(q, req.history, req.mode, req.lang, req.tier)
+
+    if req.username and req.mode == "study":
+        u = await _get_user(req.username)
+        if u:
+            pub = _public_user(u)
+            used = len(q) + len(res["reply"])
+            new_cred = max(0, pub["credits"] - used)
+            lock_until = (now_ms + LOCK_MS) if new_cred <= 0 else 0
+            u["credits"] = new_cred
+            u["max_credits"] = pub["max_credits"]
+            u["lock_until"] = lock_until
+            await _upsert_user(u)
+            user_info = _public_user(u)
+
+    return {"reply": res["reply"], "model": res["model"], "user": user_info}
+
+
+@solvya_router.post("/auth/register")
+async def auth_register(req: AuthReq):
+    un = "".join(c for c in req.username.strip().lower() if c.isalnum() or c == "_")
+    if len(un) < 3 or len(req.password.strip()) < 4:
+        raise HTTPException(400, "Username min 3 chars aur password min 4 chars rakhein.")
+    existing = await _get_user(un)
+    if existing:
+        raise HTTPException(409, "Yeh @username pehle se registered hai. Sign In karein.")
+
+    new_u = {
+        "username": un,
+        "password_hash": _hash_pw(req.password.strip()),
+        "credits": STU_BASE,
+        "max_credits": STU_BASE,
+        "lock_until": 0,
+        "refs": [],
+        "referred_by": (req.ref_by or "").strip().lower() or None,
+    }
+    await _upsert_user(new_u)
+
+    # Credit referrer +20,000 chars and unlock 3-hr lock!
+    ref_code = (req.ref_by or "").strip().lower().lstrip("@")
+    if ref_code and ref_code != un:
+        ref_u = await _get_user(ref_code)
+        if ref_u:
+            pub = _public_user(ref_u)
+            refs = list(pub["refs"])
+            refs.insert(0, {"u": un, "t": int(time.time() * 1000)})
+            ref_u["refs"] = refs
+            ref_u["credits"] = pub["credits"] + STU_BASE
+            ref_u["max_credits"] = max(pub["max_credits"], ref_u["credits"])
+            ref_u["lock_until"] = 0
+            await _upsert_user(ref_u)
+
+    return {"user": _public_user(new_u)}
+
+
+@solvya_router.post("/auth/login")
+async def auth_login(req: AuthReq):
+    un = "".join(c for c in req.username.strip().lower() if c.isalnum() or c == "_")
+    u = await _get_user(un)
+    if not u or not _verify_pw(req.password.strip(), u.get("password_hash") or ""):
+        raise HTTPException(401, "Username ya password galat hai.")
+    pub = _public_user(u)
+    return {"user": pub}
+
+
+@solvya_router.post("/auth/forgot")
+async def auth_forgot(req: ForgotReq):
+    un = "".join(c for c in req.username.strip().lower() if c.isalnum() or c == "_")
+    if len(req.new_password.strip()) < 4:
+        raise HTTPException(400, "Naya password kam se kam 4 characters ka rakhein.")
+    u = await _get_user(un)
+    if not u:
+        raise HTTPException(404, "Yeh @username nahi mila.")
+    u["password_hash"] = _hash_pw(req.new_password.strip())
+    await _upsert_user(u)
+    return {"status": "ok"}
+
+
+@solvya_router.post("/auth/google")
+async def auth_google(request: Request):
+    body = await request.json()
+    token = (body.get("access_token") or "").strip()
+    if not token or not SUPABASE_URL or not SUPABASE_ANON_KEY:
+        raise HTTPException(400, "Google auth token missing.")
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        r = await client.get(
+            f"{SUPABASE_URL}/auth/v1/user",
+            headers={"apikey": SUPABASE_ANON_KEY, "Authorization": f"Bearer {token}"},
+        )
+        if r.status_code != 200:
+            raise HTTPException(401, "Google session invalid.")
+        g_user = r.json()
+    email = (g_user.get("email") or "student").split("@")[0]
+    un = "".join(c for c in email.lower() if c.isalnum() or c == "_")[:18] or "student"
+    u = await _get_user(un)
+    if not u:
+        u = {
+            "username": un,
+            "password_hash": _hash_pw(secrets.token_hex(12)),
+            "credits": STU_BASE,
+            "max_credits": STU_BASE,
+            "lock_until": 0,
+            "refs": [],
+            "referred_by": (body.get("ref_by") or "").strip().lower() or None,
+        }
+        await _upsert_user(u)
+    return {"user": _public_user(u)}
+
+
+@solvya_router.get("/user/{username}")
+async def get_user_info(username: str):
+    u = await _get_user(username)
+    if not u:
+        raise HTTPException(404, "User not found.")
+    return {"user": _public_user(u)}
+
+
+@solvya_router.post("/admin/login")
+async def admin_login(req: AdminLoginReq):
+    em = req.email.strip().lower()
+    if em != SOLVYA_ADMIN_EMAIL or not hmac.compare_digest(req.password, SOLVYA_ADMIN_PASS):
+        raise HTTPException(401, "Admin email ya password galat hai.")
+    return {"token": _sign_admin(em), "email": em}
+
+
+@solvya_router.get("/admin/state")
+async def admin_get_state(x_solvya_admin: Optional[str] = Header(None)):
+    if not _check_admin_token(x_solvya_admin):
+        raise HTTPException(401, "Admin authorization required.")
+    st = await _load_state()
+    return st
+
+
+@solvya_router.post("/admin/state")
+async def admin_save_state(request: Request, x_solvya_admin: Optional[str] = Header(None)):
+    if not _check_admin_token(x_solvya_admin):
+        raise HTTPException(401, "Admin authorization required.")
+    payload = await request.json()
+    if not isinstance(payload, dict):
+        raise HTTPException(400, "Invalid state payload.")
+    saved = await _save_state(payload)
+    return {"status": "ok", "state": saved}
