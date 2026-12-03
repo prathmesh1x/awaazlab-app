@@ -645,6 +645,49 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 #isl.isl{transform:translate3d(var(--ix,0px),var(--iy,0px),0) scale(var(--is,1))!important}
 #isl.isl.on{transform:translate3d(var(--ix,0px),var(--iy,0px),0) scale(calc(var(--is,1) * 1.05))!important}
 
+
+.stu-ref-btn{
+  padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;
+  background:rgba(236,72,153,.14);color:#db2777;border:1px solid rgba(236,72,153,.35);
+  display:inline-flex;align-items:center;gap:4px;margin-left:6px;cursor:pointer;
+}
+:root[data-theme="dark"] .stu-ref-btn{color:#f472b6}
+.ref-ov{
+  position:fixed;inset:0;z-index:72;background:rgba(2,6,23,.6);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;place-items:center;padding:16px;
+}
+.ref-ov.on{display:grid}
+.ref-modal{
+  width:100%;max-width:400px;background:var(--dk);border:1px solid var(--gb);
+  border-radius:22px;padding:16px;display:grid;gap:10px;
+  box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:84dvh;overflow-y:auto;
+}
+
+
+/* Compact ringless Chat & Mic icons with soft normal shadow + zero Dynamic Island overlap */
+.hl6{gap:4px!important}
+.hl6 .stories{gap:4px!important}
+.hl6 .sr{width:26px;height:26px}
+.hl6 .ring{
+  width:26px!important;height:26px!important;padding:0!important;
+  background:var(--glass)!important;border:1px solid var(--gb)!important;
+  box-shadow:0 2px 6px rgba(0,0,0,.08)!important;
+}
+.hl6 .ring::after{display:none!important}
+.hl6 .ring span{background:transparent!important;font-size:13px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.hl6 .sr.on .ring{background:rgba(79,70,229,.12)!important;border-color:rgba(79,70,229,.35)!important;transform:scale(1.04)!important}
+#isl.isl.has-txt{max-width:calc(100vw - 235px)!important}
+
+
+/* Smooth Spring Toggle & Modal Animations */
+.tog{transition:background .3s ease,box-shadow .3s ease!important}
+.tog::after{transition:transform .36s cubic-bezier(.34,1.56,.64,1),width .2s ease!important}
+.tog:active::after{width:24px}
+.tog.on{box-shadow:0 0 12px rgba(16,185,129,.45)}
+.tog.on:active::after{transform:translateX(16px)!important}
+.auth-box,.ref-modal{animation:pop .32s cubic-bezier(.22,1,.36,1) both}
+
 </style>
 </head>
 <body>
@@ -669,7 +712,7 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 
 <div class="stu-dash" id="stuDash">
   <div class="glass stu-meter">
-    <div class="stu-mtop"><span>⚡ Study Credits</span><span id="stuCredTxt">20,000 / 20,000 chars</span></div>
+    <div class="stu-mtop"><span style="display:inline-flex;align-items:center">⚡ Study Credits <button class="stu-ref-btn" id="openRefDash" title="Referral Dashboard">🎁 Refer</button></span><span id="stuCredTxt">20,000 / 20,000 chars</span></div>
     <div class="stu-bar"><i id="stuBar" style="width:100%"></i></div>
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mu)">
       <span>20k chars ke baad 3-hr cooldown lock</span>
@@ -710,7 +753,7 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 <div id="studio"><div class="stage" id="stage">
 <div id="s-voice"><div class="vw"><b></b><b></b><b></b><b></b><b></b></div><span id="sv-txt">Speaking…</span></div>
 <div id="s-idle" class="show"><span id="sv-idle" style="opacity:.85">Tap a topic below or Speak to hear SolvyaOne</span></div>
-</div><div class="st-chips" id="st-chips"></div><button class="go" id="go">🔊 Speak Demo</button></div>
+</div><div class="st-chips" id="st-chips"></div><button class="go" id="go">🔊 Speak Now</button></div>
 
 <div class="fl" id="fl"><button class="glass" id="top">↑ Top</button><button class="glass" id="nw">＋ New</button></div>
 <div class="dock" id="dock"><div class="dock-credit">Vision by • Prathmesh Chindhe · Managed by • aawazlabs.in</div><div class="mrow"><div class="seg mini" id="seg"><div class="m-glider" id="gl"></div><button class="on">Lite</button><button>Pro</button><button>Max</button></div></div><div class="box"><button class="cb" id="up" aria-label="upload"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="ta" rows="1" placeholder=""></textarea><button class="ib fsb" id="fsBtn" aria-label="expand">⤢</button><button class="cb" id="mic" aria-label="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="send" id="sd" aria-label="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div><div class="pv" id="pv"></div></div>
@@ -798,6 +841,28 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
     </div>
   </div>
 </div>
+
+<div class="ref-ov" id="refOv">
+  <div class="ref-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:16px">🎁 Referral Dashboard &amp; Tracking</b>
+      <button class="ib" id="refClose" aria-label="close">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--mu)">Apni link share karein — har friend join hone par <b>+20,000 Study chars</b> turant milenge!</div>
+    <div class="ref-link"><span id="refUrlM">…</span><button id="refCopyM" style="font-weight:700;color:#4f46e5">Copy</button></div>
+    <div class="ref-btns">
+      <button class="pri" id="refShareM">📤 Share Link</button>
+      <button id="refWaM">💬 WhatsApp</button>
+    </div>
+    <div class="ref-stats">
+      <div><b id="refCntM">0</b><span style="font-size:11px;color:var(--mu)">Friends Joined</span></div>
+      <div><b id="refBonusM">0</b><span style="font-size:11px;color:var(--mu)">Bonus Chars</span></div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--mu)">Tracking History:</div>
+    <div class="ref-list" id="refListM"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <input type="file" id="fi" hidden>
 </div>
@@ -875,9 +940,9 @@ $("dots").onclick=function(e){if(e.target.dataset.i)tipGo(+e.target.dataset.i)};
 tipAuto();
 
 var U={
-hi:{wh:"नमस्ते 👋",wp:"हर डिजिटल प्रॉब्लम का सिंपल सॉल्यूशन। अपनी UPI, ऐप या सरकारी समस्या लिखें, बोलें या नीचे से चुनें।",ph:"अपना सवाल लिखें…",pv:"🔒 यहाँ OTP, PIN, पासवर्ड या आधार नंबर न लिखें।",inst:"📲 होम स्क्रीन पर जोड़ें",ih:"ब्राउज़र मेनू में ‘Add to Home screen’ चुनें।",src:"आधिकारिक स्रोत",ok:"👍 मददगार",no:"👎 गलत",sh:"↗ शेयर",cp:"📋 कॉपी",cpd:"कॉपी हो गया!",ls:"🔊 सुनें",stp:"⏹ रोकें",nospk:"इस ब्राउज़र में वॉइस उपलब्ध नहीं है।",ty:"धन्यवाद! 🙏",demo:"डेमो जवाब: असली वर्ज़न में आधिकारिक स्रोत से जाँचा जाएगा।",nm:"यह सवाल अभी डेमो में नहीं है। UPI, आधार, IRCTC, DigiLocker, PAN, FASTag, फ्रॉड या ऐप क्रैश के बारे में पूछें।",nomic:"इस ब्राउज़र में माइक उपलब्ध नहीं है या अनुमति नहीं मिली।",em:"चिंता न करें, यह आम समस्या है और अक्सर आसानी से सुलझ जाती है। 💙",th:"SolvyaOne जवाब तैयार कर रहा है…",fu:"आप यह भी पूछ सकते हैं:",bye:"और कोई डिजिटल दिक्कत हो तो SolvyaOne से पूछें, हम यहीं हैं। 🤝",tr:"✔ आधिकारिक स्रोत · 🔒 प्राइवेसी पहले · 🇮🇳 हिन्दी, English, मराठी",svi:"नीचे टॉपिक चुनें या Speak Demo दबाएँ",svb:"🔊 डेमो सुनें"},
-en:{wh:"Hello 👋",wp:"Har Digital Problem Ka Simple Solution. Type, speak or pick a UPI, app or government problem below.",ph:"Type your question…",pv:"🔒 Do not type OTP, PIN, password or Aadhaar number here.",inst:"📲 Add to home screen",ih:"Choose ‘Add to Home screen’ in your browser menu.",src:"Official source",ok:"👍 Helpful",no:"👎 Wrong",sh:"↗ Share",cp:"📋 Copy",cpd:"Copied!",ls:"🔊 Listen",stp:"⏹ Stop",nospk:"Voice playback is unavailable in this browser.",ty:"Thank you! 🙏",demo:"Demo reply: the real version will be verified against official sources.",nm:"This question isn’t in the demo yet. Ask about UPI, Aadhaar, IRCTC, DigiLocker, PAN, FASTag, fraud or app crashes.",nomic:"Mic is unavailable in this browser or permission was denied.",em:"Don’t worry, this is a common problem and it’s often easy to fix. 💙",th:"SolvyaOne is preparing your answer…",fu:"You may also ask:",bye:"Got another digital problem? Ask SolvyaOne, we’re right here. 🤝",tr:"✔ Official sources · 🔒 Privacy first · 🇮🇳 Hindi, English, Marathi",svi:"Pick a topic below or tap Speak Demo",svb:"🔊 Speak Demo"},
-mr:{wh:"नमस्कार 👋",wp:"प्रत्येक डिजिटल समस्येवर सोपा उपाय. तुमची UPI, ॲप किंवा सरकारी समस्या लिहा, बोला किंवा खालून निवडा.",ph:"तुमचा प्रश्न लिहा…",pv:"🔒 येथे OTP, PIN, पासवर्ड किंवा आधार क्रमांक लिहू नका.",inst:"📲 होम स्क्रीनवर जोडा",ih:"ब्राउझर मेनूमध्ये ‘Add to Home screen’ निवडा.",src:"अधिकृत स्रोत",ok:"👍 उपयुक्त",no:"👎 चुकीचे",sh:"↗ शेअर",cp:"📋 कॉपी",cpd:"कॉपी झाले!",ls:"🔊 ऐका",stp:"⏹ थांबवा",nospk:"या ब्राउझरमध्ये आवाज उपलब्ध नाही.",ty:"धन्यवाद! 🙏",demo:"डेमो उत्तर: खरी आवृत्ती अधिकृत स्रोतांवरून तपासली जाईल.",nm:"हा प्रश्न अजून डेमोमध्ये नाही. UPI, आधार, IRCTC, DigiLocker, PAN, FASTag, फसवणूक किंवा ॲप क्रॅश याबद्दल विचारा.",nomic:"या ब्राउझरमध्ये माइक उपलब्ध नाही किंवा परवानगी मिळाली नाही.",em:"काळजी करू नका, ही सामान्य समस्या आहे आणि ती अनेकदा सहज सुटते. 💙",th:"SolvyaOne उत्तर तयार करत आहे…",fu:"तुम्ही हेही विचारू शकता:",bye:"आणखी डिजिटल अडचण असल्यास SolvyaOne ला विचारा, आम्ही इथेच आहोत. 🤝",tr:"✔ अधिकृत स्रोत · 🔒 प्रायव्हसी प्रथम · 🇮🇳 हिन्दी, English, मराठी",svi:"खाली विषय निवडा किंवा Speak Demo दाबा",svb:"🔊 डेमो ऐका"}};
+hi:{wh:"नमस्ते 👋",wp:"हर डिजिटल प्रॉब्लम का सिंपल सॉल्यूशन। अपनी UPI, ऐप या सरकारी समस्या लिखें, बोलें या नीचे से चुनें।",ph:"अपना सवाल लिखें…",pv:"🔒 यहाँ OTP, PIN, पासवर्ड या आधार नंबर न लिखें।",inst:"📲 होम स्क्रीन पर जोड़ें",ih:"ब्राउज़र मेनू में ‘Add to Home screen’ चुनें।",src:"आधिकारिक स्रोत",ok:"👍 मददगार",no:"👎 गलत",sh:"↗ शेयर",cp:"📋 कॉपी",cpd:"कॉपी हो गया!",ls:"🔊 सुनें",stp:"⏹ रोकें",nospk:"इस ब्राउज़र में वॉइस उपलब्ध नहीं है।",ty:"धन्यवाद! 🙏",demo:"⚡ SolvyaOne AI जवाब · आधिकारिक स्रोतों से जाँचे",nm:"यह सवाल अभी उपलब्ध नहीं है। UPI, आधार, IRCTC, DigiLocker, PAN, FASTag, फ्रॉड या ऐप क्रैश के बारे में पूछें।",nomic:"इस ब्राउज़र में माइक उपलब्ध नहीं है या अनुमति नहीं मिली।",em:"चिंता न करें, यह आम समस्या है और अक्सर आसानी से सुलझ जाती है। 💙",th:"SolvyaOne जवाब तैयार कर रहा है…",fu:"आप यह भी पूछ सकते हैं:",bye:"और कोई डिजिटल दिक्कत हो तो SolvyaOne से पूछें, हम यहीं हैं। 🤝",tr:"✔ आधिकारिक स्रोत · 🔒 प्राइवेसी पहले · 🇮🇳 हिन्दी, English, मराठी",svi:"नीचे टॉपिक चुनें या Speak दबाएँ",svb:"🔊 सुनें"},
+en:{wh:"Hello 👋",wp:"Har Digital Problem Ka Simple Solution. Type, speak or pick a UPI, app or government problem below.",ph:"Type your question…",pv:"🔒 Do not type OTP, PIN, password or Aadhaar number here.",inst:"📲 Add to home screen",ih:"Choose ‘Add to Home screen’ in your browser menu.",src:"Official source",ok:"👍 Helpful",no:"👎 Wrong",sh:"↗ Share",cp:"📋 Copy",cpd:"Copied!",ls:"🔊 Listen",stp:"⏹ Stop",nospk:"Voice playback is unavailable in this browser.",ty:"Thank you! 🙏",demo:"⚡ SolvyaOne AI reply · Verify key steps on official sites",nm:"Please rephrase or ask any question. Ask about UPI, Aadhaar, IRCTC, DigiLocker, PAN, FASTag, fraud or app crashes.",nomic:"Mic is unavailable in this browser or permission was denied.",em:"Don’t worry, this is a common problem and it’s often easy to fix. 💙",th:"SolvyaOne is preparing your answer…",fu:"You may also ask:",bye:"Got another digital problem? Ask SolvyaOne, we’re right here. 🤝",tr:"✔ Official sources · 🔒 Privacy first · 🇮🇳 Hindi, English, Marathi",svi:"Pick a topic below or tap Speak",svb:"🔊 Speak Now"},
+mr:{wh:"नमस्कार 👋",wp:"प्रत्येक डिजिटल समस्येवर सोपा उपाय. तुमची UPI, ॲप किंवा सरकारी समस्या लिहा, बोला किंवा खालून निवडा.",ph:"तुमचा प्रश्न लिहा…",pv:"🔒 येथे OTP, PIN, पासवर्ड किंवा आधार क्रमांक लिहू नका.",inst:"📲 होम स्क्रीनवर जोडा",ih:"ब्राउझर मेनूमध्ये ‘Add to Home screen’ निवडा.",src:"अधिकृत स्रोत",ok:"👍 उपयुक्त",no:"👎 चुकीचे",sh:"↗ शेअर",cp:"📋 कॉपी",cpd:"कॉपी झाले!",ls:"🔊 ऐका",stp:"⏹ थांबवा",nospk:"या ब्राउझरमध्ये आवाज उपलब्ध नाही.",ty:"धन्यवाद! 🙏",demo:"⚡ SolvyaOne AI उत्तर · अधिकृत साइटवर खात्री करा",nm:"हा प्रश्न सध्या उपलब्ध नाही. UPI, आधार, IRCTC, DigiLocker, PAN, FASTag, फसवणूक किंवा ॲप क्रॅश याबद्दल विचारा.",nomic:"या ब्राउझरमध्ये माइक उपलब्ध नाही किंवा परवानगी मिळाली नाही.",em:"काळजी करू नका, ही सामान्य समस्या आहे आणि ती अनेकदा सहज सुटते. 💙",th:"SolvyaOne उत्तर तयार करत आहे…",fu:"तुम्ही हेही विचारू शकता:",bye:"आणखी डिजिटल अडचण असल्यास SolvyaOne ला विचारा, आम्ही इथेच आहोत. 🤝",tr:"✔ अधिकृत स्रोत · 🔒 प्रायव्हसी प्रथम · 🇮🇳 हिन्दी, English, मराठी",svi:"खाली विषय निवडा किंवा Speak दाबा",svb:"🔊 ऐका"}};
 
 var CH={
 hi:["UPI पेमेंट फेल","आधार मोबाइल लिंक","IRCTC रिफंड","फ्रॉड कॉल","DigiLocker दस्तावेज़","PAN-आधार लिंक"],
@@ -976,7 +1041,7 @@ function drList(anim){var q=$("dq").value.trim().toLowerCase(),d=DR[LG];
 var a=SS.filter(function(s){var ok=dtab=="h"?!s.arc:dtab=="p"?(s.pin&&!s.arc):s.arc;return ok&&(!q||s.t.toLowerCase().indexOf(q)>=0)});
 a.sort(function(x,y){return (y.pin?1:0)-(x.pin?1:0)});
 $("dl").className="dl"+(anim?" stag":"");
-$("dl").innerHTML=a.length?a.map(function(s,i){return '<div class="it'+(s.id==cid?' cur':'')+'" style="--i:'+i+'" data-id="'+s.id+'"><button class="itt" data-pa="o"><span>'+(s.pin?'📌 ':'')+esc(s.t)+'</span>'+(s.id==cid?'<small>'+d.cur+'</small>':'')+'</button><button class="ia" data-pa="p" title="'+(s.pin?d.unpin:d.pin)+'">'+(s.pin?'📍':'📌')+'</button><button class="ia" data-pa="a" title="'+(s.arc?d.unarc:d.arc)+'">'+(s.arc?'↩️':'🗂')+'</button>'+(s.arc?'<button class="ia" data-pa="d" title="'+d.del+'">🗑</button>':'')+'</div>'}).join(""):'<div class="em0">'+d.e+'</div>'}
+$("dl").innerHTML=a.length?a.map(function(s,i){return '<div class="it'+(s.id==cid?' cur':'')+'" style="--i:'+i+'" data-id="'+s.id+'"><button class="itt" data-pa="o"><span>'+(s.pin?'📌 ':'')+esc(s.t)+'</span>'+(s.id==cid?'<small>'+d.cur+'</small>':'')+'</button><button class="ia" data-pa="p" title="'+(s.pin?d.unpin:d.pin)+'">'+(s.pin?'📍':'📌')+'</button><button class="ia" data-pa="a" title="'+(s.arc?d.unarc:d.arc)+'">'+(s.arc?'↩️':'🗂')+'</button>'+'<button class="ia" data-pa="d" title="'+d.del+'">🗑</button>'+'</div>'}).join(""):'<div class="em0">'+d.e+'</div>'}
 function drStat(){var d=DR[LG];$("dstat").textContent=signed?d.in:d.out}
 function drTxt(){var d=DR[LG],b=$("dtabs").children;b[1].textContent=d.h;b[2].textContent=d.p;b[3].textContent=d.a;$("dnew").textContent=d.nw;$("dq").placeholder=d.sr;$("hlh").textContent=d.hl;[].forEach.call(document.querySelectorAll("[data-hl]"),function(e){e.textContent=d[e.dataset.hl]});drStat();drList(0)}
 function drOpen(o){if(o)snap();$("drw").classList.toggle("on",!!o);$("ov").classList.toggle("on",!!o);$("ham").classList.toggle("open",!!o);if(o)drList(1)}
@@ -1576,7 +1641,7 @@ H('1. Acceptance')+P('By using SolvyaOne you agree to these terms. If you do not
 H('2. Information only')+P('SolvyaOne gives general guidance. We are not the government, UIDAI, NPCI, IRCTC, any bank or any app company, and we are not affiliated with them. Always confirm steps and rules on the official website or app before acting.')+
 H('3. No professional advice')+P('Content, including Study Mode answers, is not legal, financial, medical or professional advice. Answers can be incomplete or wrong, so please verify important details.')+
 H('4. Safe and lawful use')+L(['Do not enter OTPs, PINs, passwords or card details.','Do not use SolvyaOne for fraud, harassment or anything unlawful.','Do not try to copy, scrape, overload or break the site.'])+
-H('5. Demo features')+P('Some features may be in demo or test form and can change or stop without notice.')+
+H('5. Service updates')+P('Features and guides may be updated or improved periodically to keep answers accurate.')+
 H('6. Intellectual property')+P('The SolvyaOne name, logo, design, text and code are © 2026 SolvyaOne. All rights reserved. You may not copy, sell or republish them without written permission.')+
 H('7. Third-party links')+P('We may link to official or other websites. We do not control them and are not responsible for their content.')+
 H('8. Paid plans and offers')+P('If paid plans or coupons are introduced, they will have their own clear terms before you pay.')+
@@ -1861,6 +1926,47 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
       toast("Google Auth server se connect nahi hua. Username/Password se sign in karein.");
     }
   };
+})();
+
+
+
+// === Referral Dashboard Modal + Post-Splash First-Time Auth Gate ===
+(function(){
+  function fillRefModal(){
+    var slug=uData.username||"guest";
+    $("refUrlM").textContent=REF_BASE()+"?ref="+slug;
+    var refs=uData.refs||[];
+    $("refCntM").textContent=refs.length;
+    $("refBonusM").textContent=(refs.length*20000).toLocaleString();
+    $("refListM").innerHTML=refs.length
+      ? refs.map(function(r){
+          var dt=r.t?new Date(r.t).toLocaleDateString():"Joined";
+          return '<div class="ref-row"><span>@'+r.u+' <small style="color:var(--mu)">('+dt+')</small></span><span style="color:#10b981;font-weight:700">+20,000 chars</span></div>';
+        }).join("")
+      : '<div style="color:var(--mu);text-align:center;padding:8px">Abhi koi referral join nahi hua hai — link share karein!</div>';
+  }
+
+  $("openRefDash").onclick=function(){fillRefModal();$("refOv").classList.add("on")};
+  $("refClose").onclick=function(){$("refOv").classList.remove("on")};
+  $("refOv").onclick=function(e){if(e.target===$("refOv"))$("refOv").classList.remove("on")};
+  $("refCopyM").onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($("refUrlM").textContent);toast("Referral link copied!")};
+  $("refShareM").onclick=function(){
+    var u=$("refUrlM").textContent,m="SolvyaOne Study Mode join karo aur free 20,000 AI study credits pao: "+u;
+    if(navigator.share){navigator.share({title:"SolvyaOne Study",text:m,url:u}).catch(function(){})}
+    else{navigator.clipboard&&navigator.clipboard.writeText(m);toast("Share message copied!")}
+  };
+  $("refWaM").onclick=function(){
+    var u=$("refUrlM").textContent;
+    window.open("https://wa.me/?text="+encodeURIComponent("SolvyaOne Study Mode join karo aur free 20,000 AI study credits pao: "+u),"_blank");
+  };
+
+  // Auto-open Sign Up / Login modal right after logo splash animation finishes if user not logged in
+  setTimeout(function(){
+    if(!uData.username && !$("authOv").classList.contains("on")){
+      if($("tabNew"))$("tabNew").click();
+      $("authOv").classList.add("on");
+    }
+  },1750);
 })();
 
 </script>
