@@ -856,7 +856,7 @@ def _is_solvya(request: Request) -> bool:
 
 @app.api_route("/robots.txt", methods=["GET", "HEAD"])
 async def robots_txt(request: Request):
-    dom = "https://solvyaone.awaazlabs.in" if _is_solvya(request) else "https://awaazlabs.in"
+    dom = "https://solvyaone.online" if _is_solvya(request) else "https://awaazlabs.in"
     body = f"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: {dom}/sitemap.xml\n"
     return Response(content=body, media_type="text/plain")
 
@@ -866,7 +866,7 @@ async def sitemap_xml(request: Request):
     if _is_solvya(request):
         xml = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://solvyaone.awaazlabs.in/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://solvyaone.online/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
 </urlset>"""
     else:
         xml = """<?xml version="1.0" encoding="UTF-8"?>
