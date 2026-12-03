@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e0e7ff">
+<title>SolvyaOne – Aurora Prism</title>
+<style>
+:root{--ta-min:36px;--ta-max:140px;--dk:rgba(255,255,255,.94);--bg:linear-gradient(145deg,#e0e7ff 0%,#fae8ff 50%,#cffafe 100%);--glass:rgba(255,255,255,.55);--gb:rgba(255,255,255,.7);--tx:#1b1740;--mu:#5b5f80;--g:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);--ease:cubic-bezier(.22,1,.36,1);box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dk:rgba(30,32,66,.94);color-scheme:dark;--bg:linear-gradient(145deg,#161a3d 0%,#2a1740 50%,#0f2b3a 100%);--glass:rgba(30,32,66,.55);--gb:rgba(255,255,255,.12);--tx:#eef0ff;--mu:#a8aecf}}
+:root[data-theme="dark"]{--dk:rgba(30,32,66,.94);color-scheme:dark;--bg:linear-gradient(145deg,#161a3d 0%,#2a1740 50%,#0f2b3a 100%);--glass:rgba(30,32,66,.55);--gb:rgba(255,255,255,.12);--tx:#eef0ff;--mu:#a8aecf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.glass{box-shadow:0 8px 32px rgba(79,70,229,.12);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--gb);border-radius:20px}
+.gt{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lite .glass,.lite .ring span{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lite .isl::before,.lite .ring::after{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--glass);border:1px solid var(--gb);transition:transform .15s var(--ease)}
+.chips button:active{transform:scale3d(.96,.96,1)}
+body::before,body::after{content:"";position:fixed;z-index:0;width:60vmax;height:60vmax;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;will-change:transform;animation:drift 14s ease-in-out infinite alternate}
+body::before{top:-25vmax;left:-20vmax;background:#c7d2fe}
+body::after{bottom:-25vmax;right:-20vmax;background:#fbcfe8;animation-delay:-7s}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale3d(1.15,1.15,1)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{background:#4f46e5;opacity:.3}:root:not([data-theme="light"]) body::after{background:#ec4899;opacity:.22}}
+:root[data-theme="dark"] body::before{background:#4f46e5;opacity:.3}:root[data-theme="dark"] body::after{background:#ec4899;opacity:.22}
+.lite body::before,.lite body::after{display:none}
+#app{z-index:1}
+.tools{display:flex;gap:8px;align-items:center}
+.lg{display:flex;padding:3px;border-radius:999px}
+.lg button{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;color:var(--mu);transition:color .2s,background .2s}
+.lg button.on{background:var(--g);color:#fff}
+.tools .ib,.top .ib{width:34px;height:34px;font-size:16px;background:var(--glass)}
+.pv{font-size:11.5px;color:var(--mu);padding:0 4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts a,.acts button{padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--glass);border:1px solid var(--gb);color:var(--tx);text-decoration:none}
+.acts button.speaking{background:var(--g);color:#fff;border-color:transparent}
+.trust{margin-top:12px;font-size:12.5px;font-weight:600;color:var(--mu)}
+.bye{margin-top:16px;font-weight:700}
+.thk{font-weight:600;color:var(--mu);font-size:14px}
+/* splash */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#6d5dfc 0%,#4f46e5 35%,#1e1b4b 100%);will-change:transform,opacity;transition:opacity .3s ease,transform .3s ease}
+#splash.out{opacity:0;transform:scale3d(1.04,1.04,1)}
+.sc{display:grid;justify-items:center;gap:18px;perspective:600px}
+.em{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.ic{position:absolute;inset:14px;border-radius:24px;background:var(--g);display:grid;place-items:center;font-size:34px;color:#fff;font-weight:800;overflow:hidden;animation:drop .6s var(--ease) both;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ic::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translate3d(-200%,0,0) skewX(-20deg);animation:sheen .7s .5s ease-out both}
+.orb{position:absolute;inset:0;animation:spin 1.2s linear infinite}
+.sonar{position:absolute;inset:14px;border-radius:24px;border:2px solid rgba(255,255,255,.7);animation:ring 1.1s .25s ease-out both}
+.st{position:relative;overflow:hidden;font-size:26px;font-weight:800;color:#fff;letter-spacing:.3px;padding:2px 6px}
+.st::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);mix-blend-mode:overlay;transform:translate3d(-100%,0,0);animation:sw .9s .35s ease-in-out both}
+.pb{width:160px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
+.pb i{display:block;height:100%;background:var(--g);transform-origin:left;transform:scaleX(0);animation:fill 1.3s linear both}
+@keyframes drop{from{opacity:0;transform:translate3d(0,-40px,0) scale3d(.6,.6,1) rotate(-18deg)}to{opacity:1;transform:none}}
+@keyframes sheen{to{transform:translate3d(450%,0,0) skewX(-20deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ring{from{opacity:.7;transform:scale3d(.8,.8,1)}to{opacity:0;transform:scale3d(2.6,2.6,1)}}
+@keyframes sw{to{transform:translate3d(100%,0,0)}}
+@keyframes fill{to{transform:scaleX(1)}}
+/* app */
+#app{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);display:flex;flex-direction:column;opacity:0;padding-top:env(safe-area-inset-top,0px)}
+#app.pop{animation:pop .42s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translate3d(0,22px,0) scale3d(.94,.94,1)}to{opacity:1;transform:none}}
+.hd{padding:8px 12px 6px;display:grid;gap:7px}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.top #th{justify-self:end}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.rtools{display:flex;align-items:center;gap:6px;margin-left:auto;min-width:0}
+.isl{justify-self:center;background:#020617;border-radius:999px;height:24px;padding:0 14px;display:flex;align-items:center;gap:4px;position:relative;transition:transform .3s var(--ease)}
+.isl::before{content:"";position:absolute;inset:0;border-radius:999px;box-shadow:0 0 18px 4px rgba(236,72,153,.55),0 0 26px 6px rgba(6,182,212,.45);opacity:0;transition:opacity .3s}
+.isl.on{transform:scale3d(1.12,1.12,1)}.isl.on::before{opacity:1}
+.isl b{width:3px;height:13px;border-radius:3px;background:linear-gradient(#06b6d4,#ec4899);transform:scale3d(1,.3,1);position:relative}
+.isl.on b{animation:eq .7s ease-in-out infinite alternate}
+.isl b:nth-child(2){animation-delay:.12s!important}.isl b:nth-child(3){animation-delay:.24s!important}.isl b:nth-child(4){animation-delay:.08s!important}.isl b:nth-child(5){animation-delay:.18s!important}
+@keyframes eq{from{transform:scale3d(1,.25,1)}to{transform:scale3d(1,1,1)}}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand h1{margin:0;font-size:20px}
+.stories{display:flex;gap:6px;justify-self:start;flex:none}
+.sr{display:grid;justify-items:center;gap:0;font-size:0;color:var(--mu);position:relative}
+.ring{width:34px;height:34px;padding:2px!important;border-radius:50%;background:var(--g);display:grid;place-items:center;transition:transform .25s var(--ease);position:relative}
+.ring::after{content:"";position:absolute;inset:-2px;border-radius:50%;box-shadow:0 0 16px 3px rgba(236,72,153,.5),0 0 22px 4px rgba(79,70,229,.4);opacity:0;transition:opacity .25s}
+.ring span{width:100%;height:100%;border-radius:50%;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;place-items:center;font-size:16px;position:relative;z-index:1}
+.sr.on .ring{transform:scale(1.06)}.sr.on .ring::after{opacity:1}.sr.on{color:var(--tx);font-weight:700}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:999px;width:150px;background:rgba(79,70,229,.1)}
+.seg button{position:relative;z-index:1;padding:6px 0;font-size:12px;font-weight:700;color:var(--mu);transition:color .2s}
+.seg button.on{color:#fff}
+.m-glider{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:999px;background:var(--g);transform:translateX(0);transition:transform .35s var(--ease);will-change:transform}
+/* chat */
+#chat{flex:1;min-height:0;overflow-y:auto;padding:0 14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.welcome{padding:8px 0 calc(var(--dh,130px) + 16px);display:grid;gap:12px}
+.welcome .glass{padding:16px}
+.welcome h2{margin:0 0 4px;font-size:22px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}.welcome p{margin:0;color:var(--mu);font-size:14px}
+.turn{min-height:var(--h,100%);padding-bottom:calc(var(--dh,130px) + 16px)}
+.u{margin-left:auto;max-width:85%;width:fit-content;background:var(--g);color:#fff;padding:10px 14px;border-radius:18px 18px 4px 18px;margin-bottom:14px;font-size:15px}
+.a{font-size:16.5px;line-height:1.7}
+.ld{display:grid;gap:10px}
+.star{display:inline-block;font-size:22px;animation:spin 1.1s linear infinite}
+.sk{height:12px;border-radius:8px;background:var(--glass);position:relative;overflow:hidden}
+.sk::after,.pg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(79,70,229,.35),rgba(236,72,153,.35),transparent);transform:translate3d(-100%,0,0);animation:sw 1.1s infinite}
+.w{opacity:0;animation:wIn .14s ease-out forwards}
+@keyframes wIn{to{opacity:1}}
+.note{font-size:12px;color:var(--mu);margin-top:12px}
+/* swipe sign in/out + install */
+.swp{position:relative;width:clamp(124px,38vw,152px);height:34px;border-radius:999px;overflow:hidden;touch-action:none;user-select:none;flex:none}
+.swp .sf{position:absolute;inset:0;background:var(--g);opacity:.28;transform:scale3d(0,1,1);transform-origin:left;will-change:transform;pointer-events:none}
+.swp .tx{position:absolute;inset:0;padding-left:30px;padding-right:6px;display:grid;place-items:center;font-weight:700;font-size:11px;white-space:nowrap;animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{opacity:.45}}
+.knob{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--g);display:grid;place-items:center;color:#fff;font-size:14px;z-index:1;will-change:transform;animation:kp 1.6s ease-in-out infinite}
+@keyframes kp{50%{filter:brightness(1.2)}}
+.knob.drag{animation:none}
+/* account + tips */
+.welcome>*{animation:up .65s var(--ease) both}
+.welcome>:nth-child(1){animation-delay:.55s}.welcome>:nth-child(2){animation-delay:.85s}
+@keyframes up{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+@keyframes sIn{from{opacity:0;transform:translate3d(70%,0,0)}to{opacity:1;transform:none}}
+.acct{display:flex;align-items:center;gap:5px;padding:3px 4px;border-radius:999px;border:1px solid var(--gb);box-shadow:0 8px 26px rgba(79,70,229,.2);animation:sIn .85s var(--ease) .7s both;transition:border-color .3s}
+.acct.on{border-color:rgba(6,182,212,.8)}
+.acct.on .swp .tx{padding:0 34px 0 6px;font-size:10.5px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-size:15px;color:#fff;flex:none;transition:transform .45s var(--ease)}
+.acct.on .av{transform:scale3d(1.1,1.1,1)}
+.ins{width:34px;height:34px;font-size:16px;flex:none;background:rgba(79,70,229,.14);border:1px solid rgba(79,70,229,.35);border-radius:50%;display:grid;place-items:center;transition:transform .2s var(--ease)}
+.ins:active{transform:scale3d(.9,.9,1)}
+.welcome .tip{padding:14px 0 12px;overflow:hidden}
+.tip .tk{padding:0 16px 8px;font-size:12.5px;font-weight:800;color:var(--mu);letter-spacing:.2px}
+.trk{display:flex;transition:transform .65s var(--ease);will-change:transform;touch-action:pan-y}
+.trk p{flex:0 0 100%;box-sizing:border-box;margin:0;padding:0 16px;font-size:15px;line-height:1.55;color:var(--tx);font-weight:600}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:7px;background:var(--mu);opacity:.35;transition:transform .4s var(--ease),opacity .3s;cursor:pointer}
+.dots i.on{opacity:1;background:#4f46e5;transform:scale3d(2.2,1,1)}
+.toast{position:absolute;left:50%;bottom:calc(var(--dh,120px) + 12px);max-width:88%;padding:10px 14px;border-radius:14px;background:#020617;color:#fff;font-size:13px;line-height:1.4;text-align:center;opacity:0;transform:translate3d(-50%,12px,0);transition:opacity .3s,transform .4s var(--ease);pointer-events:none;z-index:7}
+.toast.on{opacity:1;transform:translate3d(-50%,0,0)}
+/* hamburger + drawer */
+.ham{width:38px;height:38px;border-radius:50%;background:var(--glass);border:1px solid var(--gb);display:grid;place-content:center;gap:4px;justify-self:start;transition:transform .2s var(--ease)}
+.ham:active{transform:scale3d(.9,.9,1)}
+.ham i{display:block;width:18px;height:2.5px;border-radius:3px;background:var(--g);transition:transform .4s var(--ease),opacity .25s ease;transform-origin:center}
+.ham i:nth-child(2){transform:scaleX(.65);transform-origin:left}
+.ham.open i:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.ham.open i:nth-child(2){opacity:0;transform:scaleX(0)}
+.ham.open i:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.ov{position:absolute;inset:0;z-index:20;background:rgba(2,6,23,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .4s}
+.ov.on{opacity:1;pointer-events:auto}
+.drw{position:absolute;top:0;bottom:0;left:0;width:min(86%,330px);z-index:21;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));background:var(--dk);color:var(--tx);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:0 26px 26px 0;box-shadow:14px 0 44px rgba(79,70,229,.35);transform:translate3d(-105%,0,0);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s;will-change:transform}
+.drw.on{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
+.drw::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(79,70,229,.1),rgba(236,72,153,.08) 55%,rgba(6,182,212,.1));pointer-events:none}
+.drw>*{position:relative}
+.dh{display:flex;align-items:center;gap:10px}
+.av2{width:40px;height:40px;border-radius:14px;background:var(--g);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none}
+.dt{flex:1;display:grid;line-height:1.2}.dt b{font-size:18px}.dt small{color:var(--mu);font-size:12px}
+.nc{width:100%;margin:0}
+.dsr{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:999px;border:1px solid var(--gb);background:var(--glass);color:var(--tx);font:inherit;font-size:16px;outline:0}
+.dsr:focus{border-color:rgba(79,70,229,.55)}
+.dtabs{width:100%;box-sizing:border-box}
+.dl{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.it{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);transition:transform .35s var(--ease),opacity .3s}
+.it.cur{border-color:rgba(79,70,229,.55)}
+.it.out{transform:translate3d(-40px,0,0);opacity:0}
+.itt{flex:1;text-align:left;font-size:14px;font-weight:600;color:var(--tx);padding:8px 0;display:grid;gap:1px;min-width:0}
+.itt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.itt small{font-size:11px;color:#4f46e5;font-weight:700}
+.ia{width:32px;height:32px;border-radius:50%;font-size:14px;display:grid;place-items:center;flex:none;transition:transform .15s var(--ease)}
+.ia:active{transform:scale3d(.86,.86,1)}
+.stag .it,.stag .em0{animation:itIn .5s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms + 70ms)}
+@keyframes itIn{from{opacity:0;transform:translate3d(-26px,0,0)}to{opacity:1;transform:none}}
+.em0{padding:18px 8px;text-align:center;color:var(--mu);font-size:13.5px}
+.hl{border-radius:16px;background:var(--glass);border:1px solid var(--gb)}
+.hlh{width:100%;text-align:left;padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--tx);display:flex;justify-content:space-between}
+.hlh::after{content:"⌄";transition:transform .35s var(--ease)}.hl.open .hlh::after{transform:rotate(180deg)}
+.hlb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}.hl.open .hlb{grid-template-rows:1fr}
+.hli{overflow:hidden;min-height:0;display:grid;gap:6px;padding:0 14px}.hl.open .hli{padding-bottom:12px}
+.hli a{color:var(--tx);font-size:13.5px;font-weight:600;text-decoration:none}
+.hli small{color:var(--mu);font-size:11px}
+.lo{width:100%;margin-top:auto;padding:13px;border-radius:999px;font-weight:800;font-size:15px;color:#fff;background:var(--g);box-shadow:0 8px 22px rgba(236,72,153,.35);transition:transform .18s var(--ease),box-shadow .2s}
+.lo:active{transform:scale3d(.97,.97,1)}
+/* dock */
+.dock{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5;display:grid;gap:5px;background:linear-gradient(to top,rgba(224,231,255,.9) 55%,transparent);pointer-events:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dock{background:linear-gradient(to top,rgba(22,26,61,.92) 55%,transparent)}}
+:root[data-theme="dark"] .dock{background:linear-gradient(to top,rgba(22,26,61,.92) 55%,transparent)}
+.dock>*{pointer-events:auto}
+.box{background:var(--dk);border:1px solid var(--gb);border-radius:26px;padding:8px 8px 7px 14px;display:grid;gap:2px;box-shadow:0 6px 24px rgba(79,70,229,.18);transition:box-shadow .2s,border-color .2s}
+.box:focus-within{border-color:rgba(79,70,229,.55);box-shadow:0 0 0 3px rgba(79,70,229,.15),0 8px 28px rgba(79,70,229,.22)}
+.box textarea{width:100%;border:0;outline:0;background:none;resize:none;font:inherit;font-size:16px;line-height:1.5;color:var(--tx);height:var(--ta-min);max-height:var(--ta-max);padding:3px 2px;display:block}
+.dr{display:flex;align-items:center;gap:6px}
+.ib{width:34px;height:34px;border-radius:50%;background:none;border:1px solid var(--gb);font-size:18px;display:grid;place-items:center}
+.sp{flex:1}
+.send{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;font-size:18px;font-weight:700;display:grid;place-items:center;transition:transform .15s}
+.send:active{transform:scale3d(.9,.9,1)}
+.pv{text-align:center}
+.fl{position:absolute;right:14px;bottom:calc(var(--dh,120px) + 10px);display:grid;gap:8px;z-index:4;transition:opacity .25s,transform .25s var(--ease)}
+.fl button{padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700}
+body.atend .fl{opacity:0;transform:translate3d(0,20px,0);pointer-events:none}
+body.typing .fl{opacity:0;transform:translate3d(0,20px,0);pointer-events:none}
+/* studio */
+#studio{flex:1;display:none;padding:10px 14px;overflow:auto}
+.stage{min-height:260px;border-radius:24px;border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 40px rgba(79,70,229,.3);background:linear-gradient(160deg,#1e1b4b,#4c1d95 55%,#831843);display:grid;place-items:center;position:relative;overflow:hidden;color:#fff;padding:20px;text-align:center}
+.stage>div{display:none}.stage .show{display:grid;justify-items:center;gap:14px}
+.vw{display:flex;gap:7px;align-items:center;height:80px}
+.vw b{width:8px;height:80px;border-radius:5px;background:linear-gradient(#06b6d4,#ec4899);transform:scale3d(1,.2,1);animation:eq .6s ease-in-out infinite alternate}
+.vw b:nth-child(2){animation-delay:.1s}.vw b:nth-child(3){animation-delay:.2s}.vw b:nth-child(4){animation-delay:.05s}.vw b:nth-child(5){animation-delay:.15s}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.st-chips button{padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--glass);border:1px solid var(--gb)}
+.go{box-shadow:0 8px 20px rgba(236,72,153,.35);margin:14px auto 0;display:block;padding:12px 26px;border-radius:999px;background:var(--g);color:#fff;font-weight:700}
+
+/* Header: Row1 = [Ham+Stories] | [Lang+Theme], Row2 = [Brand] | [Dynamic Island] | [Install] */
+.hd{padding:8px 10px 4px;display:grid;gap:6px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.tleft{display:flex;align-items:center;gap:5px;flex:none}
+.tright{display:flex;align-items:center;gap:5px;margin-left:auto;flex:none}
+.ham{width:32px;height:32px;flex:none}
+.ham i{width:15px}
+.stories{gap:4px;flex:none}
+.ring{width:30px;height:30px}
+.ring span{font-size:13px}
+.lg{padding:2px;flex:none}
+.lg button{padding:4px 8px;font-size:11px}
+.top .ib,.row2 .ins{width:30px;height:30px;font-size:14px}
+
+/* Row 2 with Dynamic Island in center (zero overlap!) */
+.row2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;min-width:0}
+.brand-name{margin:0;font-size:17px;font-weight:800;white-space:nowrap;justify-self:start}
+.row2 .ins{justify-self:end}
+
+/* Interactive Dynamic Island + Animated Emoji */
+.isl{
+  justify-self:center;background:#020617;border-radius:999px;
+  height:26px;padding:0 12px;display:inline-flex;align-items:center;gap:4px;
+  position:relative;max-width:54vw;overflow:hidden;
+  transition:transform .35s var(--ease),padding .35s var(--ease),box-shadow .35s ease;
+}
+.isl.on{transform:scale3d(1.06,1.06,1);padding:0 13px}
+.isl.on::before{opacity:1}
+.isl-ico{
+  display:none;font-size:12px;line-height:1;margin-left:3px;
+  transform-origin:center;
+}
+.isl.has-txt .isl-ico{display:inline-block;animation:islBounce 1s ease-in-out infinite}
+.isl.ico-spin .isl-ico{animation:islSpark 1.4s ease-in-out infinite}
+.isl-lbl{
+  color:#fff;font-size:11px;font-weight:700;white-space:nowrap;
+  max-width:0;opacity:0;overflow:hidden;margin-left:0;
+  transition:max-width .35s var(--ease),opacity .25s ease,margin-left .3s ease;
+}
+.isl.has-txt .isl-lbl{max-width:120px;opacity:1;margin-left:3px}
+@keyframes islBounce{
+  0%,100%{transform:scale(1) translateY(0)}
+  50%{transform:scale(1.24) translateY(-1px)}
+}
+@keyframes islSpark{
+  0%,100%{transform:scale(1) rotate(0deg)}
+  50%{transform:scale(1.28) rotate(20deg)}
+}
+
+/* Drawer Bottom: Animated Swipe Sign In / Out replacing static Log Out */
+.drw .acct{
+  margin-top:auto;width:100%;display:flex;align-items:center;gap:8px;
+  padding:5px 6px;border-radius:999px;border:1px solid var(--gb);
+  box-shadow:0 8px 24px rgba(79,70,229,.22);animation:none;
+}
+.drw .acct .av{width:34px;height:34px;font-size:16px}
+.drw .acct .swp{flex:1;width:auto;height:38px}
+.drw .acct .knob{width:32px;height:32px;top:3px;left:3px;font-size:15px}
+.drw .acct .swp .tx{padding-left:36px;padding-right:8px;font-size:12.5px}
+.drw .acct.on .swp .tx{padding:0 36px 0 8px;font-size:12.5px}
+
+/* Dock slightly higher above gesture bar */
+.dock{padding:0 10px calc(22px + env(safe-area-inset-bottom,0px))}
+
+/* Student Mode Pill on Main Interface */
+.stu-btn{
+  padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;
+  background:var(--glass);border:1px solid var(--gb);color:var(--tx);
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  transition:transform .15s,background .25s,color .25s;justify-self:end;
+}
+.stu-btn:active{transform:scale(.95)}
+.stu-btn.on{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(14,165,233,.35)}
+
+/* Dynamic Island XY Position support (controlled from Admin) */
+.isl{transform:translate3d(var(--ix,0px),var(--iy,0px),0) scale(var(--is,1))}
+.isl.on{transform:translate3d(var(--ix,0px),var(--iy,0px),0) scale(calc(var(--is,1) * 1.06))}
+
+/* Drawer Settings Button */
+.dset-btn{
+  width:100%;padding:10px 14px;border-radius:16px;background:var(--glass);
+  border:1px solid var(--gb);font-size:13.5px;font-weight:700;color:var(--tx);
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+}
+.dset-btn:active{transform:scale(.98)}
+
+/* Full Settings Sheet Overlay */
+.set-ov{
+  position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.55);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;place-items:end center;padding:0;
+}
+.set-ov.on{display:grid}
+.set-sheet{
+  width:100%;max-width:520px;max-height:88dvh;overflow-y:auto;
+  background:var(--dk);border:1px solid var(--gb);border-radius:24px 24px 0 0;
+  padding:16px 16px calc(22px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -12px 40px rgba(0,0,0,.25);display:grid;gap:14px;
+  animation:up .3s var(--ease) both;
+}
+.set-hd{display:flex;align-items:center;justify-content:space-between}
+.set-hd h3{margin:0;font-size:18px;font-weight:800}
+.set-sec{background:var(--glass);border:1px solid var(--gb);border-radius:16px;padding:12px;display:grid;gap:10px}
+.set-sec h4{margin:0;font-size:13px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.tog{width:44px;height:24px;border-radius:99px;background:#9ca3af;position:relative;transition:background .2s;flex:none}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog.on{background:#10b981}.tog.on::after{transform:translateX(20px)}
+.ind-sr{width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--gb);background:var(--glass);color:var(--tx);font-size:13.5px;outline:none}
+.ind-grid{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow-y:auto;padding-right:2px}
+.ind-grid button{
+  padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;
+  background:var(--glass);border:1px solid var(--gb);color:var(--tx);
+}
+.ind-grid button.on{background:var(--g);color:#fff;border-color:transparent}
+.set-act{padding:10px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--gb);font-size:13px;font-weight:700;text-align:center}
+.set-act.pri{background:var(--g);color:#fff;border:0}
+
+
+/* Identity Badge + Study Credits + 3-Hr Lock + Referral Tracker */
+.id-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(79,70,229,.12);color:#4f46e5;margin-left:6px;display:none}
+.id-tag.on{display:inline-block}
+:root[data-theme="dark"] .id-tag{background:rgba(129,140,248,.2);color:#a5b4fc}
+
+.stu-dash{display:none;gap:10px}
+.stu-dash.on{display:grid}
+.stu-meter{padding:12px 14px;border-radius:18px;display:grid;gap:7px}
+.stu-mtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.stu-bar{height:8px;border-radius:99px;background:rgba(148,163,184,.25);overflow:hidden}
+.stu-bar i{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#6366f1,#ec4899);width:100%;transform-origin:left;will-change:transform;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.stu-lock{
+  padding:12px 14px;border-radius:16px;background:rgba(236,72,153,.14);
+  border:1px solid rgba(236,72,153,.45);font-size:13px;font-weight:700;
+  display:none;gap:6px;text-align:center;
+}
+.stu-lock.on{display:grid}
+.stu-cd{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+
+.ref-card{padding:14px;border-radius:18px;display:none;gap:9px}
+.ref-card.on{display:grid}
+.ref-link{
+  display:flex;align-items:center;gap:6px;background:var(--glass);
+  border:1px solid var(--gb);border-radius:12px;padding:7px 10px;font-size:12px;
+}
+.ref-link span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ref-btns{display:flex;gap:6px;flex-wrap:wrap}
+.ref-btns button,.ref-btns a{
+  padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--glass);border:1px solid var(--gb);color:var(--tx);text-decoration:none;
+}
+.ref-btns .pri{background:var(--g);color:#fff;border:0}
+.ref-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.ref-stats div{background:var(--glass);border:1px solid var(--gb);border-radius:12px;padding:8px}
+.ref-stats b{display:block;font-size:18px}
+.ref-list{display:grid;gap:5px;max-height:110px;overflow-y:auto;font-size:12.5px}
+.ref-row{display:flex;justify-content:space-between;padding:5px 8px;border-radius:10px;background:var(--glass)}
+
+/* Username Sign-In / Sign-Up Modal */
+.auth-ov{
+  position:fixed;inset:0;z-index:70;background:rgba(2,6,23,.6);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;place-items:center;padding:16px;
+}
+.auth-ov.on{display:grid}
+.auth-box{
+  width:100%;max-width:380px;background:var(--dk);border:1px solid var(--gb);
+  border-radius:22px;padding:18px;display:grid;gap:10px;
+  box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+.auth-box h3{margin:0;font-size:18px;font-weight:800}
+.auth-box input{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--gb);
+  background:var(--glass);color:var(--tx);font-size:14px;outline:none;
+}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--glass);padding:3px;border-radius:999px}
+.auth-tabs button{padding:7px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--mu)}
+.auth-tabs button.on{background:var(--g);color:#fff}
+
+
+.sp-sub{
+  display:grid;gap:3px;text-align:center;font-size:11.5px;font-weight:600;
+  color:rgba(255,255,255,.82);letter-spacing:.35px;margin-top:-6px;
+}
+.sp-sub span{opacity:0;transform:translate3d(0,10px,0);animation:spUp .55s var(--ease) forwards}
+.sp-sub span:nth-child(1){animation-delay:.32s}
+.sp-sub span:nth-child(2){animation-delay:.52s;font-size:10.5px;color:rgba(255,255,255,.68)}
+@keyframes spUp{to{opacity:1;transform:none}}
+
+
+/* Clean Study Mode (keep original light/glass chat box, no black bg) + Animated Pointing Arrow left of Study */
+body.study-on .tip{display:none!important}
+body.study-on .welcome{gap:10px}
+.stu-wrap{display:inline-flex;align-items:center;gap:4px;justify-self:end}
+.stu-arr{
+  font-size:14px;font-weight:800;color:#4f46e5;display:inline-block;
+  animation:stuPoint 1s ease-in-out infinite;user-select:none;pointer-events:none;
+}
+:root[data-theme="dark"] .stu-arr{color:#a5b4fc}
+body.study-on .stu-arr{opacity:.55}
+@keyframes stuPoint{
+  0%,100%{transform:translate3d(-3px,0,0)}
+  50%{transform:translate3d(3px,0,0)}
+}
+
+.dock-credit{
+  text-align:center;font-size:10px;font-weight:600;color:var(--mu);
+  opacity:.8;letter-spacing:.2px;line-height:1.2;margin-bottom:2px;pointer-events:none;
+}
+body.study-on .stu-arr{
+  opacity:1;color:#0ea5e9;font-size:13px;
+  animation:stuBack 1.2s ease-in-out infinite;
+}
+@keyframes stuBack{
+  0%,100%{transform:translate3d(2px,0,0)}
+  50%{transform:translate3d(-3px,0,0)}
+}
+
+
+@keyframes rise{from{opacity:0;transform:translate3d(0,14px,0) scale3d(.98,.98,1)}to{opacity:1;transform:none}}
+@keyframes hotp{50%{transform:scale3d(1.02,1.02,1)}}
+@keyframes flup{from{opacity:1;transform:translate3d(-50%,0,0) scale3d(.8,.8,1)}to{opacity:0;transform:translate3d(-50%,-120px,0) scale3d(1.25,1.25,1)}}
+.turn{animation:rise .38s cubic-bezier(.22,1,.36,1) both}
+.chips button{animation:rise .35s cubic-bezier(.22,1,.36,1) both;transition:transform .15s}
+.chips button:nth-child(2){animation-delay:.05s}.chips button:nth-child(3){animation-delay:.1s}.chips button:nth-child(4){animation-delay:.15s}
+.chips button:active,.acts button:active,.acts a:active,.ref-btns button:active,.stu-btn:active,.ib:active{transform:scale3d(.95,.95,1)}
+.ref-btns button,.acts button,.ib{transition:transform .15s}
+.stu-dash.on{animation:rise .4s cubic-bezier(.22,1,.36,1) both}
+.ref-card.on{animation:rise .45s .1s cubic-bezier(.22,1,.36,1) both}
+.ref-card.hot{box-shadow:0 0 0 2px #ec4899,0 10px 30px rgba(236,72,153,.35)}
+.ref-card.hot.on{animation:hotp 1.6s ease-in-out infinite}
+.fl20{position:fixed;left:50%;top:55%;z-index:99;font-weight:800;font-size:28px;pointer-events:none;background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent;animation:flup 1.1s ease-out forwards}
+#chat{scroll-behavior:smooth}
+
+/* ===== v3: layout fix + polish ===== */
+.welcome,.stu-dash,.stu-dash>*,.ref-card>*,.stu-meter>*{min-width:0;max-width:100%}
+.stu-dash{grid-template-columns:minmax(0,1fr)}
+.ref-card{grid-template-columns:minmax(0,1fr)}
+.ref-card div,.stu-meter div{min-width:0}
+.ref-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ref-btns button{flex:1 1 auto;white-space:nowrap}
+.stu-mtop span:first-child{white-space:nowrap}
+.stu-bar{position:relative}
+.stu-bar i.low{background:linear-gradient(90deg,#f59e0b,#ef4444,#ec4899)}
+.stu-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translate3d(-100%,0,0);animation:sw 2.2s ease-in-out infinite}
+.stu-lock.on{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+.stu-lock.on>div:first-child{animation:hotp 1.4s ease-in-out infinite}
+.rp{position:relative;overflow:hidden}
+.rpl{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);width:20px;height:20px;margin:-10px 0 0 -10px;pointer-events:none;transform:scale3d(1,1,1);animation:rpl .55s ease-out forwards}
+@keyframes rpl{to{transform:scale3d(14,14,1);opacity:0}}
+.cf{position:fixed;left:50%;top:50%;width:9px;height:14px;border-radius:2px;z-index:99;pointer-events:none;animation:cfa 1.1s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes cfa{from{opacity:1;transform:translate3d(0,0,0) rotate(0)}to{opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rt))}}
+.ref-card.hot.on{animation:rise .45s .1s cubic-bezier(.22,1,.36,1) both}
+.glass{transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.welcome .glass:active{transform:scale3d(.99,.99,1)}
+#simUseBtn{white-space:nowrap}
+
+/* ===== v4: Setu/Study switch + iPhone Dynamic Island ===== */
+.row2{grid-template-columns:1fr auto!important}
+.isl-wrap{display:flex;justify-content:center;padding-top:2px}
+#isl.isl{position:relative;justify-self:auto;width:92px;height:26px;padding:0 10px;border-radius:999px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden;transform:none;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:width .55s cubic-bezier(.34,1.45,.64,1),height .45s cubic-bezier(.34,1.45,.64,1),box-shadow .4s}
+#isl.isl::before{display:none}
+#isl.isl.on{transform:none;width:148px}
+#isl.isl.has-txt{width:min(214px,calc(100vw - 112px));height:30px;padding:0 12px}
+#isl.isl.has-txt.lock{width:128px}
+#isl::after{content:"";position:absolute;right:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#1e3a5f,#050a14 60%);box-shadow:0 0 0 1.5px #0b1220;transition:opacity .25s}
+#isl.on::after,#isl.has-txt::after{opacity:0}
+#isl .isl-ico{display:inline-block;font-size:13px;line-height:1;flex:none;max-width:none;opacity:1}
+#isl.has-txt .isl-ico{animation:icb 1.2s ease-in-out infinite}
+#isl .isl-lbl{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;max-width:0;opacity:0;margin:0;transition:opacity .3s .12s;font-variant-numeric:tabular-nums}
+#isl.has-txt .isl-lbl{max-width:none;opacity:1}
+#isl .isl-bars{display:none;gap:3px;align-items:center;height:12px;flex:none}
+#isl.on .isl-bars{display:flex}
+#isl .isl-bars b{width:3px;height:12px;border-radius:3px;background:linear-gradient(#06b6d4,#ec4899);transform:scale3d(1,.3,1)}
+#isl.on .isl-bars b{animation:eq .7s ease-in-out infinite alternate}
+body:not(.study-on) #isl.on{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 22px 4px rgba(236,72,153,.45),0 0 30px 6px rgba(79,70,229,.35)}
+body.study-on #isl.on{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 22px 4px rgba(14,165,233,.5),0 0 30px 6px rgba(99,102,241,.4)}
+@keyframes icb{50%{transform:scale3d(1.2,1.2,1)}}
+.msw{position:relative;display:grid;grid-template-columns:1fr 1fr;width:178px;padding:3px;border-radius:999px;background:var(--glass);border:1px solid var(--gb);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 6px 20px rgba(79,70,229,.15)}
+.msw button{position:relative;z-index:1;padding:7px 0;font-size:13px;font-weight:800;color:var(--mu);display:flex;align-items:center;justify-content:center;gap:4px;transition:color .25s}
+.msw button.on{color:#fff}
+.msw button i{font-style:normal;display:inline-block}
+.msw button.on i{animation:icp .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes icp{from{transform:scale3d(.3,.3,1) rotate(-40deg)}to{transform:none}}
+.ms-gl{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:999px;background:linear-gradient(135deg,#4f46e5,#ec4899,#06b6d4);overflow:hidden;transition:transform .5s cubic-bezier(.34,1.3,.64,1);will-change:transform}
+.ms-gl::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#0ea5e9,#6366f1,#8b5cf6);opacity:0;transition:opacity .5s}
+body.study-on .ms-gl::after{opacity:1}
+.mwave{position:fixed;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;z-index:60;pointer-events:none;opacity:.5;transform:scale3d(0,0,1);animation:mw .85s ease-out forwards}
+@keyframes mw{to{transform:scale3d(42,42,1);opacity:0}}
+#chat.swap .welcome>*{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+#chat.swap .welcome>:nth-child(2){animation-delay:.06s}#chat.swap .welcome>:nth-child(3){animation-delay:.12s}#chat.swap .welcome>:nth-child(4){animation-delay:.18s}
+body.study-on .hl,body.study-on .tip{display:none!important}
+body.study-on::before{background:#bae6fd}body.study-on::after{background:#c7d2fe}
+
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.sgrid button{display:grid;justify-items:center;align-content:center;gap:5px;padding:11px 3px;min-height:74px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);animation:rise .45s cubic-bezier(.22,1,.36,1) both;transition:transform .15s}
+.sgrid button:active{transform:scale3d(.93,.93,1)}
+.sgrid button span{font-size:24px;line-height:1}
+.sgrid small{font-size:11px;font-weight:700;color:var(--tx);text-align:center;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
+
+/* ===== v5: compact header, language popover, big composer ===== */
+:root{--ta-min:84px;--ta-max:230px}
+.hd{padding:6px 12px 4px!important;gap:7px!important}
+.h1r{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px}
+.h1r .ham{justify-self:start}.h1r .ib{width:38px;height:38px;justify-self:end}
+.h2r{display:flex;justify-content:center}
+.msw{width:min(300px,100%)}
+.h3r{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.h3r .stories{display:flex;gap:10px;align-items:center}
+.h3r .ring{width:42px;height:42px;padding:2.5px}
+.h3r .ring span{font-size:18px}
+.lgw{position:relative;flex:none}
+.lgb{display:flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;background:var(--glass);border:1px solid var(--gb);font-size:13px;font-weight:700;color:var(--tx);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.lgb i{font-style:normal;font-size:10px;display:inline-block;transition:transform .25s}
+.lgw.open .lgb i{transform:rotate(180deg)}
+.lgpop{position:absolute;right:0;top:calc(100% + 6px);display:grid;gap:2px;padding:6px;min-width:150px;border-radius:18px;z-index:30;opacity:0;transform:translate3d(0,-6px,0) scale3d(.96,.96,1);transform-origin:top right;pointer-events:none;transition:opacity .2s,transform .28s cubic-bezier(.22,1,.36,1)}
+.lgw.open .lgpop{opacity:1;transform:none;pointer-events:auto}
+.lgpop button{padding:10px 12px;border-radius:12px;text-align:left;font-weight:700;font-size:14px;color:var(--tx)}
+.lgpop button.on{background:var(--g);color:#fff}
+.brandline{display:flex;align-items:center;gap:8px;padding:2px 4px}
+.brandline .brand-name{margin:0;font-size:24px;font-weight:800}
+.btag{font-size:11.5px;color:var(--mu);font-weight:600}
+.box{position:relative}
+.fsb{position:absolute;top:6px;right:6px;width:32px;height:32px;font-size:15px;z-index:2}
+.box textarea{padding-right:42px!important}
+.turn{scroll-margin-top:8px;padding-bottom:calc(var(--dh,130px) + 30px)}
+.fso{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg);transform:translate3d(0,100%,0);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+.fso.on{transform:none;opacity:1;pointer-events:auto}
+.fsh{display:flex;align-items:center;justify-content:space-between}
+#fsTa{flex:1;width:100%;resize:none;outline:0;background:var(--glass);border:1px solid var(--gb);border-radius:24px;padding:18px;font:inherit;font-size:18px;line-height:1.6;color:var(--tx)}
+.fsn{font-size:12px;color:var(--mu);text-align:center}
+
+/* ===== v6: compact header, small island/switch, smaller composer, full-screen replies ===== */
+:root{--ta-min:46px;--ta-max:120px}
+.h1r{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px}
+.hl6{display:flex;align-items:center;gap:6px;justify-self:start;min-width:0}
+.hr6{display:flex;align-items:center;gap:6px;justify-self:end}
+.h1r .ham,.h1r .ib{width:36px;height:36px;justify-self:auto}
+.hl6 .stories{display:flex;gap:6px;align-items:center}
+.hl6 .ring{width:36px;height:36px;padding:2px}
+.hl6 .ring span{font-size:16px}
+.lgb{padding:7px 10px;font-size:12px;gap:4px}
+.lgb i{font-size:9px}
+#isl.isl{width:76px;height:24px;padding:0 9px}
+#isl.isl.on{width:108px}
+#isl.isl.has-txt{width:min(138px,calc(100vw - 262px));height:26px;padding:0 10px}
+#isl.isl.has-txt.lock{width:108px}
+#isl .isl-ico{font-size:12px}
+#isl .isl-lbl{font-size:11px}
+#isl .isl-bars{height:10px;gap:2px}
+#isl .isl-bars b{width:2.5px;height:10px}
+.msw{width:150px;padding:2px}
+.msw button{padding:5px 0;font-size:12px;gap:3px}
+.ms-gl{top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/2)}
+.msw.sw .ms-gl{animation:glq .5s cubic-bezier(.34,1.56,.64,1)}
+.msw.sw button.on{animation:lbp .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes glq{40%{scale:1.22 .8}}
+@keyframes lbp{from{transform:scale3d(.8,.8,1);opacity:.5}to{transform:none;opacity:1}}
+.box{border-radius:22px;padding:6px 6px 6px 12px;gap:0}
+.box textarea{line-height:1.4;padding:2px 34px 2px 2px!important}
+.fsb{top:4px;right:4px;width:28px;height:28px;font-size:13px}
+.dr .ib{width:34px;height:34px;font-size:16px}
+.send{width:38px;height:38px;font-size:17px}
+.seg.mini{width:132px}
+.dock-credit{font-size:9.5px}
+.turn{padding-top:4px}
+.turn .u{margin-top:4px}
+
+/* ===== v7: roomier header (mic no longer cut), reference-style single-row composer ===== */
+.h1r{gap:3px}
+.h1r .ham,.h1r .ib{width:32px;height:32px}
+.hl6,.hl6 .stories,.hr6{gap:5px}
+.hl6 .ring{width:30px;height:30px;padding:2px}
+.hl6 .ring span{font-size:14px}
+.lgb{padding:6px 9px;font-size:11.5px}
+.isl-wrap{min-width:0}
+#isl.isl{width:68px;height:22px}
+#isl.isl.on{width:98px}
+#isl.isl.has-txt{width:min(120px,calc(100vw - 250px));height:24px;padding:0 8px}
+#isl.isl.has-txt.lock{width:98px}
+:root{--ta-min:40px;--ta-max:120px}
+.mrow{display:flex;padding:0 4px 1px}
+.mrow .seg{width:118px;padding:2px}
+.mrow .seg button{padding:4px 0;font-size:11.5px}
+.box{display:flex!important;align-items:flex-end;gap:6px;padding:6px;border-radius:28px}
+.box textarea{flex:1;min-width:0;height:var(--ta-min);padding:9px 4px!important;font-size:16px;line-height:22px;align-self:center}
+.box .cb,.box .send{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:0}
+.box .cb{background:rgba(79,70,229,.09);color:var(--tx)}
+.box .send{background:var(--g);color:#fff}
+.box svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.box .fsb{position:static!important;width:30px;height:30px;margin:5px 0 0;flex:none;display:none;font-size:13px}
+.box.has .fsb{display:grid}
+/* ===== v8: footer + legal sheets ===== */
+.sfoot{margin-top:6px;padding:16px 8px 6px;border-top:1px solid var(--gb);display:grid;gap:9px;justify-items:center;text-align:center;font-size:12px;color:var(--mu)}
+.sf-links{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;align-items:center}
+.sf-links button{font-size:12.5px;font-weight:700;color:var(--tx);padding:5px 2px;text-decoration:underline;text-decoration-color:rgba(79,70,229,.45);text-underline-offset:3px}
+.sf-links i{font-style:normal;opacity:.5}
+.sf-mail{display:grid;gap:2px;padding:9px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);color:var(--tx);text-decoration:none;font-weight:600;font-size:12px;max-width:100%}
+.sf-mail b{font-size:12.5px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.sf-c{font-weight:700;color:var(--tx);font-size:12px}
+.sf-v{font-size:10.5px;opacity:.85}
+.lsheet{position:fixed;inset:0;z-index:85;pointer-events:none}
+.lsheet .lsbg{position:absolute;inset:0;background:rgba(15,12,50,.45);opacity:0;transition:opacity .3s}
+.lsheet .lscard{position:absolute;left:0;right:0;bottom:0;height:84%;display:flex;flex-direction:column;background:var(--dk);color:var(--tx);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(79,70,229,.25);transform:translate3d(0,100%,0);transition:transform .42s cubic-bezier(.22,1,.36,1);will-change:transform}
+.lsheet.on{pointer-events:auto}.lsheet.on .lsbg{opacity:1}.lsheet.on .lscard{transform:none}
+.lsh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;gap:10px}
+.lsh b{font-size:18px}
+.lsh button{width:34px;height:34px;border-radius:50%;border:1px solid var(--gb);background:var(--glass);font-size:15px;color:var(--tx);flex:none}
+.lsb{overflow-y:auto;padding:0 18px calc(24px + env(safe-area-inset-bottom,0px));font-size:14px;line-height:1.65;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.lsb h4{margin:16px 0 4px;font-size:14.5px}
+.lsb p{margin:0 0 6px}
+.lsb ul{margin:0 0 6px;padding-left:18px}
+.lsb .upd{font-size:12px;color:var(--mu)}
+.lsb .hi{padding:10px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--gb);margin:8px 0}
+.lsb .mb{display:block;text-align:center;margin:10px 0;padding:12px;border-radius:999px;background:var(--g);color:#fff;font-weight:700;text-decoration:none}
+/* v9: only the latest turn is full-screen; older turns shrink to their content (no big gaps) */
+.turn{min-height:0!important;padding-bottom:16px!important}
+.turn.cur{min-height:var(--h,100%)!important;padding-bottom:calc(var(--dh,130px) + 30px)!important}
+</style>
+</head>
+<body>
+<div id="splash"><div class="sc">
+<div class="em"><svg class="orb" viewBox="0 0 96 96"><defs><linearGradient id="og"><stop offset="0" stop-color="#4f46e5"/><stop offset="50%" stop-color="#ec4899"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><circle cx="48" cy="48" r="44" fill="none" stroke="url(#og)" stroke-width="3" stroke-linecap="round" stroke-dasharray="90 190"/></svg><div class="sonar"></div><div class="ic">S1</div></div>
+<div class="st">SolvyaOne</div><div class="sp-sub"><span>Vision by • Prathmesh Chindhe</span><span>Managed by • aawazlabs.in</span></div><div class="pb"><i></i></div></div></div>
+
+<div id="app">
+<div class="hd">
+<div class="h1r">
+  <div class="hl6"><button class="ham" id="ham" aria-label="menu"><i></i><i></i><i></i></button><div class="stories" id="stories"></div></div>
+  <div class="isl-wrap"><div class="isl" id="isl"><span class="isl-ico" id="islIco">🌉</span><span class="isl-lbl" id="islTxt"></span><span class="isl-bars"><b></b><b></b><b></b><b></b><b></b></span></div></div>
+  <div class="hr6"><div class="lgw"><button class="lgb" id="lgBtn" aria-haspopup="true" aria-label="language">🌐 <b id="lgCur">हि</b> <i>▾</i></button>
+  <div class="lg glass lgpop" id="lg"><button data-l="hi" class="on">हिन्दी</button><button data-l="en">English</button><button data-l="mr">मराठी</button></div></div><button class="ib" id="th" aria-label="theme">🌓</button></div>
+</div>
+<div class="h2r"><div class="msw" id="modeSw" role="tablist" aria-label="mode"><span class="ms-gl" id="msGl"></span><button role="tab" data-m="setu" class="on"><i>🌉</i> Setu</button><button role="tab" data-m="study"><i>🎓</i> Study</button></div></div>
+<div hidden><span id="stuArr"></span><button id="stuBtn"></button></div>
+</div>
+
+<div id="chat"><div class="welcome">
+<div class="brandline"><div><h1 class="gt brand-name">SolvyaOne</h1><div class="btag">Har Digital Problem Ka Simple Solution</div></div><span class="id-tag" id="idTag"></span></div>
+
+<div class="stu-dash" id="stuDash">
+  <div class="glass stu-meter">
+    <div class="stu-mtop"><span>⚡ Study Credits</span><span id="stuCredTxt">20,000 / 20,000 chars</span></div>
+    <div class="stu-bar"><i id="stuBar" style="width:100%"></i></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mu)">
+      <span>20k chars ke baad 3-hr cooldown lock</span>
+      <button id="simUseBtn" style="font-weight:700;color:#4f46e5">🧪 Demo lock</button>
+    </div>
+  </div>
+  <div class="stu-lock" id="stuLock">
+    <div>🔒 Study Mode 20,000 Chars Completed!</div>
+    <div class="stu-cd" id="stuCd">03:00:00</div>
+    <div style="font-size:12px;font-weight:600">3 ghante baad auto-reset hoga — ya friend ko refer karke turant +20,000 chars paayein!</div>
+  </div>
+  <div class="glass ref-card" id="refCard">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:14px">🎁 Student Referral (+20,000 Chars)</b>
+      <span id="refUserBadge" style="font-size:11.5px;font-weight:700;color:#4f46e5">@guest</span>
+    </div>
+    <div style="font-size:12px;color:var(--mu)">Apni link share karo — har friend join hone par <b>+20,000 chars</b> add honge aur lock unlock hoga. <i>(Demo: asli version mein friend ka sign-up server par verify hoga.)</i></div>
+    <div class="ref-link"><span id="refUrl">…</span><button id="refCopy" style="font-weight:700;color:#4f46e5">Copy</button></div>
+    <div class="ref-btns">
+      <button class="pri" id="refShare">📤 Share Link</button>
+      <button id="refWa">💬 WhatsApp</button>
+      <button id="simRefBtn">🧪 DEMO: Friend Join (+20k)</button>
+    </div>
+    <div class="ref-stats">
+      <div><b id="refCnt">0</b><span style="font-size:11px;color:var(--mu)">Friends Joined</span></div>
+      <div><b id="refBonus">0</b><span style="font-size:11px;color:var(--mu)">Bonus Chars</span></div>
+    </div>
+    <div class="ref-list" id="refList"></div>
+  </div>
+</div>
+
+
+<div class="glass"><h2 id="w-h"></h2><p id="w-p"></p><div class="chips" id="chips"></div><div class="sgrid" id="sgrid"></div><div class="trust" id="tr"></div></div>
+<div class="glass tip" id="tipc"><div class="tk" id="tk"></div><div class="trk" id="trk"></div><div class="dots" id="dots"></div></div>
+<footer class='sfoot' id='sfoot'><div class='sf-links'><button data-s='privacy'></button><i>·</i><button data-s='terms'></button><i>·</i><button data-s='help'></button></div><a class='sf-mail' href='mailto:prathmeshchindhe2008@gmail.com?subject=SolvyaOne%20Help'><span id='sfHelp'></span><b>✉ prathmeshchindhe2008@gmail.com</b></a><div class='sf-c'>© 2026 SolvyaOne. All rights reserved.</div><div class='sf-v'>Vision by • Prathmesh Chindhe · Managed by • aawazlabs.in</div></footer>
+</div><div id="turns"></div></div>
+
+<div id="studio"><div class="stage" id="stage">
+<div id="s-voice"><div class="vw"><b></b><b></b><b></b><b></b><b></b></div><span id="sv-txt">Speaking…</span></div>
+<div id="s-idle" class="show"><span id="sv-idle" style="opacity:.85">Tap a topic below or Speak to hear SolvyaOne</span></div>
+</div><div class="st-chips" id="st-chips"></div><button class="go" id="go">🔊 Speak Demo</button></div>
+
+<div class="fl" id="fl"><button class="glass" id="top">↑ Top</button><button class="glass" id="nw">＋ New</button></div>
+<div class="dock" id="dock"><div class="dock-credit">Vision by • Prathmesh Chindhe · Managed by • aawazlabs.in</div><div class="mrow"><div class="seg mini" id="seg"><div class="m-glider" id="gl"></div><button class="on">Lite</button><button>Pro</button><button>Max</button></div></div><div class="box"><button class="cb" id="up" aria-label="upload"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="ta" rows="1" placeholder=""></textarea><button class="ib fsb" id="fsBtn" aria-label="expand">⤢</button><button class="cb" id="mic" aria-label="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="send" id="sd" aria-label="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div><div class="pv" id="pv"></div></div>
+<div class="fso" id="fsOv"><div class="fsh"><button class="ib" id="fsClose" aria-label="close">✕</button><b class="gt">SolvyaOne</b><button class="send" id="fsSend" aria-label="send">↑</button></div><textarea id="fsTa"></textarea><div class="fsn">🔒 OTP, PIN, Password ya Aadhaar number mat likhein</div></div>
+<div class="ov" id="ov"></div>
+<aside class="drw" id="drw" aria-label="menu">
+<div class="dh"><div class="av2">S</div><div class="dt"><b class="gt">SolvyaOne</b><small id="dstat"></small></div><button class="ib" id="dx" aria-label="close">✕</button></div>
+<button class="go nc" id="dnew"></button>
+<input class="dsr" id="dq" type="search" autocomplete="off">
+<div class="seg dtabs" id="dtabs"><div class="m-glider" id="dgl"></div><button class="on" data-t="h"></button><button data-t="p"></button><button data-t="a"></button></div>
+<div class="dl" id="dl"></div>
+<div class="hl" id="hl"><button class="hlh" id="hlh"></button><div class="hlb"><div class="hli"><a href="tel:1930">📞 1930 · <span data-hl="c"></span></a><a href="tel:1947">📞 1947 · <span data-hl="u"></span></a><a href="tel:139">📞 139 · <span data-hl="r"></span></a><small data-hl="n"></small></div></div></div>
+<button class="dset-btn" id="openSet"><span>⚙️ Settings &amp; Languages</span><span>›</span></button>
+<div class="acct glass" id="acct"><div class="av" id="av">👤</div><div class="swp glass" id="swp"><i class="sf" id="sf"></i><div class="tx gt" id="swt">Swipe Sign In &gt;&gt;&gt;</div><div class="knob" id="kn">➜</div></div></div>
+</aside>
+
+<div class="set-ov" id="setOv">
+  <div class="set-sheet">
+    <div class="set-hd">
+      <h3 class="gt">⚙️ SolvyaOne Settings</h3>
+      <button class="ib" id="closeSet" aria-label="close">✕</button>
+    </div>
+
+    <div class="set-sec">
+      <h4>🎓 Modes &amp; Experience</h4>
+      <div class="set-row"><span>Student Study Mode</span><button class="tog" id="sStuTog" aria-label="student mode toggle"></button></div>
+      <div class="set-row"><span>Lite Mode (Fast / Less Blur)</span><button class="tog" id="sLiteTog" aria-label="lite mode toggle"></button></div>
+      <div class="set-row"><span>Dark Theme</span><button class="tog" id="sDarkTog" aria-label="dark theme toggle"></button></div>
+    </div>
+
+    <div class="set-sec">
+      <h4>🌐 All Indian Languages (22+)</h4>
+      <input class="ind-sr" id="langSearch" type="search" placeholder="Search Hindi, Marathi, Tamil, Telugu, Bengali...">
+      <div class="ind-grid" id="indGrid"></div>
+    </div>
+
+    <div class="set-sec">
+      <h4>🔊 Voice &amp; Speech</h4>
+      <div class="set-row"><span>Auto-Read Answers</span><button class="tog" id="sAutoSpk" aria-label="auto read"></button></div>
+      <div class="set-row"><span>Speech Speed (<b id="spdLbl">1.0x</b>)</span><input type="range" id="spdRng" min="0.8" max="1.4" step="0.1" value="1.0" style="width:130px"></div>
+    </div>
+
+    <div class="set-sec">
+      <h4>📲 App &amp; Data</h4>
+      <button class="set-act pri" id="inst">📲 Add to Home Screen / Install App</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="set-act" id="expChat">💾 Export Chat</button>
+        <button class="set-act" id="clrChat">🗑 Clear History</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="auth-ov" id="authOv">
+  <div class="auth-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 class="gt" id="authTitle">👤 SolvyaOne Account</h3>
+      <button class="ib" id="authClose" aria-label="close">✕</button>
+    </div>
+    <div id="authMain">
+      <div class="auth-tabs" style="margin-bottom:8px">
+        <button class="on" id="tabLogin">Sign In</button>
+        <button id="tabNew">New Account (+20k)</button>
+      </div>
+      <button id="authGoogle" style="width:100%;padding:10px 14px;border-radius:999px;background:#fff;color:#111827;border:1px solid #d1d5db;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+        <span style="font-weight:900;color:#4285F4">G</span> Continue with Google
+      </button>
+      <div style="text-align:center;font-size:11.5px;color:var(--mu);margin:8px 0">── ya Username &amp; Password se ──</div>
+      <input id="authUser" type="text" placeholder="Username (e.g. prathmesh_jee)" autocomplete="off">
+      <input id="authPass" type="password" placeholder="Password (min 4 chars)" autocomplete="off" style="margin-top:6px">
+      <div style="display:flex;justify-content:flex-end;margin:4px 0 8px">
+        <button id="forgotBtn" style="font-size:12px;font-weight:700;color:#4f46e5">Forgot Password?</button>
+      </div>
+      <button class="go" id="authGo" style="width:100%;margin:0">Sign In →</button>
+    </div>
+    <div id="authForgot" style="display:none;gap:8px">
+      <div style="font-size:12.5px;color:var(--mu)">Apna <b>@username</b> aur naya password daalein:</div>
+      <input id="fpUser" type="text" placeholder="Username (e.g. prathmesh_jee)" autocomplete="off">
+      <input id="fpPass" type="password" placeholder="New Password (min 4 chars)" autocomplete="off">
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button id="fpBack" style="flex:1;padding:10px;border-radius:999px;background:var(--glass);border:1px solid var(--gb);font-weight:700;font-size:13px">← Back</button>
+        <button class="go" id="fpSave" style="flex:1;margin:0;padding:10px">Reset Password</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fi" hidden>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+function reveal(){$("splash").classList.add("out");$("app").classList.add("pop");setTimeout(function(){var s=$("splash");if(s)s.remove()},350)}
+setTimeout(reveal,1350);
+var isl=$("isl"),islIco=$("islIco"),islTxt=$("islTxt"),it;
+function island(ms,label){
+  if(label){
+    var m=label.match(/^(\S+)\s+(.*)$/);
+    if(m){islIco.textContent=m[1];islTxt.textContent=m[2];isl.classList.toggle("ico-spin",m[1]==="✨"||m[1]==="🌐")}
+    else{islIco.textContent="";islTxt.textContent=label;isl.classList.remove("ico-spin")}
+    isl.classList.add("has-txt");
+  }else{
+    islIco.textContent="";islTxt.textContent="";isl.classList.remove("has-txt","ico-spin");
+  }
+  isl.classList.add("on");
+  clearTimeout(it);
+  if(ms>0){
+    it=setTimeout(function(){isl.classList.remove("on","has-txt","ico-spin");islIco.textContent="";islTxt.textContent=""},ms);
+  }
+}
+function islandOff(){clearTimeout(it);isl.classList.remove("on","has-txt","ico-spin");islIco.textContent="";islTxt.textContent=""}
+
+// models
+var seg=$("seg"),modeIdx=0;
+var MODES={
+hi:["Lite: तेज़ और सरल जवाब","Pro: विस्तार से गाइड मोड","Max: प्रायोरिटी + वॉइस मोड"],
+en:["Lite: Fast everyday answers","Pro: Detailed step-by-step mode","Max: Priority + Voice mode"],
+mr:["Lite: जलद व सोपी उत्तरे","Pro: सविस्तर मार्गदर्शन मोड","Max: प्राधान्य + व्हॉइस मोड"]};
+seg.onclick=function(e){var b=e.target.closest("button");if(!b)return;var bs=[].slice.call(seg.querySelectorAll("button"));modeIdx=bs.indexOf(b);bs.forEach(function(x){x.classList.toggle("on",x===b)});$("gl").style.transform="translateX("+modeIdx*100+"%)";toast(MODES[LG][modeIdx])};
+
+// stories + voice studio
+var S=[["chat","💬","Chat"],["voice","🎙","Voice"]],cur="chat",speaking=false;
+$("stories").innerHTML=S.map(function(s){return '<button class="sr'+(s[0]=="chat"?' on':'')+'" data-k="'+s[0]+'"><div class="ring"><span>'+s[1]+'</span></div>'+s[2]+'</button>'}).join("");
+$("stories").onclick=function(e){var b=e.target.closest(".sr");if(!b)return;cur=b.dataset.k;
+[].forEach.call(document.querySelectorAll(".sr"),function(x){x.classList.toggle("on",x===b)});
+var c=cur=="chat";$("chat").style.display=c?"block":"none";$("studio").style.display=c?"none":"block";$("dock").style.display=c?"grid":"none";$("fl").style.display=c?"grid":"none";
+if(!c){stage(null);stChipsRender()}};
+function stage(k){[].forEach.call(document.querySelectorAll(".stage>div"),function(d){d.classList.remove("show")});$("s-"+(k||"idle")).classList.add("show")}
+function stopSpeak(){if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}speaking=false;islandOff();[].forEach.call(document.querySelectorAll("[data-a=v]"),function(b){b.classList.remove("speaking");b.textContent=U[LG].ls});if(cur=="voice")stage(null)}
+function speakText(text,btn){
+if(!window.speechSynthesis){toast(U[LG].nospk);return}
+if(speaking){var same=btn&&btn.classList.contains("speaking");stopSpeak();if(same)return}
+try{var u=new SpeechSynthesisUtterance(text);u.lang={hi:"hi-IN",en:"en-IN",mr:"mr-IN"}[LG];u.rate=0.98;
+u.onstart=function(){speaking=true;island(0,"🔊 Speaking");if(btn){btn.classList.add("speaking");btn.textContent=U[LG].stp}if(cur=="voice"){stage("voice");$("sv-txt").textContent=text.slice(0,90)+(text.length>90?"…":"")}};
+u.onend=u.onerror=function(){stopSpeak()};
+speechSynthesis.speak(u)}catch(e){toast(U[LG].nospk)}}
+$("go").onclick=function(){var t=TIPS[LG][1][ti];speakText(t,null)};
+
+// swipe sign in/out
+var sw=$("swp"),kn=$("kn"),tx=$("swt"),signed=false,x=0,sx=0,drag=false,moved=false,mx=0;
+function pos(v){x=v;kn.style.transform="translate3d("+v+"px,0,0)";if(mx)$("sf").style.transform="scale3d("+(v/mx)+",1,1)"}
+function setState(s){var ch=(signed!==s);signed=s;lim();$("acct").classList.toggle("on",s);if(ch)island(1800,s?"✓ Signed In":"Signed Out");$("av").textContent=s?"😊":"👤";tx.textContent=s?"<<< Swipe Out":"Swipe Sign In >>>";kn.textContent=s?"✓":"➜";pos(s?mx:0);if(s)island(1200);if(typeof drStat=="function")drStat()}
+function lim(){mx=Math.max(0,sw.clientWidth-34)}
+addEventListener("resize",lim);setTimeout(lim,1500);
+kn.addEventListener("pointerdown",function(e){lim();drag=true;moved=false;sx=e.clientX-x;kn.classList.add("drag");kn.style.transition="none";kn.setPointerCapture(e.pointerId)});
+kn.addEventListener("pointermove",function(e){if(!drag)return;var v=e.clientX-sx;if(Math.abs(v-x)>3)moved=true;v=Math.max(0,Math.min(mx,v));pos(v)});
+function end(){if(!drag)return;drag=false;kn.classList.remove("drag");kn.style.transition="transform .35s cubic-bezier(.22,1,.36,1)";
+if(!moved){setState(!signed);return}
+var p=mx?(signed?(mx-x)/mx:x/mx):1;if(p>=.55)setState(!signed);else pos(signed?mx:0)}
+kn.addEventListener("pointerup",end);kn.addEventListener("pointercancel",end);
+
+// tips & languages
+var LG="hi";
+var TIPS={hi:["🛡 आज की सुरक्षा टिप",["पैसे पाने के लिए UPI PIN कभी नहीं डालना पड़ता। PIN माँगने वाली रिक्वेस्ट फ्रॉड है।","बैंक आपसे कभी OTP या PIN नहीं माँगता। OTP किसी को न बताएँ।","ठगी हो जाए तो तुरंत 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत दर्ज करें।"]],en:["🛡 Today’s safety tip",["You never need to enter your UPI PIN to receive money. A request asking for PIN is a scam.","Your bank never asks for your OTP or PIN. Do not share your OTP with anyone.","If you are cheated, call 1930 at once or file a complaint at cybercrime.gov.in."]],mr:["🛡 आजची सुरक्षा टीप",["पैसे मिळवण्यासाठी UPI PIN कधीच टाकावा लागत नाही. PIN मागणारी रिक्वेस्ट फसवणूक आहे.","बँक कधीही तुमच्याकडे OTP किंवा PIN मागत नाही. OTP कोणालाही सांगू नका.","फसवणूक झाली तर लगेच 1930 वर कॉल करा किंवा cybercrime.gov.in वर तक्रार नोंदवा."]]};
+var ti=0,tt;
+function tipRender(){var t=TIPS[LG];$("tk").textContent=t[0];$("trk").innerHTML=t[1].map(function(x){return"<p>"+x+"</p>"}).join("");$("dots").innerHTML=t[1].map(function(_,i){return'<i data-i="'+i+'"></i>'}).join("");tipGo(ti,1)}
+function tipGo(i,quiet){var n=TIPS[LG][1].length;ti=(i+n)%n;$("trk").style.transform="translate3d("+(-ti*100)+"%,0,0)";[].forEach.call($("dots").children,function(d,k){d.classList.toggle("on",k==ti)});if(!quiet)tipAuto()}
+function tipAuto(){clearInterval(tt);tt=setInterval(function(){tipGo(ti+1,1)},4200)}
+$("dots").onclick=function(e){if(e.target.dataset.i)tipGo(+e.target.dataset.i)};
+(function(){var sx=null,t=$("tipc");t.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;clearInterval(tt)},{passive:true});t.addEventListener("touchend",function(e){if(sx==null)return;var d=e.changedTouches[0].clientX-sx;sx=null;tipGo(Math.abs(d)>40?ti+(d<0?1:-1):ti)},{passive:true})})();
+tipAuto();
+
+var U={
+hi:{wh:"नमस्ते 👋",wp:"हर डिजिटल प्रॉब्लम का सिंपल सॉल्यूशन। अपनी UPI, ऐप या सरकारी समस्या लिखें, बोलें या नीचे से चुनें।",ph:"अपना सवाल लिखें…",pv:"🔒 यहाँ OTP, PIN, पासवर्ड या आधार नंबर न लिखें।",inst:"📲 होम स्क्रीन पर जोड़ें",ih:"ब्राउज़र मेनू में ‘Add to Home screen’ चुनें।",src:"आधिकारिक स्रोत",ok:"👍 मददगार",no:"👎 गलत",sh:"↗ शेयर",cp:"📋 कॉपी",cpd:"कॉपी हो गया!",ls:"🔊 सुनें",stp:"⏹ रोकें",nospk:"इस ब्राउज़र में वॉइस उपलब्ध नहीं है।",ty:"धन्यवाद! 🙏",demo:"डेमो जवाब: असली वर्ज़न में आधिकारिक स्रोत से जाँचा जाएगा।",nm:"यह सवाल अभी डेमो में नहीं है। UPI, आधार, IRCTC, DigiLocker, PAN, FASTag, फ्रॉड या ऐप क्रैश के बारे में पूछें।",nomic:"इस ब्राउज़र में माइक उपलब्ध नहीं है या अनुमति नहीं मिली।",em:"चिंता न करें, यह आम समस्या है और अक्सर आसानी से सुलझ जाती है। 💙",th:"SolvyaOne जवाब तैयार कर रहा है…",fu:"आप यह भी पूछ सकते हैं:",bye:"और कोई डिजिटल दिक्कत हो तो SolvyaOne से पूछें, हम यहीं हैं। 🤝",tr:"✔ आधिकारिक स्रोत · 🔒 प्राइवेसी पहले · 🇮🇳 हिन्दी, English, मराठी",svi:"नीचे टॉपिक चुनें या Speak Demo दबाएँ",svb:"🔊 डेमो सुनें"},
+en:{wh:"Hello 👋",wp:"Har Digital Problem Ka Simple Solution. Type, speak or pick a UPI, app or government problem below.",ph:"Type your question…",pv:"🔒 Do not type OTP, PIN, password or Aadhaar number here.",inst:"📲 Add to home screen",ih:"Choose ‘Add to Home screen’ in your browser menu.",src:"Official source",ok:"👍 Helpful",no:"👎 Wrong",sh:"↗ Share",cp:"📋 Copy",cpd:"Copied!",ls:"🔊 Listen",stp:"⏹ Stop",nospk:"Voice playback is unavailable in this browser.",ty:"Thank you! 🙏",demo:"Demo reply: the real version will be verified against official sources.",nm:"This question isn’t in the demo yet. Ask about UPI, Aadhaar, IRCTC, DigiLocker, PAN, FASTag, fraud or app crashes.",nomic:"Mic is unavailable in this browser or permission was denied.",em:"Don’t worry, this is a common problem and it’s often easy to fix. 💙",th:"SolvyaOne is preparing your answer…",fu:"You may also ask:",bye:"Got another digital problem? Ask SolvyaOne, we’re right here. 🤝",tr:"✔ Official sources · 🔒 Privacy first · 🇮🇳 Hindi, English, Marathi",svi:"Pick a topic below or tap Speak Demo",svb:"🔊 Speak Demo"},
+mr:{wh:"नमस्कार 👋",wp:"प्रत्येक डिजिटल समस्येवर सोपा उपाय. तुमची UPI, ॲप किंवा सरकारी समस्या लिहा, बोला किंवा खालून निवडा.",ph:"तुमचा प्रश्न लिहा…",pv:"🔒 येथे OTP, PIN, पासवर्ड किंवा आधार क्रमांक लिहू नका.",inst:"📲 होम स्क्रीनवर जोडा",ih:"ब्राउझर मेनूमध्ये ‘Add to Home screen’ निवडा.",src:"अधिकृत स्रोत",ok:"👍 उपयुक्त",no:"👎 चुकीचे",sh:"↗ शेअर",cp:"📋 कॉपी",cpd:"कॉपी झाले!",ls:"🔊 ऐका",stp:"⏹ थांबवा",nospk:"या ब्राउझरमध्ये आवाज उपलब्ध नाही.",ty:"धन्यवाद! 🙏",demo:"डेमो उत्तर: खरी आवृत्ती अधिकृत स्रोतांवरून तपासली जाईल.",nm:"हा प्रश्न अजून डेमोमध्ये नाही. UPI, आधार, IRCTC, DigiLocker, PAN, FASTag, फसवणूक किंवा ॲप क्रॅश याबद्दल विचारा.",nomic:"या ब्राउझरमध्ये माइक उपलब्ध नाही किंवा परवानगी मिळाली नाही.",em:"काळजी करू नका, ही सामान्य समस्या आहे आणि ती अनेकदा सहज सुटते. 💙",th:"SolvyaOne उत्तर तयार करत आहे…",fu:"तुम्ही हेही विचारू शकता:",bye:"आणखी डिजिटल अडचण असल्यास SolvyaOne ला विचारा, आम्ही इथेच आहोत. 🤝",tr:"✔ अधिकृत स्रोत · 🔒 प्रायव्हसी प्रथम · 🇮🇳 हिन्दी, English, मराठी",svi:"खाली विषय निवडा किंवा Speak Demo दाबा",svb:"🔊 डेमो ऐका"}};
+
+var CH={
+hi:["UPI पेमेंट फेल","आधार मोबाइल लिंक","IRCTC रिफंड","फ्रॉड कॉल","DigiLocker दस्तावेज़","PAN-आधार लिंक"],
+en:["UPI payment failed","Aadhaar mobile link","IRCTC refund","Fraud call","DigiLocker docs","PAN-Aadhaar link"],
+mr:["UPI पेमेंट फेल","आधार मोबाइल लिंक","IRCTC रिफंड","फसवा कॉल","DigiLocker कागदपत्रे","PAN-आधार लिंक"]};
+
+var R={
+upi:{hi:"पहले बैंक स्टेटमेंट में देखें कि रकम सच में कटी है या नहीं। अक्सर पैसे कुछ कार्य-दिवसों में अपने-आप लौट आते हैं। न आएँ तो UPI ऐप में ट्रांज़ैक्शन खोलकर शिकायत दर्ज करें और फिर बैंक से संपर्क करें।",en:"First check your bank statement to confirm the amount was really debited. Such amounts are often auto-reversed within a few working days. If not, raise a complaint from the transaction in your UPI app, then contact your bank.",mr:"आधी बँक स्टेटमेंटमध्ये रक्कम खरोखर कट झाली का ते तपासा. अनेकदा रक्कम काही कामकाजाच्या दिवसांत आपोआप परत येते. न आल्यास UPI ॲपमध्ये व्यवहार उघडून तक्रार नोंदवा आणि मग बँकेशी संपर्क साधा."},
+aad:{hi:"नज़दीकी आधार केंद्र पर जाएँ (केंद्र UIDAI की आधिकारिक साइट पर मिलेगा)। आधार नंबर और नया मोबाइल नंबर साथ ले जाएँ, बायोमेट्रिक सत्यापन करवाएँ और मिली पावती सँभालकर रखें।",en:"Visit a nearby Aadhaar centre (find it on UIDAI’s official site). Carry your Aadhaar number and the new mobile number, complete biometric verification and keep the acknowledgement slip.",mr:"जवळच्या आधार केंद्रावर जा (केंद्र UIDAI च्या अधिकृत साइटवर मिळेल). आधार क्रमांक आणि नवीन मोबाइल नंबर सोबत न्या, बायोमेट्रिक पडताळणी करा आणि मिळालेली पावती जपून ठेवा."},
+irc:{hi:"IRCTC ऐप/साइट में लॉगिन करके ‘My Transactions’ खोलें और टिकट कैंसिल करें। नियमों के अनुसार कटौती के बाद रिफंड उसी खाते में आता है। देरी हो तो IRCTC की आधिकारिक सहायता से संपर्क करें।",en:"Log in to the IRCTC app or site, open ‘My Transactions’ and cancel the ticket. The refund returns to the same account after rule-based deductions. If it is delayed, contact IRCTC’s official support.",mr:"IRCTC ॲप/साइटवर लॉगिन करून ‘My Transactions’ उघडा आणि तिकीट रद्द करा. नियमांनुसार कपातीनंतर रिफंड त्याच खात्यात येतो. उशीर झाल्यास IRCTC च्या अधिकृत मदतीशी संपर्क करा."},
+fr:{hi:"OTP, PIN या पासवर्ड कभी किसी को न बताएँ। अनजान लिंक पर क्लिक या APK इंस्टॉल न करें। धोखा हो जाए तो तुरंत बैंक को बताएँ और साइबर क्राइम हेल्पलाइन 1930 पर कॉल करें।",en:"Never share your OTP, PIN or password with anyone. Do not click unknown links or install APK files. If you are cheated, inform your bank at once and call the national cyber crime helpline 1930.",mr:"OTP, PIN किंवा पासवर्ड कोणालाही सांगू नका. अनोळखी लिंकवर क्लिक किंवा APK इन्स्टॉल करू नका. फसवणूक झाल्यास लगेच बँकेला कळवा आणि सायबर क्राइम हेल्पलाइन 1930 वर कॉल करा."},
+dig:{hi:"DigiLocker ऐप या वेबसाइट पर मोबाइल नंबर/आधार से साइन इन करें। ‘Search Documents’ में जाकर अपना राज्य या विभाग चुनें और आधार/पैन/ड्राइविंग लाइसेंस डिजिटल रूप में सेव करें।",en:"Sign in to the DigiLocker app or website using your mobile number or Aadhaar. Open ‘Search Documents’, pick your issuer, and fetch your digital Aadhaar, PAN, or driving licence.",mr:"DigiLocker ॲप किंवा वेबसाइटवर मोबाइल नंबर किंवा आधारने साइन इन करा. ‘Search Documents’ मध्ये जाऊन विभाग निवडा आणि डिजिटल कागदपत्रे सेव्ह करा."},
+pan:{hi:"इनकम टैक्स ई-फाइलिंग पोर्टल (incometax.gov.in) पर ‘Link Aadhaar Status’ से पहले जांचें कि PAN और आधार जुड़े हैं या नहीं। न जुड़े हों तो वहीं ‘Link Aadhaar’ विकल्प से प्रक्रिया पूरी करें।",en:"On the Income Tax e-Filing portal (incometax.gov.in), check ‘Link Aadhaar Status’ first. If not linked, complete the process under ‘Link Aadhaar’ on the same official portal.",mr:"इन्कम टॅक्स ई-फायलिंग पोर्टलवर (incometax.gov.in) आधी ‘Link Aadhaar Status’ तपासा. जोडलेले नसल्यास त्याच अधिकृत पोर्टलवरील ‘Link Aadhaar’ मधून प्रक्रिया पूर्ण करा."},
+fst:{hi:"FASTag रिचार्ज या ब्लैकलिस्ट समस्या के लिए अपने जारीकर्ता बैंक या MyFASTag ऐप में टैग स्टेटस देखें। दोहरा टोल कटने पर 1033 NHAI हेल्पलाइन पर शिकायत दर्ज करें।",en:"For FASTag recharge or blacklist issues, check your tag status in your issuer bank app or MyFASTag app. For double toll deductions, call the NHAI helpline 1033.",mr:"FASTag रिचार्ज किंवा ब्लॅकलिस्ट समस्येसाठी बँकेचे ॲप किंवा MyFASTag ॲप तपासा. दुहेरी टोल कापल्यास १०३३ NHAI हेल्पलाइनवर तक्रार करा."},
+app:{hi:"ऐप बंद करके फ़ोन रीस्टार्ट करें, फिर Play Store से अपडेट करें। सेटिंग्स में ऐप का कैश साफ़ करें। फिर भी न चले तो ऐप हटाकर दोबारा इंस्टॉल करें।",en:"Close the app and restart your phone, then update it from the Play Store. Clear the app cache in settings. If it still fails, uninstall and reinstall.",mr:"ॲप बंद करून फोन रीस्टार्ट करा, मग Play Store वरून अपडेट करा. सेटिंग्जमध्ये ॲपचा कॅश साफ करा. तरीही न चालल्यास ॲप काढून पुन्हा इन्स्टॉल करा."}};
+
+var SRC={upi:["NPCI","https://www.npci.org.in"],aad:["UIDAI","https://uidai.gov.in"],irc:["IRCTC","https://www.irctc.co.in"],fr:["cybercrime.gov.in","https://cybercrime.gov.in"],dig:["DigiLocker","https://www.digilocker.gov.in"],pan:["Income Tax India","https://www.incometax.gov.in"],fst:["NHAI / IHMCL","https://ihmcl.co.in"],app:["Google Support","https://support.google.com"]};
+var K=[["aad",/aadhaar|aadhar|आधार/i],["pan",/pan|पैन|पॅन/i],["dig",/digilocker|document|कागद|दस्तावेज़/i],["fst",/fastag|toll|फास्टैग/i],["irc",/irctc|refund|cancel|रिफंड|टिकट|तिकीट/i],["fr",/fraud|scam|otp|फ्रॉड|फसव|धोखा|ठग/i],["upi",/upi|payment|pay|पेमेंट|पैसे/i],["app",/crash|app|ऐप|ॲप/i]];
+function match(q){for(var i=0;i<K.length;i++)if(K[i][1].test(q))return K[i][0];return null}
+function stChipsRender(){$("st-chips").innerHTML=CH[LG].slice(0,4).map(function(c){return"<button>"+c+"</button>"}).join("");$("sv-idle").textContent=U[LG].svi;$("go").textContent=U[LG].svb}
+$("st-chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;var k=match(b.textContent);var r=k?R[k][LG]:TIPS[LG][1][0];speakText(r,null)};
+
+function applyLang(){var u=U[LG];$("w-h").textContent=u.wh;$("w-p").textContent=u.wp;$("ta").placeholder=u.ph;$("pv").textContent=u.pv;$("tr").textContent=u.tr;$("inst").title=u.inst;$("inst").setAttribute("aria-label",u.inst);tipRender();stChipsRender();if(typeof drTxt=="function")drTxt();
+$("chips").innerHTML=CH[LG].map(function(c){return "<button>"+c+"</button>"}).join("");document.documentElement.lang=LG;
+[].forEach.call(document.querySelectorAll("#lg button"),function(b){b.classList.toggle("on",b.dataset.l==LG)});
+try{localStorage.setItem("solvya_lang",LG)}catch(e){}}
+$("lg").onclick=function(e){var l=e.target.dataset.l;if(l){LG=l;applyLang()}};
+$("th").onclick=function(){var r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark";try{localStorage.setItem("solvya_theme",r.dataset.theme)}catch(e){}};
+var dp;addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},3200)}
+$("inst").onclick=function(){if(dp){dp.prompt();return}toast(U[LG].ih)};
+
+// mic (Web Speech API)
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec,hear=false;
+function micOff(){hear=false;isl.classList.remove("on")}
+$("mic").onclick=function(){
+if(!SR){island(1500);$("ta").placeholder=U[LG].nomic;return}
+if(hear){rec.stop();return}
+try{rec=new SR();rec.lang={hi:"hi-IN",en:"en-IN",mr:"mr-IN"}[LG];rec.interimResults=true;
+rec.onstart=function(){hear=true;island(0,"🎙 Listening")};
+rec.onresult=function(e){var s="";for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;$("ta").value=s};
+rec.onend=micOff;rec.onerror=function(){micOff();$("ta").placeholder=U[LG].nomic};rec.start()}catch(x){micOff();$("ta").placeholder=U[LG].nomic}};
+
+// chat
+var chat=$("chat"),turns=$("turns");
+function setH(){chat.style.setProperty("--h",chat.clientHeight+"px")}addEventListener("resize",fit);
+function fit(){var vv=window.visualViewport,h=vv?vv.height:innerHeight;document.documentElement.style.setProperty("--vh",h+"px");$("dock")&&document.documentElement.style.setProperty("--dh",$("dock").offsetHeight+"px");setH();if(vv)window.scrollTo(0,0)}
+function pl(){document.body.classList.toggle("atend",chat.scrollHeight-chat.scrollTop-chat.clientHeight<(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--dh"))||120)+60)}chat.addEventListener("scroll",pl,{passive:true});new MutationObserver(function(){setTimeout(pl,700)}).observe($("turns"),{childList:true,subtree:true});pl();
+setTimeout(fit,0);if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",function(){window.scrollTo(0,0)})}
+if(window.ResizeObserver)new ResizeObserver(fit).observe($("dock"));
+
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function copyTxt(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast(U[LG].cpd)}).catch(function(){fbCopy(t)})}else{fbCopy(t)}}
+function fbCopy(t){try{var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);toast(U[LG].cpd)}catch(e){}}
+function done(a,k){var u=U[LG],s=k&&SRC[k],h='<div class="acts">';
+if(s)h+='<a href="'+s[1]+'" target="_blank" rel="noopener">🔗 '+u.src+': '+s[0]+'</a>';
+h+='<button data-a="v">'+u.ls+'</button><button data-a="c">'+u.cp+'</button><button data-a="y">'+u.ok+'</button><button data-a="n">'+u.no+'</button><button data-a="s">'+u.sh+'</button></div><div class="note">'+u.demo+'</div>';
+var ks=["upi","aad","irc","fr","dig","pan"],f='<div class="fu"><div class="note">'+u.fu+'</div><div class="chips">';
+if(studyMode){f='';}else{CH[LG].forEach(function(c,i){if(ks[i]!=k)f+='<button>'+c+'</button>'});f+='</div></div><div class="bye gt">'+u.bye+'</div>';}
+a.insertAdjacentHTML("beforeend",h+f);snap()}
+function send(){var ta=$("ta"),q=ta.value.trim();if(!q)return;ta.value="";ta.style.height="";track(q);
+var k=match(q),r=studyMode?studyReply(q):(k?U[LG].em+" "+R[k][LG]:U[LG].nm),t=document.createElement("div");t.className="turn";if(studyMode)t.dataset.study="1";t.dataset.txt=q+"\n\n"+r+"\n\n— SolvyaOne";t.dataset.ans=r;
+t.innerHTML='<div class="u">'+esc(q)+'</div><div class="a"><div class="ld"><div><span class="star">✦</span> <span class="thk">'+U[LG].th+'</span></div><div class="sk" style="width:90%"></div><div class="sk" style="width:75%"></div><div class="sk" style="width:55%"></div></div></div>';
+turns.appendChild(t);t.scrollIntoView({behavior:"smooth",block:"start"});
+var a=t.querySelector(".a");
+island(0,"⚡ Thinking");setTimeout(function(){a.innerHTML="";var ws=r.split(" "),i=0;island(ws.length*45+400,"✨ Replying");
+(function nx(){if(i>=ws.length){done(a,k);return}var s=document.createElement("span");s.className="w";s.textContent=ws[i++]+" ";a.appendChild(s);setTimeout(nx,45)})()},900)}
+$("sd").onclick=send;
+$("ta").addEventListener("input",function(){this.style.height="var(--ta-min)";this.style.height=Math.min(this.scrollHeight,parseInt(getComputedStyle(document.documentElement).getPropertyValue("--ta-max")))+"px"});
+$("ta").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("chips").onclick=function(e){var b=e.target.closest("button");if(b){$("ta").value=b.textContent;send()}};
+turns.onclick=function(e){var c=e.target.closest(".fu button");if(c){$("ta").value=c.textContent;send();return}var b=e.target.closest("[data-a]");if(!b)return;var x=b.dataset.a,tr=b.closest(".turn");
+if(x=="v"){speakText(tr.dataset.ans||tr.dataset.txt,b);return}
+if(x=="c"){copyTxt(tr.dataset.txt);return}
+if(x=="s"){var tx=tr.dataset.txt;if(navigator.share){navigator.share({text:tx}).catch(function(){})}else{window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank")}return}
+b.parentNode.querySelectorAll("[data-a=y],[data-a=n]").forEach(function(z){z.remove()});b.parentNode.insertAdjacentHTML("afterbegin","<span>"+U[LG].ty+"</span>")};
+$("nw").onclick=newChat;
+$("top").onclick=function(){chat.scrollTo({top:0,behavior:"smooth"})};
+$("up").onclick=function(){$("fi").click()};
+$("fi").onchange=function(){if(this.files[0])$("ta").placeholder="📎 "+this.files[0].name};
+if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4))document.documentElement.classList.add("lite");
+document.addEventListener("focusin",function(e){if(/INPUT|TEXTAREA/.test(e.target.tagName))document.body.classList.add("typing")});
+document.addEventListener("focusout",function(){document.body.classList.remove("typing")});
+
+// ---- drawer: chat history / pinned / archive
+var DR={hi:{h:"🕘 हिस्ट्री",p:"📌 पिन",a:"🗂 आर्काइव",nw:"＋ नई चैट",lo:"🚪 चैट लॉग आउट",li:"🔑 साइन इन करें",sr:"चैट खोजें…",e:"यहाँ अभी कोई चैट नहीं है।",pin:"पिन करें",unpin:"पिन हटाएँ",arc:"आर्काइव करें",unarc:"वापस लाएँ",del:"हटाएँ",cur:"● चल रही चैट",hl:"📞 उपयोगी हेल्पलाइन",c:"साइबर ठगी",u:"आधार (UIDAI)",r:"रेलवे पूछताछ",n:"नंबर आधिकारिक साइट से जाँच लें।",in:"साइन इन है",out:"गेस्ट मोड",so:"लॉग आउट हो गया।",si:"साइन इन हो गया।",pn:"चैट पिन हुई।",un:"पिन हट गया।",ar:"आर्काइव में गई।",rs:"चैट वापस आ गई।",dl:"चैट हटाई गई।"},
+en:{h:"🕘 History",p:"📌 Pinned",a:"🗂 Archive",nw:"＋ New chat",lo:"🚪 Chat log out",li:"🔑 Sign in",sr:"Search chats…",e:"No chats here yet.",pin:"Pin",unpin:"Unpin",arc:"Archive",unarc:"Restore",del:"Delete",cur:"● Current chat",hl:"📞 Useful helplines",c:"Cyber fraud",u:"Aadhaar (UIDAI)",r:"Railway enquiry",n:"Please verify numbers on official sites.",in:"Signed in",out:"Guest mode",so:"Logged out.",si:"Signed in.",pn:"Chat pinned.",un:"Chat unpinned.",ar:"Moved to archive.",rs:"Chat restored.",dl:"Chat deleted."},
+mr:{h:"🕘 हिस्ट्री",p:"📌 पिन",a:"🗂 आर्काइव्ह",nw:"＋ नवी चॅट",lo:"🚪 चॅट लॉग आउट",li:"🔑 साइन इन करा",sr:"चॅट शोधा…",e:"येथे अजून चॅट नाही.",pin:"पिन करा",unpin:"पिन काढा",arc:"आर्काइव्ह करा",unarc:"परत आणा",del:"हटवा",cur:"● सुरू असलेली चॅट",hl:"📞 उपयुक्त हेल्पलाइन",c:"सायबर फसवणूक",u:"आधार (UIDAI)",r:"रेल्वे चौकशी",n:"नंबर अधिकृत साइटवर तपासा.",in:"साइन इन आहे",out:"गेस्ट मोड",so:"लॉग आउट झाले.",si:"साइन इन झाले.",pn:"चॅट पिन केली.",un:"पिन काढली.",ar:"आर्काइव्हमध्ये गेली.",rs:"चॅट परत आली.",dl:"चॅट हटवली."}};
+var SS=[],cid=null,dtab="h",TK=["h","p","a"];
+function saveSS(){try{localStorage.setItem("solvya_chats",JSON.stringify(SS.map(function(s){return{id:s.id,t:s.t,q:s.q,pin:s.pin,arc:s.arc}})))}catch(e){}}
+function curS(){return SS.filter(function(x){return x.id==cid})[0]}
+function track(q){var s=curS();if(!s){s={id:"c"+Date.now()+Math.floor(Math.random()*999),t:q,q:[],pin:0,arc:0,html:""};SS.unshift(s);cid=s.id}if(s.q.indexOf(q)<0)s.q.push(q);saveSS()}
+function snap(){var s=curS();if(s&&turns.innerHTML){s.html=turns.innerHTML;saveSS()}}
+function newChat(){snap();cid=null;turns.innerHTML="";chat.scrollTo({top:0,behavior:"smooth"});drOpen(0)}
+function drList(anim){var q=$("dq").value.trim().toLowerCase(),d=DR[LG];
+var a=SS.filter(function(s){var ok=dtab=="h"?!s.arc:dtab=="p"?(s.pin&&!s.arc):s.arc;return ok&&(!q||s.t.toLowerCase().indexOf(q)>=0)});
+a.sort(function(x,y){return (y.pin?1:0)-(x.pin?1:0)});
+$("dl").className="dl"+(anim?" stag":"");
+$("dl").innerHTML=a.length?a.map(function(s,i){return '<div class="it'+(s.id==cid?' cur':'')+'" style="--i:'+i+'" data-id="'+s.id+'"><button class="itt" data-pa="o"><span>'+(s.pin?'📌 ':'')+esc(s.t)+'</span>'+(s.id==cid?'<small>'+d.cur+'</small>':'')+'</button><button class="ia" data-pa="p" title="'+(s.pin?d.unpin:d.pin)+'">'+(s.pin?'📍':'📌')+'</button><button class="ia" data-pa="a" title="'+(s.arc?d.unarc:d.arc)+'">'+(s.arc?'↩️':'🗂')+'</button>'+(s.arc?'<button class="ia" data-pa="d" title="'+d.del+'">🗑</button>':'')+'</div>'}).join(""):'<div class="em0">'+d.e+'</div>'}
+function drStat(){var d=DR[LG];$("dstat").textContent=signed?d.in:d.out}
+function drTxt(){var d=DR[LG],b=$("dtabs").children;b[1].textContent=d.h;b[2].textContent=d.p;b[3].textContent=d.a;$("dnew").textContent=d.nw;$("dq").placeholder=d.sr;$("hlh").textContent=d.hl;[].forEach.call(document.querySelectorAll("[data-hl]"),function(e){e.textContent=d[e.dataset.hl]});drStat();drList(0)}
+function drOpen(o){if(o)snap();$("drw").classList.toggle("on",!!o);$("ov").classList.toggle("on",!!o);$("ham").classList.toggle("open",!!o);if(o)drList(1)}
+$("ham").onclick=function(){drOpen(!$("drw").classList.contains("on")?1:0)};$("dx").onclick=$("ov").onclick=function(){drOpen(0)};
+document.addEventListener("keydown",function(e){if(e.key=="Escape")drOpen(0)});
+(function(){var x0=null,d=$("drw");d.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});d.addEventListener("touchend",function(e){if(x0!=null&&e.changedTouches[0].clientX-x0<-60)drOpen(0);x0=null},{passive:true})})();
+$("dnew").onclick=newChat;
+$("dq").addEventListener("input",function(){drList(0)});
+$("dtabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;dtab=b.dataset.t;[].forEach.call($("dtabs").querySelectorAll("button"),function(z){z.classList.toggle("on",z===b)});$("dgl").style.transform="translateX("+(TK.indexOf(dtab)*100)+"%)";drList(1)};
+$("dl").onclick=function(e){var b=e.target.closest("[data-pa]");if(!b)return;var it=b.closest(".it"),s=SS.filter(function(x){return x.id==it.dataset.id})[0],d=DR[LG],k=b.dataset.pa;if(!s)return;
+if(k=="o"){snap();cid=s.id;turns.innerHTML=s.html||"";if(!s.html&&s.q[0]){$("ta").value=s.q[0];send()}else if(turns.firstElementChild)turns.firstElementChild.scrollIntoView({block:"start"});drOpen(0);return}
+if(k=="p"){s.pin=s.pin?0:1;saveSS();toast(s.pin?d.pn:d.un);drList(0);return}
+if(k=="d"){SS=SS.filter(function(x){return x.id!=s.id});if(cid==s.id){cid=null;turns.innerHTML=""}saveSS();toast(d.dl);it.classList.add("out");setTimeout(function(){drList(0)},280);return}
+s.arc=s.arc?0:1;saveSS();toast(s.arc?d.ar:d.rs);it.classList.add("out");setTimeout(function(){drList(0)},280)};
+$("hlh").onclick=function(){$("hl").classList.toggle("open")};
+
+function drSeed(){
+try{var sv=localStorage.getItem("solvya_chats");if(sv){var arr=JSON.parse(sv);if(Array.isArray(arr)&&arr.length){SS=arr.map(function(x){return{id:x.id,t:x.t,q:x.q||[x.t],pin:x.pin?1:0,arc:x.arc?1:0,html:""}});return}}}catch(e){}
+var c=CH.en;[[c[0],1,0],[c[1],0,0],[c[2],0,1]].forEach(function(a){if(a[0])SS.push({id:"s"+SS.length,t:a[0],q:[a[0]],pin:a[1],arc:a[2],html:""})})}
+try{var sl=localStorage.getItem("solvya_lang");if(sl&&U[sl])LG=sl;var st=localStorage.getItem("solvya_theme");if(st=="dark"||st=="light")document.documentElement.dataset.theme=st}catch(e){}
+drSeed();applyLang();
+
+
+// === Admin Dynamic Island Live Position Sync ===
+function applyIslPos(){
+  try{
+    var raw=localStorage.getItem("solvya_isl_pos");
+    if(!raw)return;
+    var p=JSON.parse(raw);
+    document.documentElement.style.setProperty("--ix",(p.x||0)+"px");
+    document.documentElement.style.setProperty("--iy",(p.y||0)+"px");
+    document.documentElement.style.setProperty("--is",String(p.s||1));
+  }catch(e){}
+}
+applyIslPos();
+addEventListener("storage",function(e){if(e.key==="solvya_isl_pos")applyIslPos()});
+
+// === Student Study Mode ===
+var studyMode=localStorage.getItem("solvya_study")==="1";
+var STU_CHIPS=[
+  ["📐 Maths Formula","Quadratic equation, trigonometry & calculus tricks"],
+  ["🔬 Science & Physics","Newton's laws, photosynthesis & periodic table"],
+  ["💻 Python & Coding","Loops, functions, APIs & debugging help"],
+  ["📖 History & GK","Indian Constitution, freedom struggle & UPSC GK"],
+  ["📝 Exam Study Plan","30-day smart revision & Pomodoro timetable"],
+  ["✍️ Essay & Notes","Short revision notes & structured answers"]
+];
+var origWelcome=null;
+function syncStudyUI(){
+  $("stuBtn").classList.toggle("on",studyMode);
+  $("sStuTog").classList.toggle("on",studyMode);
+  var wh=$("w-h"),wp=$("w-p"),ch=$("chips"),tr=$("tr"),hl=$("hl");
+  if(!origWelcome&&wh){
+    origWelcome={h:wh.textContent,p:wp.textContent,chips:ch.innerHTML,tr:tr.textContent};
+  }
+  if(studyMode){
+    if(wh)wh.textContent="🎓 Student Study Mode";
+    if(wp)wp.textContent="UPI, Aadhaar aur general issues hide kar diye gaye hain. Ab Maths, Science, Coding, GK ya Exam prep ke sawaal poochho!";
+    if(tr)tr.textContent="📚 Distraction-free study focus ON";
+    if(ch){
+      ch.innerHTML=STU_CHIPS.map(function(c){
+        return '<button data-sq="'+c[0]+': '+c[1]+'">'+c[0]+'</button>';
+      }).join("");
+      ch.querySelectorAll("button").forEach(function(b){
+        b.onclick=function(){$("ta").value=b.dataset.sq;$("sd").click()};
+      });
+    }
+    if(hl)hl.style.display="none";
+    $("turns").querySelectorAll(".turn").forEach(function(t){
+      if(!t.dataset.study)t.style.display="none";
+    });
+  }else{
+    if(typeof applyLang==="function")applyLang();
+    if(hl)hl.style.display="";
+    $("turns").querySelectorAll(".turn").forEach(function(t){t.style.display=""});
+  }
+}
+function toggleStudy(v){
+  studyMode=(typeof v==="boolean")?v:!studyMode;
+  localStorage.setItem("solvya_study",studyMode?"1":"0");
+  syncStudyUI();
+  island(1800,studyMode?"🎓 Study On":"🌐 Normal Mode");
+  toast(studyMode?"Student Study Mode ON — Sirf study topics active!":"Normal Mode ON");
+}
+$("stuBtn").onclick=function(){toggleStudy()};
+$("sStuTog").onclick=function(){toggleStudy()};
+
+// === All 22+ Indian Languages in Settings ===
+var IND_LANGS=[
+  ["hi","हिन्दी (Hindi)"],["en","English"],["mr","मराठी (Marathi)"],["bn","বাংলা (Bengali)"],
+  ["ta","தமிழ் (Tamil)"],["te","తెలుగు (Telugu)"],["gu","ગુજરાતી (Gujarati)"],["kn","ಕನ್ನಡ (Kannada)"],
+  ["ml","മലയാളം (Malayalam)"],["pa","ਪੰਜਾਬੀ (Punjabi)"],["or","ଓଡ଼ିଆ (Odia)"],["as","অসমীয়া (Assamese)"],
+  ["ur","اردو (Urdu)"],["sa","संस्कृतम् (Sanskrit)"],["ne","नेपाली (Nepali)"],["kok","कोंकणी (Konkani)"],
+  ["mai","मैथिली (Maithili)"],["doi","डोगरी (Dogri)"],["brx","बोड़ो (Bodo)"],["sat","संताली (Santali)"],
+  ["mni","মৈতৈলোন্ (Manipuri)"],["ks","कश्मीरी (Kashmiri)"],["sd","सिंधी (Sindhi)"]
+];
+var activeInd=localStorage.getItem("solvya_ind_lang")||LG||"hi";
+function renderIndLangs(filter){
+  var f=(filter||"").trim().toLowerCase();
+  $("indGrid").innerHTML=IND_LANGS.filter(function(x){
+    return !f||x[1].toLowerCase().indexOf(f)>-1||x[0].toLowerCase().indexOf(f)>-1;
+  }).map(function(x){
+    return '<button class="'+(activeInd===x[0]?"on":"")+'" data-il="'+x[0]+'">'+x[1]+'</button>';
+  }).join("");
+  $("indGrid").querySelectorAll("button").forEach(function(b){
+    b.onclick=function(){
+      activeInd=b.dataset.il;
+      localStorage.setItem("solvya_ind_lang",activeInd);
+      renderIndLangs($("langSearch").value);
+      if(["hi","en","mr"].indexOf(activeInd)>-1){
+        LG=activeInd;
+        localStorage.setItem("solvya_lang",LG);
+        if(typeof applyLang==="function")applyLang();
+      }
+      island(1500,"🌐 "+b.textContent.split(" ")[0]);
+      toast("Language set: "+b.textContent);
+    };
+  });
+}
+renderIndLangs("");
+$("langSearch").oninput=function(){renderIndLangs(this.value)};
+
+// === Settings Sheet Open/Close & Controls ===
+$("openSet").onclick=function(){
+  if(typeof drOpen==="function")drOpen(0);
+  $("sLiteTog").classList.toggle("on",document.documentElement.classList.contains("lite"));
+  var isD=document.documentElement.getAttribute("data-theme")==="dark"||(!document.documentElement.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme:dark)").matches);
+  $("sDarkTog").classList.toggle("on",isD);
+  $("sStuTog").classList.toggle("on",studyMode);
+  $("setOv").classList.add("on");
+};
+$("closeSet").onclick=function(){$("setOv").classList.remove("on")};
+$("setOv").onclick=function(e){if(e.target===$("setOv"))$("setOv").classList.remove("on")};
+$("sLiteTog").onclick=function(){
+  var on=document.documentElement.classList.toggle("lite");
+  this.classList.toggle("on",on);
+  toast(on?"Lite Mode ON":"Full Aurora Effects ON");
+};
+$("sDarkTog").onclick=function(){$("th").click();this.classList.toggle("on")};
+$("sAutoSpk").onclick=function(){var on=this.classList.toggle("on");localStorage.setItem("solvya_autospk",on?"1":"0");toast(on?"Auto-Read ON":"Auto-Read OFF")};
+$("spdRng").oninput=function(){$("spdLbl").textContent=this.value+"x";localStorage.setItem("solvya_spd",this.value)};
+$("clrChat").onclick=function(){$("turns").innerHTML="";if($("nw"))$("nw").click();$("setOv").classList.remove("on");toast("Chat history cleared")};
+$("expChat").onclick=function(){
+  var txt=Array.prototype.map.call($("turns").querySelectorAll(".turn"),function(t){return t.innerText}).join("\n---\n")||"No chat turns yet.";
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
+  a.download="solvyaone-chat.txt";a.click();
+  toast("Chat exported!");
+};
+setTimeout(function(){if(studyMode)syncStudyUI()},80);
+
+
+
+// === Username Identity + Study 20k Credits + 3-Hr Lock + Student Referral Tracker ===
+// Domain final hone par yahan daalein (abhi current page ka link use hota hai)
+var REF_DOMAIN="https://solvyaone.awaazlabs.in/";
+function REF_BASE(){return REF_DOMAIN||((location.origin&&location.origin!=="null")?location.origin+location.pathname:"https://example.com/")}
+var STU_BASE=20000, LOCK_MS=3*3600*1000;
+var uData=(function(){
+  try{
+    var d=JSON.parse(localStorage.getItem("solvya_user_data")||"null");
+    if(d)return d;
+  }catch(e){}
+  return {username:"",credits:STU_BASE,maxCredits:STU_BASE,lockUntil:0,refs:[]};
+})();
+function saveU(){try{localStorage.setItem("solvya_user_data",JSON.stringify(uData))}catch(e){}}
+
+function syncIdentityUI(){
+  var un=uData.username?("@"+uData.username):"";
+  $("idTag").textContent=un;
+  $("idTag").classList.toggle("on",!!un);
+  $("refUserBadge").textContent=un||"@guest (Sign in karein)";
+  var slug=uData.username||"guest";
+  $("refUrl").textContent=REF_BASE()+"?ref="+slug;
+  if($("dstat")) $("dstat").textContent=un?(un+" · Signed In"):(DR[LG]?DR[LG].out:"Guest");
+}
+
+function fmtCd(ms){
+  var s=Math.max(0,Math.floor(ms/1000));
+  var h=String(Math.floor(s/3600)).padStart(2,"0");
+  var m=String(Math.floor((s%3600)/60)).padStart(2,"0");
+  var sec=String(s%60).padStart(2,"0");
+  return h+":"+m+":"+sec;
+}
+
+function syncStudyCredits(){
+  var now=Date.now();
+  if(uData.lockUntil && now>=uData.lockUntil){
+    uData.lockUntil=0;
+    uData.credits=STU_BASE;
+    uData.maxCredits=STU_BASE;
+    saveU();
+    toast("3-Hour Study cooldown complete! 20,000 chars reset.");
+  }
+  var locked=Boolean(uData.lockUntil && now<uData.lockUntil);
+  var pct=Math.max(0,Math.min(100,Math.round((uData.credits/Math.max(1,uData.maxCredits))*100)));
+  countTo($("stuCredTxt"),uData.credits,uData.maxCredits);$("stuBar").classList.toggle("low",pct<20);
+  $("stuBar").style.transform="scaleX("+(pct/100)+")";
+  $("stuLock").classList.toggle("on",locked);
+  var lk=Boolean(studyMode&&locked);$("refCard").classList.toggle("on",lk);$("refCard").classList.toggle("hot",lk);
+  if(locked) $("stuCd").textContent=fmtCd(uData.lockUntil-now);
+
+  // Lock composer only when Study Mode is ON and locked
+  var blockChat=(studyMode && locked);
+  $("ta").disabled=blockChat;
+  $("sd").disabled=blockChat;
+  $("ta").placeholder=blockChat?"🔒 Locked · friend ko refer karein":"";
+  if(!blockChat && typeof applyLang==="function" && !studyMode){/* normal */}
+  else if(studyMode && !blockChat){$("ta").placeholder="Ask Maths, Science, Coding, GK..."}
+
+  // Referral stats
+  $("refCnt").textContent=uData.refs.length;
+  $("refBonus").textContent=(uData.refs.length*20000).toLocaleString();
+  $("refList").innerHTML=uData.refs.length
+    ? uData.refs.map(function(r){return '<div class="ref-row"><span>@'+r.u+'</span><span style="color:#10b981;font-weight:700">+20,000 chars</span></div>'}).join("")
+    : '<div style="color:var(--mu);text-align:center;padding:4px">Abhi koi referral nahi hai — link share karein!</div>';
+}
+
+setInterval(function(){
+  if(uData.lockUntil) syncStudyCredits();
+},1000);
+
+// Hook into syncStudyUI so stuDash shows when studyMode is ON
+var _origSyncStudyUI=syncStudyUI;
+syncStudyUI=function(){
+  _origSyncStudyUI();
+  $("stuDash").classList.toggle("on",studyMode);
+  syncStudyCredits();
+  syncIdentityUI();
+};
+
+// Deduct characters when sending in Study Mode
+$("sd").addEventListener("click",function(e){
+  if(!studyMode)return;
+  if(uData.lockUntil && Date.now()<uData.lockUntil){
+    e.stopImmediatePropagation();
+    toast("🔒 Study Mode 3-hr lock active! Refer friend to unlock.");
+    return;
+  }
+  var qLen=($("ta").value||"").trim().length;
+  if(!qLen)return;
+  var used=qLen+180; // question + reply estimate
+  uData.credits=Math.max(0,uData.credits-used);
+  if(uData.credits<=0){
+    uData.credits=0;
+    uData.lockUntil=Date.now()+LOCK_MS;
+    toast("20,000 chars used! Study Mode locked for 3 hours.");
+  }
+  saveU();
+  setTimeout(syncStudyCredits,50);
+},true);
+
+// Test 20k lock button
+$("simUseBtn").onclick=function(){
+  uData.credits=0;
+  uData.lockUntil=Date.now()+LOCK_MS;
+  saveU();syncStudyCredits();
+  island(1800,"🔒 3h Lock");
+  toast("20k chars complete! 3-hour lock active.");
+};
+
+// Referral Copy, Share & Simulate Friend Join (+20k)
+$("refCopy").onclick=function(){
+  navigator.clipboard&&navigator.clipboard.writeText($("refUrl").textContent);
+  toast("Referral link copied!");
+};
+$("refShare").onclick=function(){
+  var url=$("refUrl").textContent;
+  var msg="SolvyaOne Study Mode join karo aur free 20,000 AI study credits pao: "+url;
+  if(navigator.share){navigator.share({title:"SolvyaOne Study",text:msg,url:url}).catch(function(){})}
+  else{navigator.clipboard&&navigator.clipboard.writeText(msg);toast("Share message copied!")}
+};
+$("simRefBtn").onclick=function(){
+  var names=["rohan_jee","sneha_neet","aman_cs","riya_upsc","kabir_12th"];
+  var pick=names[uData.refs.length % names.length];
+  uData.refs.unshift({u:pick,t:Date.now()});
+  uData.credits+=20000;
+  uData.maxCredits=Math.max(uData.maxCredits,uData.credits);
+  uData.lockUntil=0;
+  saveU();syncStudyCredits();
+  island(2000,"🎁 +20k Chars");
+  toast("@"+pick+" joined! +20,000 chars added & lock unlocked!");
+};
+
+// Username Auth Modal integration with Swipe Sign In
+var authIsNew=true;
+
+
+$("authClose").onclick=function(){$("authOv").classList.remove("on")};
+$("authOv").onclick=function(e){if(e.target===$("authOv"))$("authOv").classList.remove("on")};
+
+var _origSetState=setState;
+setState=function(s){
+  if(s && !uData.username){
+    $("authOv").classList.add("on");
+    $("authUser").focus();
+    pos(0);
+    return;
+  }
+  if(!s){
+    uData.username="";
+    saveU();
+  }
+  _origSetState(s);
+  syncIdentityUI();
+};
+
+
+
+syncIdentityUI();
+syncStudyCredits();
+if(studyMode) $("stuDash").classList.add("on");
+
+
+
+function studyReply(q){
+  var ql=(q||"").toLowerCase();
+  if(/math|quadratic|trig|calculus|formula|algebra/.test(ql)){
+    return "📐 Maths Quick Guide:\n\n• Quadratic Formula: x = (-b ± √(b² - 4ac)) / 2a\n• Discriminant D = b² - 4ac: agar D > 0 toh 2 real roots, D = 0 toh equal roots.\n• Trigonometry: sin²θ + cos²θ = 1, 1 + tan²θ = sec²θ.\n\nKisi specific chapter ya question ko step-by-step solve karna ho toh bhejo!";
+  }
+  if(/science|physics|newton|bio|chem|photo/.test(ql)){
+    return "🔬 Science & Physics Key Concepts:\n\n• Newton's 1st Law (Inertia): Koi object tab tak state nahi badalta jab tak external force na lage.\n• 2nd Law: F = m × a (Force = Mass × Acceleration).\n• 3rd Law: Har action ka equal & opposite reaction hota hai.\n\nKaunsa chapter ya numerical solve karna hai?";
+  }
+  if(/python|code|coding|loop|api|js|html/.test(ql)){
+    return "💻 Coding & Python Quick Tip:\n\n• for i in range(5): print(i) — 0 se 4 tak loop chalata hai.\n• Functions reusable code ke liye def my_func(): se bante hain.\n• Koi bhi error message ya code snippet paste karo, main turant debug kar dunga!";
+  }
+  if(/history|gk|constitution|upsc|freedom/.test(ql)){
+    return "📖 History & Indian GK:\n\n• Indian Constitution 26 Nov 1949 ko adopt hua aur 26 Jan 1950 ko lagu hua.\n• Fundamental Rights (Articles 12–35) Part III mein hain.\n• Kisi bhi topic (Modern History, Polity, Geography) ke short revision notes chahiye toh poochho!";
+  }
+  if(/plan|exam|pomodoro|essay|notes/.test(ql)){
+    return "📝 Smart 30-Day Study Plan:\n\n• Pomodoro Method: 25 min deep study + 5 min break (4 rounds ke baad 20 min break).\n• Active Recall: Padhne ke baad bina dekhe 5 bullet points likho.\n• Weekly Revision: Har Sunday sirf pichhle 6 din ke notes revise karo.";
+  }
+  return "🎓 Study Mode Answer:\n\nAapka sawaal: \""+q+"\"\n\nIsko step-by-step samajhne ke liye aap topic ka naam, class/exam (e.g. 10th, 12th, JEE, NEET, UPSC, Coding) bata sakte ho—ya niche diye Study chips mein se ek chuno!";
+}
+
+authIsNew=false;
+$("tabLogin").onclick=function(){authIsNew=false;this.classList.add("on");$("tabNew").classList.remove("on");$("authGo").textContent="Sign In →"};
+$("tabNew").onclick=function(){authIsNew=true;this.classList.add("on");$("tabLogin").classList.remove("on");$("authGo").textContent="Create Account (+20k) →"};
+
+$("authGoogle").onclick=function(){
+  var gName="student_"+Math.floor(100+Math.random()*899);
+  uData.username=gName;
+  uData.credits=uData.credits||STU_BASE;
+  uData.maxCredits=Math.max(uData.maxCredits||STU_BASE,STU_BASE);
+  saveU();
+  $("authOv").classList.remove("on");
+  _origSetState(true);
+  syncIdentityUI();
+  syncStudyCredits();
+  toast("Google Login successful! Identity: @"+gName);
+};
+
+$("authGo").onclick=function(){
+  var raw=$("authUser").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+  var pw=($("authPass").value||"").trim();
+  if(raw.length<3){toast("Kam se kam 3 letters ka username daalein");return}
+  if(pw.length<4){toast("Password kam se kam 4 characters ka rakhein");return}
+  uData.username=raw;
+  if(authIsNew){
+    uData.credits=STU_BASE;
+    uData.maxCredits=STU_BASE;
+    toast("Account created: @"+raw+" (+20,000 free study chars!)");
+  }else{
+    toast("Signed in as @"+raw);
+  }
+  saveU();
+  $("authOv").classList.remove("on");
+  _origSetState(true);
+  syncIdentityUI();
+  syncStudyCredits();
+};
+
+$("forgotBtn").onclick=function(){
+  $("authMain").style.display="none";
+  $("authForgot").style.display="grid";
+  $("fpUser").value=$("authUser").value||"";
+};
+$("fpBack").onclick=function(){
+  $("authForgot").style.display="none";
+  $("authMain").style.display="";
+};
+$("fpSave").onclick=function(){
+  var u=$("fpUser").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+  var np=($("fpPass").value||"").trim();
+  if(u.length<3){toast("Valid @username daalein");return}
+  if(np.length<4){toast("Naya password kam se kam 4 characters ka rakhein");return}
+  $("authForgot").style.display="none";
+  $("authMain").style.display="";
+  $("authUser").value=u;
+  $("authPass").value=np;
+  toast("Password reset ho gaya @"+u+" ke liye! Ab Sign In karein.");
+};
+
+
+
+var _origApplyLang=applyLang;
+applyLang=function(){
+  _origApplyLang();
+  if(!studyMode){
+    if($("w-p"))$("w-p").style.display="none";
+    if($("chips"))$("chips").style.display="none";
+    if($("tr"))$("tr").style.display="none";
+    $("stuDash").classList.remove("on");
+  }
+};
+var _origSync2=syncStudyUI;
+syncStudyUI=function(){
+  _origSync2();
+  if(studyMode){
+    if($("w-p"))$("w-p").style.display="";
+    if($("chips"))$("chips").style.display="";
+    if($("tr"))$("tr").style.display="";
+  }else{
+    if($("w-p"))$("w-p").style.display="none";
+    if($("chips"))$("chips").style.display="none";
+    if($("tr"))$("tr").style.display="none";
+    $("stuDash").classList.remove("on");
+  }
+};
+applyLang();
+
+
+
+// Ultra-clean Study Mode override (Engineering, Medical & College Students)
+syncStudyUI=function(){
+  $("stuBtn").classList.toggle("on",studyMode);
+  $("sStuTog").classList.toggle("on",studyMode);
+  document.body.classList.toggle("study-on",studyMode);
+  $("stuDash").classList.toggle("on",studyMode);
+
+  var wh=$("w-h"),wp=$("w-p"),ch=$("chips"),tr=$("tr"),hl=$("hl");
+  if(studyMode){
+    if(wh)wh.textContent="🎓 Student Study Mode";
+    if(wp){wp.style.display="";wp.textContent="Engineering · Medical · College Students"}
+    if(ch)ch.style.display="none";
+    if(tr)tr.style.display="none";
+    if(hl)hl.style.display="none";
+    $("turns").querySelectorAll(".turn").forEach(function(t){
+      if(!t.dataset.study)t.style.display="none";
+    });
+  }else{
+    if(typeof _origApplyLang==="function")_origApplyLang();
+    if(wp)wp.style.display="none";
+    if(ch)ch.style.display="none";
+    if(tr)tr.style.display="none";
+    if(hl)hl.style.display="";
+    $("turns").querySelectorAll(".turn").forEach(function(t){t.style.display=""});
+  }
+  syncStudyCredits();
+  syncIdentityUI();
+};
+
+
+
+// In Study Mode, no UPI/Aadhaar chips below replies either—keep replies clean & blank after answer!
+studyReply=function(q){
+  var ql=(q||"").toLowerCase();
+  if(/dsa|os|dbms|algorithm|circuit|thermo|eng|code|python|java|c\+\+|math|calculus/.test(ql)){
+    return "⚙️ Engineering Study Answer:\n\nTopic: \""+q+"\"\n\n• Concept + Formula / Algorithm breakdown clear steps mein:\n  1. Core principle aur assumptions define karo.\n  2. Standard formula / complexity (e.g. O(n log n)) apply karo.\n  3. Exam / viva ke liye 1 real-world example ya edge case likho.\n\nIs topic ka exact numerical, code, ya derivation bhejo—turant solve kar deta hoon!";
+  }
+  if(/anat|physio|pharm|patho|med|mbbs|neet|biochem|drug|heart|kidney/.test(ql)){
+    return "🩺 Medical Study Answer:\n\nTopic: \""+q+"\"\n\n• High-yield MBBS / NEET breakdown:\n  1. Definition & Etiology / Mechanism of Action.\n  2. Key Clinical Features / Lab Findings.\n  3. First-line Management & Exam Mnemonic.\n\nKis subject ya clinical case ko detail mein samajhna hai? Poochho!";
+  }
+  return "🎓 Student Study Mode (Engineering · Medical · College):\n\nAapka sawaal: \""+q+"\"\n\nKuch bhi poochho—Engineering numericals, Coding/DSA, Medical anatomy/pharma, ya College assignments & viva prep. Main step-by-step aur exam-ready format mein samjhaunga!";
+};
+
+// Override syncStudyCredits placeholder to "Ask anything..." in dark box
+var _origSyncCreds2=syncStudyCredits;
+syncStudyCredits=function(){
+  _origSyncCreds2();
+  var locked=Boolean(uData.lockUntil && Date.now()<uData.lockUntil);
+  if(studyMode && !locked) $("ta").placeholder="Ask anything...";
+};
+
+syncStudyUI();
+
+
+
+var _origSyncArr=syncStudyUI;
+syncStudyUI=function(){
+  _origSyncArr();
+  if($("stuArr"))$("stuArr").textContent=studyMode?"←":"➜";
+};
+if($("stuArr"))$("stuArr").textContent=studyMode?"←":"➜";
+
+
+// WhatsApp referral + floating +20k animation
+$("refWa").onclick=function(){var u=$("refUrl").textContent;window.open("https://wa.me/?text="+encodeURIComponent("SolvyaOne Study Mode join karo aur free 20,000 AI study credits pao: "+u),"_blank")};
+function floatTxt(s){var d=document.createElement("div");d.className="fl20";d.textContent=s;document.body.appendChild(d);setTimeout(function(){d.remove()},1200)}
+$("simRefBtn").addEventListener("click",function(){floatTxt("+20,000 🎁")});
+
+// ===== v3 JS: count-up, ripple, haptics, confetti =====
+function countTo(el,v,max){window._cv=window._cv||{};var _c=window._cv,id=el.id,from=_c[id]==null?v:_c[id],t0=performance.now(),d=600;_c[id]=v;
+function f(n){var k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3),c=Math.round(from+(v-from)*e);el.textContent=c.toLocaleString()+" / "+max.toLocaleString()+" chars";if(k<1)requestAnimationFrame(f)}
+requestAnimationFrame(f)}
+document.addEventListener("pointerdown",function(e){var b=e.target.closest(".chips button,.stu-btn,.send,.ib,.ref-btns button,.acts button,.go,.lo");if(!b)return;
+b.classList.add("rp");var r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rpl";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";b.appendChild(s);setTimeout(function(){s.remove()},600);
+try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
+function burst(){var cs=["#4f46e5","#ec4899","#06b6d4","#f59e0b","#10b981"];for(var i=0;i<24;i++){var d=document.createElement("i");d.className="cf";var a=Math.random()*Math.PI*2,m=90+Math.random()*130;
+d.style.background=cs[i%5];d.style.setProperty("--dx",Math.cos(a)*m+"px");d.style.setProperty("--dy",(Math.sin(a)*m-40)+"px");d.style.setProperty("--rt",(Math.random()*720-360)+"deg");document.body.appendChild(d);(function(x){setTimeout(function(){x.remove()},1150)})(d)}}
+$("simRefBtn").addEventListener("click",burst);
+
+// ===== v4: Setu / Study modes + iPhone island =====
+var iBusy=false;
+function idleIsland(){if(iBusy)return;isl.classList.remove("has-txt","lock");islTxt.textContent="";islIco.textContent=studyMode?"🎓":"🌉"}
+island=function(ms,label){clearTimeout(it);iBusy=true;var m=label&&String(label).match(/^(\S+)\s+(.+)$/);
+if(label){islIco.textContent=m?m[1]:"";islTxt.textContent=m?m[2]:label;isl.classList.add("has-txt")}else{isl.classList.remove("has-txt");islTxt.textContent="";islIco.textContent=studyMode?"🎓":"🌉"}
+isl.classList.remove("lock");isl.classList.add("on");if(ms)it=setTimeout(islandOff,ms)};
+islandOff=function(){clearTimeout(it);iBusy=false;isl.classList.remove("on","has-txt","lock");idleIsland()};
+setInterval(function(){if(iBusy||isl.classList.contains("on"))return;
+if(studyMode&&uData.lockUntil&&Date.now()<uData.lockUntil){isl.classList.add("has-txt","lock");islIco.textContent="🔒";islTxt.textContent=fmtCd(uData.lockUntil-Date.now())}
+else if(isl.classList.contains("lock"))idleIsland()},1000);
+var MS=$("modeSw"),msGl=$("msGl");
+function msSync(){var s=!!studyMode;document.body.classList.toggle("study-on",s);msGl.style.transform="translateX("+(s?100:0)+"%)";
+[].forEach.call(MS.querySelectorAll("button"),function(b){b.classList.toggle("on",(b.dataset.m=="study")==s)});
+var vs=document.querySelector('#stories .sr[data-k="voice"]');if(vs){vs.style.display=s?"none":"";if(s&&cur=="voice"){var cb=document.querySelector('#stories .sr[data-k="chat"]');cb&&cb.click()}}
+[].forEach.call($("turns").querySelectorAll(".turn"),function(x){x.style.display=(!!x.dataset.study===s)?"":"none"});
+idleIsland()}
+function wave(s){var r=MS.getBoundingClientRect(),w=document.createElement("div");w.className="mwave";w.style.left=(r.left+r.width/2)+"px";w.style.top=(r.top+r.height/2)+"px";
+w.style.background=s?"radial-gradient(circle,#38bdf8,#6366f1)":"radial-gradient(circle,#f472b6,#4f46e5)";document.body.appendChild(w);setTimeout(function(){w.remove()},900)}
+function swap(){var c=$("chat");c.classList.remove("swap");void c.offsetWidth;c.classList.add("swap");setTimeout(function(){c.classList.remove("swap")},800)}
+var _s4=syncStudyUI;syncStudyUI=function(){_s4();msSync()};
+toggleStudy=function(v){var n=(typeof v==="boolean")?v:!studyMode;if(n===studyMode)return;studyMode=n;
+try{localStorage.setItem("solvya_study",n?"1":"0")}catch(e){}
+syncStudyUI();wave(n);swap();island(2000,n?"🎓 Study Mode":"🌉 Setu Mode");try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+[].forEach.call(MS.querySelectorAll("button"),function(b){b.onclick=function(){toggleStudy(b.dataset.m=="study")}});
+msSync();
+
+// ===== v4b: Setu + Study home grids =====
+var SETU_T=[["💸",{hi:"UPI पेमेंट",en:"UPI & Payments",mr:"UPI पेमेंट"}],["🪪",{hi:"आधार",en:"Aadhaar",mr:"आधार"}],["💳",{hi:"PAN कार्ड",en:"PAN Card",mr:"PAN कार्ड"}],["🚆",{hi:"IRCTC",en:"IRCTC",mr:"IRCTC"}],["🗂️",{hi:"DigiLocker",en:"DigiLocker",mr:"DigiLocker"}],["🛡️",{hi:"फ्रॉड",en:"Fraud & Safety",mr:"फसवणूक"}],["🚗",{hi:"FASTag",en:"FASTag",mr:"FASTag"}],["📱",{hi:"मोबाइल ऐप",en:"Mobile Apps",mr:"मोबाइल ॲप"}]];
+var STUDY_T=[["📐","Maths","📐 Maths Formula: Quadratic equation, trigonometry & calculus tricks"],["🔬","Science","🔬 Science & Physics: Newton laws, photosynthesis & periodic table"],["💻","Coding","💻 Python & Coding: Loops, functions, APIs & debugging help"],["📖","History & GK","📖 History & GK: Indian Constitution, freedom struggle & UPSC GK"],["📝","Exam Plan","📝 Exam Study Plan: 30-day smart revision & Pomodoro timetable"],["✍️","Notes","✍️ Essay & Notes: Short revision notes & structured answers"],["⚙️","Engineering","⚙️ Engineering: Core subjects, GATE basics & numericals"],["🩺","Medical","🩺 Medical: Anatomy, NEET biology & MCQ practice"]];
+function renderSgrid(){var g=$("sgrid");g.innerHTML="";
+(studyMode?STUDY_T:SETU_T).forEach(function(x,i){var b=document.createElement("button");b.style.animationDelay=(i*45)+"ms";
+var lab=studyMode?x[1]:x[1][LG];b.dataset.q=studyMode?x[2]:lab;b.innerHTML="<span>"+x[0]+"</span><small>"+lab+"</small>";g.appendChild(b)})}
+$("sgrid").onclick=function(e){var b=e.target.closest("button");if(!b)return;$("ta").value=b.dataset.q;$("sd").click()};
+var _a4=applyLang;applyLang=function(){_a4();renderSgrid();$("sgrid").style.display="grid";
+if(!studyMode){$("w-p").style.display="";$("tr").style.display="";$("chips").style.display="none"}else if(typeof syncStudyUI==="function"){syncStudyUI()}};
+var _m4=msSync,_g4=false;
+msSync=function(){if(_g4)return;_g4=true;try{_m4();if(!studyMode){applyLang()}else{renderSgrid();$("sgrid").style.display="grid"}}finally{_g4=false}};
+msSync();
+
+// ===== v5 JS: language popover, full-screen composer, dock height =====
+var lgw=document.querySelector(".lgw");
+function lgCurSet(){$("lgCur").textContent={hi:"हि",en:"EN",mr:"मरा"}[LG]||"हि"}
+var _a5=applyLang;applyLang=function(){_a5();lgCurSet()};lgCurSet();
+$("lgBtn").onclick=function(e){e.stopPropagation();lgw.classList.toggle("open")};
+document.addEventListener("click",function(e){if(!e.target.closest(".lgw"))lgw.classList.remove("open")});
+$("lg").addEventListener("click",function(e){if(e.target.dataset.l){lgw.classList.remove("open");island(1200,"🌐 "+e.target.textContent)}});
+var fsOv=$("fsOv"),fsTa=$("fsTa");
+$("fsBtn").onclick=function(){fsTa.value=$("ta").value;fsTa.placeholder=$("ta").placeholder||"";fsOv.classList.add("on");setTimeout(function(){fsTa.focus()},380)};
+function fsClose(){$("ta").value=fsTa.value;fsOv.classList.remove("on");fsTa.blur()}
+$("fsClose").onclick=fsClose;
+$("fsSend").onclick=function(){var v=fsTa.value.trim();if(!v){fsClose();return}$("ta").value=v;fsTa.value="";fsOv.classList.remove("on");fsTa.blur();$("sd").click()};
+if(window.ResizeObserver){new ResizeObserver(function(){document.documentElement.style.setProperty("--dh",$("dock").offsetHeight+"px")}).observe($("dock"))}
+
+// ===== v6 JS: full-screen replies (hide welcome once chatting), switch animation =====
+(function(){
+var ch=$("chat"),wl=ch.querySelector(".welcome"),tn=$("turns");
+function syncWelcome(){
+ var any=[].some.call(tn.children,function(t){return t.style.display!=="none"});
+ var was=wl.style.display==="none";
+ wl.style.display=any?"none":"";
+ if(any&&!was){ch.style.scrollBehavior="auto";ch.scrollTop=0;requestAnimationFrame(function(){ch.style.scrollBehavior=""})}
+}
+new MutationObserver(syncWelcome).observe(tn,{childList:true});
+var _m6=msSync;msSync=function(){_m6();syncWelcome()};
+var _t6=toggleStudy;toggleStudy=function(v){_t6(v);MS.classList.remove("sw");void MS.offsetWidth;MS.classList.add("sw");setTimeout(function(){MS.classList.remove("sw")},600)};
+[].forEach.call(MS.querySelectorAll("button"),function(b){b.onclick=function(){toggleStudy(b.dataset.m=="study")}});
+syncWelcome();
+})();
+(function(){var ta=$("ta"),bx=ta.closest(".box");function upd(){bx.classList.toggle("has",!!ta.value.trim())}ta.addEventListener("input",upd);setInterval(upd,500)})();
+// ===== v8 JS: footer links, legal sheets =====
+(function(){
+var MAIL='prathmeshchindhe2008@gmail.com';
+var LB={hi:['प्राइवेसी पॉलिसी','नियम और शर्तें','मदद','मदद चाहिए? 24/7 ईमेल करें'],en:['Privacy Policy','Terms & Conditions','Help','Need help? Email us 24/7'],mr:['गोपनीयता धोरण','अटी व शर्ती','मदत','मदत हवी आहे? 24/7 ईमेल करा']};
+function H(t){return '<h4>'+t+'</h4>'}
+function P(t){return '<p>'+t+'</p>'}
+function L(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+var UPD='<p class="upd">Last updated: 3 December 2026</p>';
+var DOC={
+privacy:['Privacy Policy',
+UPD+'<div class="hi">सार (हिंदी): आपके सवाल सिर्फ आपके फोन में सेव होते हैं। OTP, PIN, पासवर्ड या आधार नंबर कभी न लिखें। हम आपका डेटा बेचते नहीं हैं।</div>'+
+H('1. Who we are')+P('SolvyaOne (parent brand: AwaazLabs) is an Indian multilingual guide that helps people with everyday digital problems such as UPI, apps, government services, documents, bookings and online safety. Contact: '+MAIL+'.')+
+H('2. What we store')+L(['<b>Your questions:</b> in the current version, questions you type in chat and your Study Mode usage are saved only in your own browser (on your device). They are not sent to a SolvyaOne server.','<b>Settings:</b> your language, light or dark theme and Setu or Study mode.','<b>Voice:</b> if you use the mic, your browser’s speech-recognition service (for example Google in Chrome) processes your voice. SolvyaOne does not record or store audio.','<b>Emails:</b> if you write to us, we use your email and message only to reply and to improve the service.'])+
+H('3. Please do not share sensitive details')+P('Never type your OTP, UPI PIN, ATM PIN, passwords, full Aadhaar or PAN number, card number or CVV in SolvyaOne. We will never ask for them.')+
+H('4. Cookies and ads')+P('SolvyaOne may use cookies or similar technology to work properly. In future we may show ads through Google AdSense. Google and its partners may then use cookies to show ads based on your visits. You can manage this at adssettings.google.com. If our data practices change (for example a login, payments or an online AI service), we will update this policy first.')+
+H('5. Sharing')+P('We do not sell your personal data. We share information only if the law requires it, or with service providers (such as website hosting) that help us run SolvyaOne.')+
+H('6. Your choices')+P('You can delete locally stored data anytime by clearing this site’s data in your browser. You can also email us to ask questions about your data.')+
+H('7. Children')+P('SolvyaOne is meant for general use. Users under 18 should use it with a parent or guardian.')+
+H('8. Changes')+P('We may update this policy. The date at the top shows the latest version.')+
+H('9. Contact')+P('Questions about privacy: '+MAIL+'. We aim to follow applicable Indian laws, including the Digital Personal Data Protection Act, 2023.')],
+terms:['Terms & Conditions',
+UPD+'<div class="hi">सार (हिंदी): यहां की जानकारी सिर्फ मार्गदर्शन के लिए है, सरकारी या बैंक की आधिकारिक सलाह नहीं। हमेशा आधिकारिक वेबसाइट या ऐप से जांच करें।</div>'+
+H('1. Acceptance')+P('By using SolvyaOne you agree to these terms. If you do not agree, please do not use the site.')+
+H('2. Information only')+P('SolvyaOne gives general guidance. We are not the government, UIDAI, NPCI, IRCTC, any bank or any app company, and we are not affiliated with them. Always confirm steps and rules on the official website or app before acting.')+
+H('3. No professional advice')+P('Content, including Study Mode answers, is not legal, financial, medical or professional advice. Answers can be incomplete or wrong, so please verify important details.')+
+H('4. Safe and lawful use')+L(['Do not enter OTPs, PINs, passwords or card details.','Do not use SolvyaOne for fraud, harassment or anything unlawful.','Do not try to copy, scrape, overload or break the site.'])+
+H('5. Demo features')+P('Some features may be in demo or test form and can change or stop without notice.')+
+H('6. Intellectual property')+P('The SolvyaOne name, logo, design, text and code are © 2026 SolvyaOne. All rights reserved. You may not copy, sell or republish them without written permission.')+
+H('7. Third-party links')+P('We may link to official or other websites. We do not control them and are not responsible for their content.')+
+H('8. Paid plans and offers')+P('If paid plans or coupons are introduced, they will have their own clear terms before you pay.')+
+H('9. Limitation of liability')+P('To the extent allowed by law, SolvyaOne is not liable for any loss or damage from using the site or relying on its content.')+
+H('10. Changes')+P('We may update these terms. Continued use means you accept the updated terms.')+
+H('11. Governing law')+P('These terms are governed by the laws of India.')+
+H('12. Contact')+P(MAIL)],
+help:['Help & Support',
+UPD+'<div class="hi">मदद के लिए हमें किसी भी समय ईमेल करें। हम जल्द से जल्द जवाब देने की कोशिश करेंगे।</div>'+
+P('Our support inbox is open 24/7. Write to us about a wrong answer, a bug, feedback or a privacy question.')+
+'<a class="mb" href="mailto:'+MAIL+'?subject=SolvyaOne%20Help">✉ '+MAIL+'</a>'+
+H('To help us reply faster, include')+L(['What you asked or tried','Your phone and browser','A screenshot (without OTP, PIN or any personal numbers)'])+
+H('If you have been cheated online')+P('Call the National Cyber Crime Helpline <b>1930</b> and report at <b>cybercrime.gov.in</b> as soon as possible. Also tell your bank immediately.')]
+};
+var sh=document.createElement('div');sh.className='lsheet';sh.id='lsheet';
+sh.innerHTML="<div class='lsbg'></div><div class='lscard' role='dialog' aria-modal='true'><div class='lsh'><b id='lsT'></b><button id='lsX' aria-label='close'>✕</button></div><div class='lsb' id='lsB'></div></div>";
+document.body.appendChild(sh);
+function openS(k){var d=DOC[k];if(!d)return;$('lsT').textContent=d[0];$('lsB').innerHTML=d[1];$('lsB').scrollTop=0;sh.classList.add('on')}
+function closeS(){sh.classList.remove('on')}
+$('lsX').onclick=closeS;sh.querySelector('.lsbg').onclick=closeS;
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeS()});
+$('sfoot').addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(b)openS(b.dataset.s)});
+function fillFoot(){var l=LB[LG]||LB.en,b=$('sfoot').querySelectorAll('button[data-s]');b[0].textContent=l[0];b[1].textContent=l[1];b[2].textContent=l[2];$('sfHelp').textContent=l[3]}
+var _a8=applyLang;applyLang=function(){_a8();fillFoot()};fillFoot();
+})();
+(function(){var tn=$('turns'),n=tn.children.length;
+function mark(){var vis=[].filter.call(tn.children,function(t){return t.style.display!=='none'});var last=vis[vis.length-1];[].forEach.call(tn.children,function(t){t.classList.toggle('cur',t===last)});return last}
+new MutationObserver(function(){var l=mark(),c=tn.children.length,added=(c===n+1);n=c;if(l&&added)l.scrollIntoView({behavior:'smooth',block:'start'})}).observe(tn,{childList:true});
+var _m9=msSync;msSync=function(){_m9();mark()};mark();
+})();
+
+
+// === Live Backend Integration (/api/solvya/*) ===
+(function(){
+  var chatHist=[];
+  // Capture ?ref=username from referral URL
+  var urlRef="";
+  try{
+    var sp=new URLSearchParams(location.search);
+    urlRef=(sp.get("ref")||"").trim().toLowerCase().replace(/^@/,"");
+    if(urlRef)localStorage.setItem("solvya_pending_ref",urlRef);
+    else urlRef=localStorage.getItem("solvya_pending_ref")||"";
+  }catch(e){}
+
+  // Load live public settings (Dynamic Island XY pos from Admin, maintenance, etc.)
+  async function loadPublicConfig(){
+    try{
+      var r=await fetch("/api/solvya/public");
+      if(!r.ok)return;
+      var d=await r.json();
+      if(d.island_pos){
+        localStorage.setItem("solvya_isl_pos",JSON.stringify(d.island_pos));
+        if(typeof applyIslPos==="function")applyIslPos();
+      }
+      if(d.set&&d.set.maint){
+        toast(d.set.maintMsg||"Maintenance mode active");
+      }
+    }catch(e){}
+  }
+  loadPublicConfig();
+
+  // Refresh signed-in user credits/referrals from Supabase
+  if(uData && uData.username){
+    fetch("/api/solvya/user/"+encodeURIComponent(uData.username))
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(d){
+        if(d&&d.user){
+          uData.credits=d.user.credits;
+          uData.maxCredits=d.user.max_credits;
+          uData.lockUntil=d.user.lock_until;
+          uData.refs=d.user.refs||[];
+          saveU();
+          syncStudyCredits();
+          syncIdentityUI();
+        }
+      }).catch(function(){});
+  }
+
+  // Wire Auth Modal to /api/solvya/auth/*
+  $("authGo").onclick=async function(){
+    var raw=$("authUser").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+    var pw=($("authPass").value||"").trim();
+    if(raw.length<3){toast("Kam se kam 3 letters ka username daalein");return}
+    if(pw.length<4){toast("Password kam se kam 4 characters ka rakhein");return}
+    var endpoint=authIsNew?"/api/solvya/auth/register":"/api/solvya/auth/login";
+    try{
+      var r=await fetch(endpoint,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({username:raw,password:pw,ref_by:urlRef||null})
+      });
+      var d=await r.json();
+      if(!r.ok){toast(d.detail||"Authentication failed");return}
+      var u=d.user;
+      uData.username=u.username;
+      uData.credits=u.credits;
+      uData.maxCredits=u.max_credits;
+      uData.lockUntil=u.lock_until;
+      uData.refs=u.refs||[];
+      saveU();
+      localStorage.removeItem("solvya_pending_ref");
+      $("authOv").classList.remove("on");
+      _origSetState(true);
+      syncIdentityUI();
+      syncStudyCredits();
+      toast(authIsNew?("Account created: @"+u.username+" (+20,000 free study chars!)"):("Signed in as @"+u.username));
+    }catch(e){
+      toast("Network error — try again");
+    }
+  };
+
+  $("fpSave").onclick=async function(){
+    var u=$("fpUser").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+    var np=($("fpPass").value||"").trim();
+    if(u.length<3||np.length<4){toast("Valid username aur min 4-char password daalein");return}
+    try{
+      var r=await fetch("/api/solvya/auth/forgot",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({username:u,new_password:np})
+      });
+      var d=await r.json();
+      if(!r.ok){toast(d.detail||"Reset failed");return}
+      $("authForgot").style.display="none";
+      $("authMain").style.display="";
+      $("authUser").value=u;$("authPass").value=np;
+      toast("Password reset ho gaya @"+u+" ke liye!");
+    }catch(e){toast("Network error")}
+  };
+
+  // Override send() to use real /api/solvya/chat (Groq -> Gemini -> Cloudflare with follow-ups!)
+  var _localSend=send;
+  send=async function(){
+    var ta=$("ta"),q=ta.value.trim();if(!q)return;
+    if(studyMode && uData.lockUntil && Date.now()<uData.lockUntil){
+      toast("🔒 Study Mode 3-hr lock active! Refer friend to unlock.");
+      return;
+    }
+    ta.value="";ta.style.height="";track(q);
+    var t=document.createElement("div");t.className="turn";if(studyMode)t.dataset.study="1";
+    t.innerHTML='<div class="u">'+esc(q)+'</div><div class="a"><div class="ld"><div><span class="star">✦</span> <span class="thk">'+U[LG].th+'</span></div><div class="sk" style="width:90%"></div><div class="sk" style="width:75%"></div><div class="sk" style="width:55%"></div></div></div>';
+    turns.appendChild(t);t.scrollIntoView({behavior:"smooth",block:"start"});
+    var a=t.querySelector(".a");
+    island(0,"⚡ Thinking");
+
+    try{
+      var tiers=["Lite","Pro","Max"];
+      var resp=await fetch("/api/solvya/chat",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          question:q,
+          history:chatHist.slice(-10),
+          mode:studyMode?"study":"setu",
+          lang:LG,
+          tier:tiers[modeIdx]||"Lite",
+          username:uData.username||null
+        })
+      });
+      var data=await resp.json();
+      if(resp.status===429){
+        a.innerHTML="🔒 Study Mode 20,000 characters limit complete! 3-hour lock active.";
+        if(data.detail&&data.detail.lock_until){uData.credits=0;uData.lockUntil=data.detail.lock_until;saveU();syncStudyCredits()}
+        islandOff();
+        return;
+      }
+      if(!resp.ok)throw new Error(data.detail||"AI error");
+
+      var ans=data.reply;
+      chatHist.push({role:"user",content:q});
+      chatHist.push({role:"assistant",content:ans});
+      t.dataset.txt=q+"\n\n"+ans+"\n\n— SolvyaOne";t.dataset.ans=ans;
+      if(data.user){
+        uData.credits=data.user.credits;
+        uData.maxCredits=data.user.max_credits;
+        uData.lockUntil=data.user.lock_until;
+        uData.refs=data.user.refs||uData.refs;
+        saveU();syncStudyCredits();
+      }
+      a.innerHTML="";
+      var ws=ans.split(" "),i=0;
+      island(Math.min(4000,ws.length*32+300),"✨ "+(data.model||"Replying"));
+      (function nx(){
+        if(i>=ws.length){done(a,match(q));return}
+        var chunk=ws.slice(i,i+3).join(" ");i+=3;
+        var s=document.createElement("span");s.className="w";s.textContent=chunk+" ";a.appendChild(s);
+        setTimeout(nx,28);
+      })();
+    }catch(err){
+      // Graceful fallback to local reply if offline
+      var k=match(q),r=studyMode?studyReply(q):(k?U[LG].em+" "+R[k][LG]:U[LG].nm);
+      t.dataset.txt=q+"\n\n"+r+"\n\n— SolvyaOne";t.dataset.ans=r;
+      a.innerHTML="";var ws=r.split(" "),i=0;
+      island(ws.length*35+300,"✨ Ready");
+      (function nx(){if(i>=ws.length){done(a,k);return}var s=document.createElement("span");s.className="w";s.textContent=ws[i++]+" ";a.appendChild(s);setTimeout(nx,32)})();
+    }
+  };
+  $("sd").onclick=send;
+})();
+
+</script>
+</body>
+</html>
