@@ -924,6 +924,11 @@ async def serve_solvya_admin_sw():
     return FileResponse(STATIC_DIR / "solvya-admin-sw.js", media_type="application/javascript")
 
 
+@app.api_route("/.well-known/assetlinks.json", methods=["GET", "HEAD"])
+async def serve_assetlinks():
+    return FileResponse(STATIC_DIR / "assetlinks.json", media_type="application/json", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/solvya-manifest.json")
 async def serve_solvya_manifest():
     return FileResponse(STATIC_DIR / "solvya-manifest.json", media_type="application/manifest+json")
