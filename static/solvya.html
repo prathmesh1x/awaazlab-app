@@ -702,6 +702,34 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 .scan-laser{position:absolute;left:10%;right:10%;height:2.5px;background:linear-gradient(90deg,transparent,#ec4899,#06b6d4,transparent);box-shadow:0 0 12px #ec4899;animation:laser 1.8s ease-in-out infinite}
 @keyframes laser{0%,100%{top:18%}50%{top:82%}}
 
+
+.auth-sub{font-size:12.5px;color:var(--mu);line-height:1.45;margin:4px 0 12px}
+.auth-gbtn{width:100%;padding:12px 16px;border-radius:999px;background:#fff;color:#111827;border:1px solid #d1d5db;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer;transition:transform .18s}
+.auth-gbtn:active{transform:scale(.98)}
+.auth-qrbtn{width:100%;padding:11px 14px;border-radius:999px;background:var(--glass);color:var(--tx);border:1px solid var(--gb);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.auth-ref-pill{display:none;margin-bottom:10px;padding:7px 12px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:#047857;font-size:12px;font-weight:700;text-align:center}
+.pick-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.pick-row input{flex:1;min-width:0}
+.chk-btn{padding:10px 14px;border-radius:14px;border:0;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font-weight:700;font-size:12.5px;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .18s}
+.chk-btn:active{transform:scale(.96)}
+.st-pill{margin-top:8px;padding:8px 12px;border-radius:12px;font-size:12.5px;font-weight:700;display:none;align-items:center;gap:8px;animation:popIn .26s cubic-bezier(.2,.9,.3,1)}
+.st-pill.chk{display:flex;background:rgba(99,102,241,.12);color:#4f46e5;border:1px solid rgba(99,102,241,.28)}
+.st-pill.ok{display:flex;background:rgba(16,185,129,.14);color:#059669;border:1px solid rgba(16,185,129,.35)}
+.st-pill.bad{display:flex;background:rgba(239,68,68,.13);color:#dc2626;border:1px solid rgba(239,68,68,.35);animation:shakeX .32s ease}
+.chk-spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin360 .7s linear infinite;display:inline-block}
+@keyframes spin360{to{transform:rotate(360deg)}}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(4px)}to{opacity:1;transform:none}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+
+.auth-steps{display:flex;gap:6px;background:rgba(15,23,42,.06);padding:5px;border-radius:999px;margin:4px 0 12px}
+.auth-steps .ast{flex:1;padding:7px 10px;border-radius:999px;border:0;background:transparent;font-size:11.5px;font-weight:700;color:var(--mu);text-align:center;transition:all .3s cubic-bezier(.2,.9,.3,1);cursor:pointer}
+.auth-steps .ast.on{background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;box-shadow:0 4px 12px rgba(99,102,241,.28)}
+.auth-steps .ast.locked{opacity:.58;cursor:not-allowed}
+.auth-pane{animation:stepSlideIn .38s cubic-bezier(.2,.9,.3,1)}
+@keyframes stepSlideIn{from{opacity:0;transform:translateX(22px) scale(.98)}to{opacity:1;transform:none}}
+.auth-foot{margin-top:12px;padding-top:8px;border-top:1px solid rgba(148,163,184,.2);text-align:center;font-size:10.5px;color:var(--mu);letter-spacing:.2px}
+
 </style>
 </head>
 <body>
@@ -825,34 +853,34 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 <div class="auth-ov" id="authOv">
   <div class="auth-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3 class="gt" id="authTitle">👤 SolvyaOne Account</h3>
+      <h3 class="gt" id="authTitle">👤 SolvyaOne Sign In</h3>
       <button class="ib" id="authClose" aria-label="close">✕</button>
     </div>
-    <div id="authMain">
-      <div class="auth-tabs" style="margin-bottom:8px">
-        <button class="on" id="tabLogin">Sign In</button>
-        <button id="tabNew">New Account (+20k)</button>
-      </div>
-      <button id="authGoogle" style="width:100%;padding:10px 14px;border-radius:999px;background:#fff;color:#111827;border:1px solid #d1d5db;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)">
-        <span style="font-weight:900;color:#4285F4">G</span> Continue with Google
+    <div class="auth-steps">
+      <button type="button" class="ast on" id="ast1">1. Google Login</button>
+      <button type="button" class="ast locked" id="ast2">🔒 2. Choose Username</button>
+    </div>
+    <div id="authMain" class="auth-pane">
+      <div class="auth-sub">Apne Google account se sign in karein aur <b>+20,000 free Study credits</b> paayein.</div>
+      <div class="auth-ref-pill" id="authRefPill"></div>
+      <button class="auth-gbtn" id="authGoogle">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
       </button>
-      <div style="text-align:center;font-size:11.5px;color:var(--mu);margin:8px 0">── ya Username &amp; Password se ──</div>
-      <input id="authUser" type="text" placeholder="Username (e.g. prathmesh_jee)" autocomplete="off">
-      <input id="authPass" type="password" placeholder="Password (min 4 chars)" autocomplete="off" style="margin-top:6px">
-      <div style="display:flex;justify-content:flex-end;margin:4px 0 8px">
-        <button id="forgotBtn" style="font-size:12px;font-weight:700;color:#4f46e5">Forgot Password?</button>
-      </div>
-      <button class="go" id="authGo" style="width:100%;margin:0">Sign In →</button>
+      <div style="text-align:center;font-size:11.5px;color:var(--mu);margin:10px 0">── Referral QR hai? ──</div>
+      <button class="auth-qrbtn" id="authScanQrBtn">📷 Scan / Upload Referral QR</button>
     </div>
-    <div id="authForgot" style="display:none;gap:8px">
-      <div style="font-size:12.5px;color:var(--mu)">Apna <b>@username</b> aur naya password daalein:</div>
-      <input id="fpUser" type="text" placeholder="Username (e.g. prathmesh_jee)" autocomplete="off">
-      <input id="fpPass" type="password" placeholder="New Password (min 4 chars)" autocomplete="off">
-      <div style="display:flex;gap:8px;margin-top:4px">
-        <button id="fpBack" style="flex:1;padding:10px;border-radius:999px;background:var(--glass);border:1px solid var(--gb);font-weight:700;font-size:13px">← Back</button>
-        <button class="go" id="fpSave" style="flex:1;margin:0;padding:10px">Reset Password</button>
+    <div id="authPickUser" class="auth-pane" style="display:none">
+      <div id="pickEmailPill" style="font-size:12px;font-weight:700;color:#059669;margin-bottom:6px"></div>
+      <div class="auth-sub" style="margin:0 0 6px">Apna unique <b>@username</b> banayein (Admin tracking ke liye):</div>
+      <div class="pick-row">
+        <input id="pickUserInp" type="text" placeholder="e.g. rohan_jee" autocomplete="off">
+        <button class="chk-btn" id="pickCheckBtn">Check Username</button>
       </div>
+      <div class="st-pill" id="pickStatus"></div>
+      <button class="go" id="pickSaveBtn" style="width:100%;margin-top:12px;opacity:.55" disabled>Create Account &amp; Continue →</button>
     </div>
+    <div class="auth-foot">Vision by Prathmesh Chindhe · Managed by awaazlabs.in</div>
   </div>
 </div>
 
@@ -1422,67 +1450,6 @@ function studyReply(q){
   return "🎓 Study Mode Answer:\n\nAapka sawaal: \""+q+"\"\n\nIsko step-by-step samajhne ke liye aap topic ka naam, class/exam (e.g. 10th, 12th, JEE, NEET, UPSC, Coding) bata sakte ho—ya niche diye Study chips mein se ek chuno!";
 }
 
-authIsNew=false;
-$("tabLogin").onclick=function(){authIsNew=false;this.classList.add("on");$("tabNew").classList.remove("on");$("authGo").textContent="Sign In →"};
-$("tabNew").onclick=function(){authIsNew=true;this.classList.add("on");$("tabLogin").classList.remove("on");$("authGo").textContent="Create Account (+20k) →"};
-
-$("authGoogle").onclick=function(){
-  var gName="student_"+Math.floor(100+Math.random()*899);
-  uData.username=gName;
-  uData.credits=uData.credits||STU_BASE;
-  if(uData.credits>0)uData.lockUntil=0;
-  uData.maxCredits=Math.max(uData.maxCredits||STU_BASE,STU_BASE);
-  saveU();
-  $("authOv").classList.remove("on");
-  _origSetState(true);
-  syncIdentityUI();
-  syncStudyCredits();
-  toast("Google Login successful! Identity: @"+gName);
-};
-
-$("authGo").onclick=function(){
-  var raw=$("authUser").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
-  var pw=($("authPass").value||"").trim();
-  if(raw.length<3){toast("Kam se kam 3 letters ka username daalein");return}
-  if(pw.length<4){toast("Password kam se kam 4 characters ka rakhein");return}
-  uData.username=raw;
-  if(authIsNew){
-    uData.credits=STU_BASE;
-    uData.maxCredits=STU_BASE;
-    toast("Account created: @"+raw+" (+20,000 free study chars!)");
-  }else{
-    toast("Signed in as @"+raw);
-  }
-  saveU();
-  $("authOv").classList.remove("on");
-  _origSetState(true);
-  syncIdentityUI();
-  syncStudyCredits();
-};
-
-$("forgotBtn").onclick=function(){
-  $("authMain").style.display="none";
-  $("authForgot").style.display="grid";
-  $("fpUser").value=$("authUser").value||"";
-};
-$("fpBack").onclick=function(){
-  $("authForgot").style.display="none";
-  $("authMain").style.display="";
-};
-$("fpSave").onclick=function(){
-  var u=$("fpUser").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
-  var np=($("fpPass").value||"").trim();
-  if(u.length<3){toast("Valid @username daalein");return}
-  if(np.length<4){toast("Naya password kam se kam 4 characters ka rakhein");return}
-  $("authForgot").style.display="none";
-  $("authMain").style.display="";
-  $("authUser").value=u;
-  $("authPass").value=np;
-  toast("Password reset ho gaya @"+u+" ke liye! Ab Sign In karein.");
-};
-
-
-
 var _origApplyLang=applyLang;
 applyLang=function(){
   _origApplyLang();
@@ -1520,8 +1487,9 @@ syncStudyUI=function(){
 
   var wh=$("w-h"),wp=$("w-p"),ch=$("chips"),tr=$("tr"),hl=$("hl");
   if(studyMode){
-    if(wh)wh.textContent="🎓 Student Study Mode";
-    if(wp){wp.style.display="";wp.textContent="Engineering · Medical · College Students"}
+    var _sl={hi:{h:"🎓 स्टूडेंट स्टडी मोड",p:"इंजीनियरिंग · मेडिकल · कॉलेज छात्र"},en:{h:"🎓 Student Study Mode",p:"Engineering · Medical · College Students"},mr:{h:"🎓 विद्यार्थी अभ्यास मोड",p:"अभियांत्रिकी · वैद्यकीय · कॉलेज विद्यार्थी"}}[LG]||{h:"🎓 Student Study Mode",p:"Engineering · Medical · College Students"};
+    if(wh)wh.textContent=_sl.h;
+    if(wp){wp.style.display="";wp.textContent=_sl.p}
     if(ch)ch.style.display="none";
     if(tr)tr.style.display="none";
     if(hl)hl.style.display="none";
@@ -1764,58 +1732,6 @@ var _m9=msSync;msSync=function(){_m9();mark()};mark();
       }).catch(function(){});
   }
 
-  // Wire Auth Modal to /api/solvya/auth/*
-  $("authGo").onclick=async function(){
-    var raw=$("authUser").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
-    var pw=($("authPass").value||"").trim();
-    if(raw.length<3){toast("Kam se kam 3 letters ka username daalein");return}
-    if(pw.length<4){toast("Password kam se kam 4 characters ka rakhein");return}
-    var endpoint=authIsNew?"/api/solvya/auth/register":"/api/solvya/auth/login";
-    try{
-      var r=await fetch(endpoint,{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({username:raw,password:pw,ref_by:urlRef||null})
-      });
-      var d=await r.json();
-      if(!r.ok){toast(d.detail||"Authentication failed");return}
-      var u=d.user;
-      uData.username=u.username;
-      uData.credits=u.credits;
-      uData.maxCredits=u.max_credits;
-      uData.lockUntil=u.lock_until;
-      uData.refs=u.refs||[];
-      saveU();
-      localStorage.removeItem("solvya_pending_ref");
-      $("authOv").classList.remove("on");
-      _origSetState(true);
-      syncIdentityUI();
-      syncStudyCredits();
-      toast(authIsNew?("Account created: @"+u.username+" (+20,000 free study chars!)"):("Signed in as @"+u.username));
-    }catch(e){
-      toast("Network error — try again");
-    }
-  };
-
-  $("fpSave").onclick=async function(){
-    var u=$("fpUser").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
-    var np=($("fpPass").value||"").trim();
-    if(u.length<3||np.length<4){toast("Valid username aur min 4-char password daalein");return}
-    try{
-      var r=await fetch("/api/solvya/auth/forgot",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({username:u,new_password:np})
-      });
-      var d=await r.json();
-      if(!r.ok){toast(d.detail||"Reset failed");return}
-      $("authForgot").style.display="none";
-      $("authMain").style.display="";
-      $("authUser").value=u;$("authPass").value=np;
-      toast("Password reset ho gaya @"+u+" ke liye!");
-    }catch(e){toast("Network error")}
-  };
-
   // Override send() to use real /api/solvya/chat (Groq -> Gemini -> Cloudflare with follow-ups!)
   var _localSend=send;
   send=async function(){
@@ -1928,7 +1844,95 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
   setInterval(refreshPublic,5000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshPublic()});
 
-  // Handle Google OAuth redirect (#access_token=...)
+  var pendingGoogleTok="",verifiedPickUser="";
+  function syncAuthRefPill(){
+    var pr=localStorage.getItem("solvya_pending_ref")||urlRef||"";
+    var pill=$("authRefPill");
+    if(!pill)return;
+    if(pr){pill.textContent="🎁 Referral Applied: @"+pr+" (+20,000 bonus chars)";pill.style.display="block"}
+    else{pill.style.display="none"}
+  }
+  syncAuthRefPill();
+  if($("ast2")){$("ast2").onclick=function(){if(this.classList.contains("locked"))toast("🔒 Pehle Google se Sign In karein")}}if($("authScanQrBtn")){
+    $("authScanQrBtn").onclick=function(){if($("scanOv"))$("scanOv").classList.add("on")};
+  }
+
+  async function runCheckUsername(){
+    var raw=($("pickUserInp").value||"").trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+    $("pickUserInp").value=raw;
+    verifiedPickUser="";
+    $("pickSaveBtn").disabled=true;$("pickSaveBtn").style.opacity=".55";
+    var st=$("pickStatus");
+    if(raw.length<3){
+      st.className="st-pill bad";
+      st.innerHTML="✕ Kam se kam 3 letters/numbers daalein";
+      return;
+    }
+    st.className="st-pill chk";
+    st.innerHTML='<span class="chk-spin"></span> Checking @'+raw+'...';
+    try{
+      var r=await fetch("/api/solvya/auth/check-username?username="+encodeURIComponent(raw));
+      var d=await r.json();
+      if(d.available){
+        verifiedPickUser=d.username;
+        st.className="st-pill ok";
+        st.innerHTML="✓ @"+d.username+" available hai!";
+        $("pickSaveBtn").disabled=false;$("pickSaveBtn").style.opacity="1";
+      }else{
+        st.className="st-pill bad";
+        st.innerHTML="✕ "+(d.reason==="Already taken"?"Already taken — koi aur username chunein":(d.reason||"Unavailable"));
+      }
+    }catch(e){
+      st.className="st-pill bad";
+      st.innerHTML="✕ Check failed — retry karein";
+    }
+  }
+  var chkTimer=null;
+  if($("pickCheckBtn"))$("pickCheckBtn").onclick=runCheckUsername;
+  if($("pickUserInp"))$("pickUserInp").oninput=function(){
+    verifiedPickUser="";$("pickSaveBtn").disabled=true;$("pickSaveBtn").style.opacity=".55";
+    clearTimeout(chkTimer);chkTimer=setTimeout(runCheckUsername,420);
+  };
+
+  function finishGoogleUser(u){
+    uData.username=u.username;
+    uData.credits=u.credits;
+    uData.maxCredits=u.max_credits;
+    uData.lockUntil=(u.credits>0)?0:u.lock_until;
+    uData.refs=u.refs||[];
+    saveU();
+    localStorage.removeItem("solvya_pending_ref");
+    syncAuthRefPill();
+    $("authOv").classList.remove("on");
+    $("authPickUser").style.display="none";
+    $("authMain").style.display="";
+    _origSetState(true);
+    syncIdentityUI();
+    syncStudyCredits();
+    toast("Welcome @"+u.username+"! 🎉");
+  }
+
+  if($("pickSaveBtn")){
+    $("pickSaveBtn").onclick=async function(){
+      if(!verifiedPickUser||!pendingGoogleTok){await runCheckUsername();if(!verifiedPickUser)return}
+      var pr=localStorage.getItem("solvya_pending_ref")||urlRef||null;
+      try{
+        var r=await fetch("/api/solvya/auth/google",{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({access_token:pendingGoogleTok,chosen_username:verifiedPickUser,ref_by:pr,device_id:(typeof getDevId==="function"?getDevId():"")})
+        });
+        var d=await r.json();
+        if(!r.ok){
+          var st=$("pickStatus");st.className="st-pill bad";st.innerHTML="✕ "+(d.detail||"Already taken");
+          verifiedPickUser="";$("pickSaveBtn").disabled=true;$("pickSaveBtn").style.opacity=".55";
+          return;
+        }
+        if(d.user)finishGoogleUser(d.user);
+      }catch(e){toast("Network error — try again",true)}
+    };
+  }
+
   (async function handleOAuthReturn(){
     try{
       if(location.hash && location.hash.indexOf("access_token=")>-1){
@@ -1936,26 +1940,28 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
         var tok=hp.get("access_token");
         if(tok){
           history.replaceState(null,"",location.pathname+location.search);
-          var ref=localStorage.getItem("solvya_pending_ref")||"";
+          var ref=localStorage.getItem("solvya_pending_ref")||urlRef||"";
           var r=await fetch("/api/solvya/auth/google",{
             method:"POST",
             headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({access_token:tok,ref_by:ref||null})
+            body:JSON.stringify({access_token:tok,ref_by:ref||null,device_id:(typeof getDevId==="function"?getDevId():"")})
           });
           var d=await r.json();
-          if(r.ok&&d.user){
-            var u=d.user;
-            uData.username=u.username;
-            uData.credits=u.credits;
-            uData.maxCredits=u.max_credits;
-            uData.lockUntil=(u.credits>0)?0:u.lock_until;
-            uData.refs=u.refs||[];
-            saveU();
-            localStorage.removeItem("solvya_pending_ref");
-            _origSetState(true);
-            syncIdentityUI();
-            syncStudyCredits();
-            toast("Google Sign-In successful: @"+u.username);
+          if(!r.ok){toast(d.detail||"Google Sign-In failed",true);return}
+          if(d.needs_username){
+            pendingGoogleTok=tok;
+            if($("ast1"))$("ast1").classList.remove("on");
+            if($("ast2")){$("ast2").classList.remove("locked");$("ast2").classList.add("on");$("ast2").textContent="2. Choose Username"}
+            $("authMain").style.display="none";
+            $("authPickUser").style.display="";
+            $("authPickUser").classList.remove("auth-pane");void $("authPickUser").offsetWidth;$("authPickUser").classList.add("auth-pane");
+            $("authTitle").textContent="✨ Choose Your Username";
+            $("pickEmailPill").textContent="✓ Verified: "+(d.email||"Google Account");
+            $("pickUserInp").value=d.suggested||"";
+            $("authOv").classList.add("on");
+            runCheckUsername();
+          }else if(d.user){
+            finishGoogleUser(d.user);
           }
         }
       }
@@ -1990,7 +1996,23 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
       : '<div style="color:var(--mu);text-align:center;padding:8px">Abhi koi referral join nahi hua hai — link share karein!</div>';
   }
 
-  $("openRefDash").onclick=function(){fillRefModal();$("refOv").classList.add("on")};
+  $("openRefDash").onclick=async function(){
+    fillRefModal();
+    $("refOv").classList.add("on");
+    if(uData&&uData.username){
+      try{
+        var r=await fetch("/api/solvya/user/"+encodeURIComponent(uData.username));
+        if(r.ok){
+          var d=await r.json();
+          if(d&&d.user){
+            uData.credits=d.user.credits;uData.maxCredits=d.user.max_credits;
+            uData.lockUntil=d.user.lock_until;uData.refs=d.user.refs||[];
+            saveU();fillRefModal();syncStudyCredits();
+          }
+        }
+      }catch(e){}
+    }
+  };
   $("refClose").onclick=function(){$("refOv").classList.remove("on")};
   $("refOv").onclick=function(e){if(e.target===$("refOv"))$("refOv").classList.remove("on")};
   $("refCopyM").onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($("refUrlM").textContent);toast("Referral link copied!")};
@@ -2134,7 +2156,7 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
     $("refOv").classList.remove("on");
     if($("tabNew"))$("tabNew").click();
     $("authOv").classList.add("on");
-    toast("✅ Referral QR scanned (@"+refUser+")!");
+    if($("authRefPill")){$("authRefPill").textContent="🎁 Referral Applied: @"+refUser+" (+20,000 bonus chars)";$("authRefPill").style.display="block"}toast("✅ Referral QR scanned (@"+refUser+")! Ab Google se Sign In karein.");
   }
   if($("refScanOpenBtn"))$("refScanOpenBtn").onclick=function(){$("scanOv").classList.add("on")};
   if($("scanClose"))$("scanClose").onclick=function(){stopRefCam();$("scanOv").classList.remove("on")};
@@ -2182,5 +2204,80 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
 })();
 
 </script>
+
+<script>
+function getDevId(){
+  try{
+    var id=localStorage.getItem("solvya_dev_id");
+    if(!id){
+      var sig=[navigator.userAgent||"",screen.width+"x"+screen.height,Intl.DateTimeFormat().resolvedOptions().timeZone||"",navigator.language||""].join("|");
+      var h=0;for(var i=0;i<sig.length;i++){h=((h<<5)-h)+sig.charCodeAt(i);h|=0}
+      id="dv_"+Math.abs(h).toString(36)+"_"+Math.random().toString(36).slice(2,8);
+      localStorage.setItem("solvya_dev_id",id);
+    }
+    return id;
+  }catch(e){return""}
+}
+(function(){
+  var SITE_I18N={
+    hi:{
+      btag:"हर डिजिटल समस्या का सरल समाधान",
+      setu:"🌉 सेतु",study:"🎓 स्टडी",
+      credTitle:"⚡ स्टडी क्रेडिट्स",referBtn:"🎁 रेफर करें",
+      cool:"20k अक्षरों के बाद 3-घंटे का कूलडाउन लॉक",
+      ph:"कुछ भी पूछें…",
+      authSign:"साइन इन करें",authNew:"नया अकाउंट",
+      refHead:"🎁 रेफरल डैशबोर्ड और ट्रैकिंग",
+      sgrid:["गणित","विज्ञान","कोडिंग","इतिहास और GK","एग्जाम प्लान","नोट्स","इंजीनियरिंग","मेडिकल"]
+    },
+    en:{
+      btag:"Simple Solution for Every Digital Problem",
+      setu:"🌉 Setu",study:"🎓 Study",
+      credTitle:"⚡ Study Credits",referBtn:"🎁 Refer",
+      cool:"3-hr cooldown lock after 20k chars",
+      ph:"Ask anything…",
+      authSign:"Sign In",authNew:"New Account",
+      refHead:"🎁 Referral Dashboard & Tracking",
+      sgrid:["Maths","Science","Coding","History & GK","Exam Plan","Notes","Engineering","Medical"]
+    },
+    mr:{
+      btag:"प्रत्येक डिजिटल समस्येचे सोपे समाधान",
+      setu:"🌉 सेतू",study:"🎓 अभ्यास",
+      credTitle:"⚡ स्टडी क्रेडिट्स",referBtn:"🎁 रेफर करा",
+      cool:"20k अक्षरांनंतर 3 तासांचा कूलडाउन लॉक",
+      ph:"काहीही विचारा…",
+      authSign:"साइन इन करा",authNew:"नवीन खाते",
+      refHead:"🎁 रेफरल डॅशबोर्ड आणि ट्रॅकिंग",
+      sgrid:["गणित","विज्ञान","कोडिंग","इतिहास आणि GK","परीक्षा नियोजन","नोट्स","अभियांत्रिकी","वैद्यकीय"]
+    }
+  };
+  var _prevApply=window.applyLang;
+  window.applyLang=function(){
+    if(typeof _prevApply==="function")_prevApply();
+    var t=SITE_I18N[LG]||SITE_I18N.en;
+    var bt=document.querySelector(".btag");if(bt)bt.textContent=t.btag;
+    var sb=document.querySelector('#ms button[data-m="setu"]');if(sb)sb.textContent=t.setu;
+    var st=document.querySelector('#ms button[data-m="study"]');if(st)st.textContent=t.study;
+    var mtop=document.querySelector(".stu-mtop span");
+    if(mtop&&mtop.firstChild&&mtop.firstChild.nodeType===3)mtop.firstChild.nodeValue=t.credTitle+" ";
+    if($("openRefDash"))$("openRefDash").textContent=t.referBtn;
+    var cool=document.querySelector(".stu-meter > div:last-child span");if(cool)cool.textContent=t.cool;
+    if($("ta"))$("ta").placeholder=t.ph;
+    if($("tabSign"))$("tabSign").textContent=t.authSign;
+    if($("tabNew"))$("tabNew").textContent=t.authNew;
+    var rh=document.querySelector("#refOv .ref-modal b");if(rh)rh.textContent=t.refHead;
+    var cards=document.querySelectorAll("#sgrid button .st-lb, #sgrid button span:last-child");
+    if(cards.length===t.sgrid.length){cards.forEach(function(el,idx){el.textContent=t.sgrid[idx]})}
+    if(typeof studyMode!=="undefined"&&studyMode&&typeof syncStudyUI==="function"){
+      var wh=$("w-h"),wp=$("w-p");
+      var _sl={hi:{h:"🎓 स्टूडेंट स्टडी मोड",p:"इंजीनियरिंग · मेडिकल · कॉलेज छात्र"},en:{h:"🎓 Student Study Mode",p:"Engineering · Medical · College Students"},mr:{h:"🎓 विद्यार्थी अभ्यास मोड",p:"अभियांत्रिकी · वैद्यकीय · कॉलेज विद्यार्थी"}}[LG]||{h:"🎓 Student Study Mode",p:"Engineering · Medical · College Students"};
+      if(wh)wh.textContent=_sl.h;
+      if(wp)wp.textContent=_sl.p;
+    }
+  };
+  if(typeof window.applyLang==="function")window.applyLang();
+})();
+</script>
+
 </body>
 </html>

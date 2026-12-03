@@ -247,7 +247,7 @@ var S={
   ],
   coupons:[{code:"WELCOME20",pct:20,on:true}],
   team:[{n:"You",e:"prathmeshchindhe2008@gmail.com",r:"Owner"}],
-  users:[],
+  users:[],ref_logs:[],
   P:[
     {id:1,cat:"UPI",on:true,up:42,dn:6,src:"https://www.npci.org.in",ver:"2026-12-03",t:{en:"UPI payment failed, money deducted",hi:"UPI पेमेंट फेल, पैसे कट गए",mr:"UPI पेमेंट फेल, पैसे कट झाले"},a:{en:"Wait 30 minutes. Refunds usually return in 1–3 working days.",hi:"30 मिनट रुकें। पैसे 1–3 कार्य दिवस में लौट आते हैं।",mr:"३० मिनिटे थांबा. पैसे १–३ दिवसांत परत येतात."}},
     {id:2,cat:"Govt Services",on:true,up:30,dn:14,src:"https://uidai.gov.in",ver:"2026-12-03",t:{en:"Link mobile number to Aadhaar",hi:"आधार से मोबाइल नंबर जोड़ें",mr:"आधारशी मोबाइल नंबर जोडा"},a:{en:"Visit an Aadhaar Seva Kendra and update there.",hi:"आधार सेवा केंद्र जाएँ और वहीं अपडेट कराएँ।",mr:"आधार सेवा केंद्रात जाऊन अपडेट करा."}},
@@ -314,6 +314,14 @@ var V={
       '<div class="kp"><div class="c"><b>'+S.P.length+'</b><span class="mu">Problems</span></div><div class="c"><b>'+pub().length+'</b><span class="mu">Live</span></div><div class="c"><b>'+S.users.length+'</b><span class="mu">Live Users</span></div><div class="c"><b>'+totRefs+'</b><span class="mu">🎁 Referrals</span></div></div>'+
       '<div class="c row"><div><b>🎫 Team QR Access ('+extra+'/10)</b><div class="mu">Generate 1-scan QR login for members</div></div><span class="sp"></span><button class="btn" onclick="S.tab=\'teamqr\';draw()">Open QR →</button></div>'+
       '<div class="c row"><div><b>🎛 Dynamic Island XY</b><div class="mu">Adjust live position for main site</div></div><span class="sp"></span><button class="btn s" onclick="S.tab=\'set\';draw()">Open XY →</button></div>'+
+      (function(){
+        var rlogs=S.ref_logs||[];
+        var rHtml=rlogs.length?rlogs.slice(0,12).map(function(rl){
+          var dt=rl.t?new Date(rl.t).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"Joined";
+          return'<div class="it row"><div><b>@'+E(rl.u)+'</b> <span class="mu">← @'+E(rl.by)+'</span></div><span class="sp"></span><small style="color:#059669;font-weight:700">+'+(rl.chars||20000).toLocaleString()+'</small><small class="mu" style="margin-left:6px">'+dt+'</small></div>';
+        }).join(""):'<div class="mu">Abhi koi referral link join nahi hua hai.</div>';
+        return'<div class="c"><h2>🎁 Referral Tracking <span class="mu">('+rlogs.length+')</span></h2>'+rHtml+'</div>';
+      })()+
       '<div class="c"><h2>Recent activity <span class="mu">(Max 10 · 3h)</span></h2>'+actHtml+'</div>';
   },
   teamqr:function(){
@@ -352,7 +360,7 @@ var V={
     return'<h2>Live Users ('+list.length+') &amp; Referrals</h2><input id="us" placeholder="Search @username or referrer…">'+
       (list.length?list.map(function(u){
         var locked=u.lock_until&&Date.now()<u.lock_until,refs=u.refs||[];
-        return'<div class="c" data-s="'+E((u.n+" "+(u.referred_by||"")).toLowerCase())+'"><div class="row"><b>'+E(u.n)+'</b><span class="mu">'+(u.referred_by?("Referred by @"+E(u.referred_by)):"Direct Join")+'</span><span class="sp"></span>'+(locked?'<span class="tag" style="background:#dc2626">🔒 Locked</span>':'<span class="tag">Active</span>')+'</div><div class="mu" style="margin:6px 0">⚡ Credits: <b>'+(u.credits||0).toLocaleString()+'</b> chars · 🎁 Referrals: <b>'+refs.length+'</b> (+'+(refs.length*20000).toLocaleString()+' chars)</div>'+(refs.length?'<div style="background:var(--gl);border:1px solid var(--bd);border-radius:10px;padding:6px 8px;margin-bottom:8px;font-size:12px"><b>Referred Friends:</b> '+refs.map(function(r){return"@"+E(r.u)}).join(", ")+'</div>':"")+'<div class="row"><button class="btn s" data-uact="add_20k" data-un="'+E(u.username)+'">+20,000 Chars</button>'+(locked?'<button class="btn" data-uact="unlock" data-un="'+E(u.username)+'">Unlock Now</button>':"")+'</div></div>';
+        return'<div class="c" data-s="'+E((u.n+" "+(u.email||"")+" "+(u.referred_by||"")).toLowerCase())+'"><div class="row"><b>'+E(u.n)+'</b>'+(u.email?'<span class="mu" style="font-size:11.5px">('+E(u.email)+')</span>':"")+'<span class="mu">'+(u.referred_by?("Referred by @"+E(u.referred_by)):"Direct Join")+'</span><span class="sp"></span>'+(locked?'<span class="tag" style="background:#dc2626">🔒 Locked</span>':'<span class="tag">Active</span>')+'</div><div class="mu" style="margin:6px 0">⚡ Credits: <b>'+(u.credits||0).toLocaleString()+'</b> chars · 🎁 Referrals: <b>'+refs.length+'</b> (+'+(refs.length*20000).toLocaleString()+' chars)</div>'+(refs.length?'<div style="background:var(--gl);border:1px solid var(--bd);border-radius:10px;padding:6px 8px;margin-bottom:8px;font-size:12px"><b>Referred Friends:</b> '+refs.map(function(r){return"@"+E(r.u)}).join(", ")+'</div>':"")+'<div class="row"><button class="btn s" data-uact="add_20k" data-un="'+E(u.username)+'">+20,000 Chars</button>'+(locked?'<button class="btn" data-uact="unlock" data-un="'+E(u.username)+'">Unlock Now</button>':"")+'<button class="btn '+(u.blocked?'':'d')+'" data-uact="'+(u.blocked?'unblock':'block')+'" data-un="'+E(u.username)+'">'+(u.blocked?'Unblock':'Block')+'</button></div></div>';
       }).join(""):'<div class="c mu">Abhi koi @username user register nahi hua hai.</div>')
   },
   home:function(){return'<div class="c"><h2>Top banner</h2><div class="row"><span>Show banner</span><span class="sp"></span>'+sw(S.banner.on,'id="bt"')+'</div><label class="mu">Banner text</label><input id="bx" value="'+E(S.banner.text)+'"></div><div class="c"><h2>Quick chips</h2><input id="cp2" value="'+E(S.chips.join(", "))+'"><button class="btn" id="hs">Publish changes</button></div>'},
@@ -462,9 +470,9 @@ async function fetchLiveState(silent){
     if(r.status===401){admToken="";activePerms=null;localStorage.removeItem("solvya_adm_tok");if(pollTimer)clearInterval(pollTimer);$("role").textContent="ADMIN";$("app").classList.add("hide");$("login").classList.remove("hide");toast("🔒 Access revoked / QR removed. Logged out.",true);return false}
     if(!r.ok)return false;
     var st=await r.json();
-    ["banner","chips","set","P","plans","coupons","team","act"].forEach(function(k){if(st[k])S[k]=st[k]});
+    ["banner","chips","set","P","plans","coupons","team","act","ref_logs"].forEach(function(k){if(st[k])S[k]=st[k]});
     if(Array.isArray(st.real_users)){
-      S.users=st.real_users.map(function(u){return{n:"@"+u.username,username:u.username,credits:u.credits,lock_until:u.lock_until,refs:u.refs||[],referred_by:u.referred_by||""}});
+      S.users=st.real_users.map(function(u){return{n:"@"+u.username,username:u.username,email:u.email||"",credits:u.credits,lock_until:u.lock_until,refs:u.refs||[],referred_by:u.referred_by||"",blocked:!!u.blocked}});
     }
     if(st.island_pos)localStorage.setItem("solvya_isl_pos",JSON.stringify(st.island_pos));
     var actEl=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
