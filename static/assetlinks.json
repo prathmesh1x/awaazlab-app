@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.solvyaone.app",
+      "sha256_cert_fingerprints": [
+        "B2:60:C9:E5:EA:A9:22:6E:48:58:5F:5C:26:82:BF:9D:36:3A:FF:89:F1:DF:67:AD:52:1D:F4:69:E6:4D:57:E4"
+      ]
+    }
+  }
+]
