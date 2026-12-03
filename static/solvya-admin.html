@@ -103,15 +103,15 @@ nav button{transition:transform .15s}nav button:active{transform:scale3d(.92,.92
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <div id="login" class="wrap" style="padding-top:8vh">
- <div class="c"><h1 class="gt">SolvyaOne</h1><div class="mu" style="margin-bottom:12px">Admin panel – demo</div>
- <label class="mu">Email</label><input id="em" value="admin@solvyaone.demo">
- <label class="mu">Password</label><input id="pw" type="password" value="demo1234">
+ <div class="c"><h1 class="gt">SolvyaOne</h1><div class="mu" style="margin-bottom:12px">Admin Console · Live</div>
+ <label class="mu">Email</label><input id="em" type="email" placeholder="Admin Email">
+ <label class="mu">Password</label><input id="pw" type="password" placeholder="Admin Password">
  <div id="lerr" class="mu" style="color:var(--bad);min-height:18px;font-weight:600"></div>
  <div class="row"><button class="btn" id="inA">Sign in as Admin</button><button class="btn s" id="inC">Customer view</button></div>
- <p class="mu">Demo login: email <b>admin@solvyaone.demo</b>, password <b>demo1234</b> (pehle se bhara hua hai, bas “Sign in as Admin” dabayein). Asli site mein password page code mein kabhi nahi hoga; login backend (jaise Supabase/Firebase Auth) se hoga.</p></div>
+ <p class="mu">Sign in with your Render <b>SOLVYA_ADMIN_EMAIL</b> and <b>SOLVYA_ADMIN_PASS</b>.</p></div>
 </div>
 <div id="app" class="hide">
- <div class="bar"><b class="gt" style="font-size:18px">SolvyaOne</b><span class="tag" id="role">ADMIN</span><span class="tag off">DEMO</span><span class="sp"></span><button class="btn s" id="out">Sign out</button></div>
+ <div class="bar"><b class="gt" style="font-size:18px">SolvyaOne</b><span class="tag" id="role">ADMIN</span><span class="tag" id="liveBadge" style="background:#059669">● LIVE · 3s</span><span class="sp"></span><button class="btn s" id="out">Sign out</button></div>
  <div class="wrap" id="v"></div>
  <nav id="nav"></nav>
 </div>
@@ -131,7 +131,7 @@ plans:[
 {id:3,name:"Max",price:299,limit:0,on:false,hl:false,feat:["Unlimited questions","No ads","Priority support"]}],
 coupons:[{code:"WELCOME20",pct:20,on:true}],
 team:[{n:"You",e:"owner@solvyaone.demo",r:"Owner"}],
-users:[{n:"Ravi K.",plan:"Free",city:"Nashik",blocked:false},{n:"Sneha P.",plan:"Pro",city:"Pune",blocked:false},{n:"Amit D.",plan:"Free",city:"Mumbai",blocked:false},{n:"Pooja S.",plan:"Pro",city:"Nagpur",blocked:false}],
+users:[],
 P:[
 {id:1,cat:"UPI",on:true,up:42,dn:6,src:"https://www.npci.org.in",ver:"Sample",
  t:{en:"UPI payment failed, money deducted",hi:"UPI पेमेंट फेल, पैसे कट गए",mr:"UPI पेमेंट फेल, पैसे कट झाले"},
@@ -166,7 +166,7 @@ var pd=S.users.filter(function(u){return !u.blocked&&price(u.plan)>0}),rev=pd.re
 return(S.set.maint?'<div class="warn">🚧 Maintenance mode is ON. Customers see only a maintenance message.</div>':"")+
 '<div class="kp"><div class="c"><b>'+S.P.length+'</b><span class="mu">Problems</span></div><div class="c"><b>'+pub().length+'</b><span class="mu">Live</span></div><div class="c"><b>'+(up+dn?Math.round(up*100/(up+dn)):0)+'%</b><span class="mu">Helpful votes</span></div><div class="c"><b>'+S.users.length+'</b><span class="mu">Users</span></div><div class="c"><b>'+pd.length+'</b><span class="mu">Paid users</span></div><div class="c"><b>₹'+rev+'</b><span class="mu">Est. monthly (sample)</span></div></div>'+
 '<div class="c"><h2>Recent activity</h2>'+S.act.map(function(a){return'<div class="it">'+E(a)+"</div>"}).join("")+'</div>'+
-'<div class="c row"><div><b>🎛 Dynamic Island Position</b><div class="mu">Adjust live X/Y position for public front page</div></div><span class="sp"></span><button class="btn" onclick="S.tab=\'set\';draw()">Open XY Pad →</button></div>'+'<p class="mu">All numbers are demo data. Real numbers will come from the backend.</p>'},
+'<div class="c row"><div><b>🎛 Dynamic Island Position</b><div class="mu">Adjust live X/Y position for public front page</div></div><span class="sp"></span><button class="btn" onclick="S.tab=\'set\';draw()">Open XY Pad →</button></div>'+'<p class="mu">Live data syncing every 3 seconds from Supabase.</p>'},
 probs:function(){
 if(S.edit!==null){var p=S.edit==0?{cat:CAT[0],t:{en:"",hi:"",mr:""},a:{en:"",hi:"",mr:""},src:"https://"}:S.P.filter(function(x){return x.id==S.edit})[0];
 return'<div class="c"><h2>'+(S.edit==0?"New problem":"Edit problem")+'</h2><label class="mu">Category</label><select id="fc">'+CAT.map(function(c){return"<option"+(c==p.cat?" selected":"")+">"+c+"</option>"}).join("")+"</select>"+
@@ -305,9 +305,11 @@ $("out").onclick=function(){$("app").classList.add("hide");$("login").classList.
 if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4))document.documentElement.classList.add("lite");
 
 
-// === Live Admin Backend Sync (/api/solvya/admin/*) ===
+// === Live Admin Backend Sync (Strict Env Auth + 3s Real-Time Polling + Real Users) ===
 (function(){
   var admToken=localStorage.getItem("solvya_adm_tok")||"";
+  var pollTimer=null;
+
   async function syncToServer(){
     if(!admToken)return;
     var islPos=(function(){try{return JSON.parse(localStorage.getItem("solvya_isl_pos")||'{"x":0,"y":0,"s":1}')}catch(e){return{x:0,y:0,s:1}}})();
@@ -330,11 +332,75 @@ if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcu
     }catch(e){}
   }
 
+  async function fetchLiveState(silent){
+    if(!admToken)return false;
+    try{
+      var stR=await fetch("/api/solvya/admin/state",{headers:{"X-Solvya-Admin":admToken}});
+      if(stR.status===401){
+        admToken="";localStorage.removeItem("solvya_adm_tok");
+        if(pollTimer){clearInterval(pollTimer);pollTimer=null}
+        return false;
+      }
+      if(!stR.ok)return false;
+      var st=await stR.json();
+      ["banner","chips","set","P","plans","coupons","team","act"].forEach(function(k){if(st[k])S[k]=st[k]});
+      if(Array.isArray(st.real_users)){
+        S.realUsers=st.real_users;
+        S.users=st.real_users.map(function(u){
+          return {
+            n:"@"+u.username,
+            username:u.username,
+            plan:(u.credits>20000?"Pro":"Free"),
+            city:(u.credits||0).toLocaleString()+" chars · "+(u.refs?u.refs.length:0)+" refs",
+            credits:u.credits,
+            lock_until:u.lock_until,
+            refs:u.refs||[],
+            referred_by:u.referred_by||"",
+            blocked:!!u.blocked
+          };
+        });
+      }
+      if(st.island_pos)localStorage.setItem("solvya_isl_pos",JSON.stringify(st.island_pos));
+      // Redraw only if user is not actively typing in an input/textarea/edit form
+      var active=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+      if(!silent||(!active&&S.edit===null&&S.pe===null&&(S.tab==="dash"||S.tab==="users"))){
+        draw();
+      }
+      return true;
+    }catch(e){return false}
+  }
+
+  function startPoll(){
+    if(pollTimer)clearInterval(pollTimer);
+    pollTimer=setInterval(function(){
+      if(!$("app").classList.contains("hide")&&S.admin)fetchLiveState(true);
+    },3000);
+  }
+
   var _origSave=save;
   save=function(){_origSave();syncToServer()};
 
+  // Enhance Users tab to show live @username accounts + +20k / Unlock actions
+  V.users=function(){
+    var list=S.users||[];
+    return '<h2>Live Users ('+list.length+') · Auto-Sync 3s</h2>'+
+      '<input id="us" placeholder="Search @username…">'+
+      (list.length?list.map(function(u){
+        var locked=u.lock_until&&Date.now()<u.lock_until;
+        return '<div class="c" data-s="'+E((u.n+" "+u.referred_by).toLowerCase())+'">'+
+          '<div class="row"><b>'+E(u.n)+'</b><span class="mu">'+(u.referred_by?("Ref by @"+E(u.referred_by)):"Direct")+'</span><span class="sp"></span>'+
+          (locked?'<span class="tag" style="background:#dc2626">🔒 Locked</span>':'<span class="tag">Active</span>')+'</div>'+
+          '<div class="mu" style="margin:6px 0">⚡ Credits: <b>'+(u.credits||0).toLocaleString()+'</b> chars · 🎁 Referrals: <b>'+(u.refs?u.refs.length:0)+'</b></div>'+
+          '<div class="row"><button class="btn s" data-uact="add_20k" data-un="'+E(u.username)+'">+20,000 Chars</button>'+
+          (locked?'<button class="btn" data-uact="unlock" data-un="'+E(u.username)+'">Unlock Now</button>':"")+
+          '</div></div>';
+      }).join(""):'<div class="c mu">Abhi koi @username user register nahi hua hai. Naya account banate hi 3 second mein yahan dikhega!</div>')+
+      '<div class="c"><h2>Team access</h2>'+S.team.map(function(t,i){return'<div class="it row"><div><b>'+E(t.n)+'</b><div class="mu">'+E(t.e)+'</div></div><span class="sp"></span>'+(t.r=="Owner"?'<span class="tag">Owner</span>':'<span class="tag off">'+t.r+'</span><button class="btn d" data-td="'+i+'" style="padding:6px 12px">✕</button>')+'</div>'}).join("")+'</div>';
+  };
+
   $("inA").onclick=async function(){
     var em=$("em").value.trim(),pw=$("pw").value;
+    $("lerr").textContent="";
     try{
       var r=await fetch("/api/solvya/admin/login",{
         method:"POST",
@@ -345,19 +411,22 @@ if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcu
         var d=await r.json();
         admToken=d.token;
         localStorage.setItem("solvya_adm_tok",admToken);
-        var stR=await fetch("/api/solvya/admin/state",{headers:{"X-Solvya-Admin":admToken}});
-        if(stR.ok){
-          var st=await stR.json();
-          ["banner","chips","set","P","plans","coupons","team","act"].forEach(function(k){if(st[k])S[k]=st[k]});
-          if(st.island_pos)localStorage.setItem("solvya_isl_pos",JSON.stringify(st.island_pos));
-        }
+        await fetchLiveState(false);
         go(true);
+        startPoll();
         return;
       }
-    }catch(e){}
-    // Fallback to demo credentials if offline
-    if(em.toLowerCase()=="admin@solvyaone.demo"&&pw=="demo1234"){go(true);return}
-    $("lerr").textContent="Email ya password galat hai.";
+      var errD=await r.json().catch(function(){return{}});
+      $("lerr").textContent=errD.detail||"Email ya password galat hai.";
+    }catch(e){
+      $("lerr").textContent="Server se connect nahi ho paaya.";
+    }
+  };
+
+  $("out").onclick=function(){
+    admToken="";localStorage.removeItem("solvya_adm_tok");
+    if(pollTimer){clearInterval(pollTimer);pollTimer=null}
+    $("app").classList.add("hide");$("login").classList.remove("hide");
   };
 
   var _origBind=bind;
@@ -371,7 +440,23 @@ if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcu
         toast("Dynamic Island position published live for all users!");
       };
     }
+    var uacts=document.querySelectorAll("[data-uact]");
+    for(var i=0;i<uacts.length;i++){
+      uacts[i].onclick=function(){
+        var un=this.dataset.un,act=this.dataset.uact;
+        fetch("/api/solvya/admin/user-action",{
+          method:"POST",
+          headers:{"Content-Type":"application/json","X-Solvya-Admin":admToken},
+          body:JSON.stringify({username:un,action:act})
+        }).then(function(r){if(r.ok){toast("Updated @"+un);fetchLiveState(false)}});
+      };
+    }
   };
+
+  // Auto-restore live session if token exists
+  if(admToken){
+    fetchLiveState(false).then(function(ok){if(ok){go(true);startPoll()}});
+  }
 })();
 
 </script><div id="toast" class="toast" role="status" aria-live="polite"></div>
