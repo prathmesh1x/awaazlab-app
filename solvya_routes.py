@@ -587,3 +587,35 @@ async def solvya_health():
         "cloudflare": bool(CF_ACCOUNT_ID and CF_API_TOKEN),
         "supabase": bool(SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY),
     }
+
+
+@solvya_router.post("/admin/team-login")
+async def admin_team_login(req: AdminLoginReq):
+    em = req.email.strip().lower()
+    pw = req.password.strip()
+    st = await _load_state()
+    for m in (st.get("team") or []):
+        mid = (m.get("id") or m.get("e") or "").strip().lower()
+        mpw = (m.get("pw") or "").strip()
+        if mid and mpw and mid == em and hmac.compare_digest(mpw, pw):
+            return {
+                "token": _sign_admin(mid),
+                "member": {"n": m.get("n", "Team"), "id": mid, "perms": m.get("perms") or ["dash"]},
+            }
+    raise HTTPException(401, "Team Login ID ya Password galat hai.")
+
+
+@solvya_router.post("/admin/team-qr")
+async def admin_team_qr_login(request: Request):
+    body = await request.json()
+    tok = (body.get("token") or "").strip()
+    if not tok:
+        raise HTTPException(400, "QR token missing.")
+    st = await _load_state()
+    for m in (st.get("team") or []):
+        if (m.get("qr_tok") or "") == tok:
+            return {
+                "token": _sign_admin("team:" + (m.get("n") or "member")),
+                "member": {"n": m.get("n", "Team"), "perms": m.get("perms") or ["dash"]},
+            }
+    raise HTTPException(401, "Yeh QR Code invalid ya revoke ho chuka hai.")
