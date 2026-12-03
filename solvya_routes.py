@@ -221,13 +221,16 @@ async def _call_ai(question: str, history: List[Dict[str, str]], mode: str, lang
     if mode == "study":
         sys_prompt = (
             f"You are SolvyaOne Study Assistant for Engineering, Medical, and College students. "
-            f"Reply in {lang_label}. Give clear, accurate, step-by-step, exam-ready explanations with formulas, "
-            f"code examples, or clinical points where relevant. Remember all prior turns for follow-up questions."
+            f"Reply in {lang_label}. Give a clear, direct, easy-to-understand answer to the user's exact question. "
+            f"Use short paragraphs and simple bullet points or numbered steps. "
+            f"NEVER use HTML tags like <br> and NEVER output wide Markdown tables with | pipes. "
+            f"Keep it concise, accurate, and exam-friendly. Remember prior turns for follow-up questions."
         )
     else:
         sys_prompt = (
-            f"You are SolvyaOne (Managed by AwaazLabs), an Indian digital & everyday helper (UPI, Aadhaar, IRCTC, "
-            f"DigiLocker, PAN, FASTag, Cyber Safety, and general questions). Reply clearly in {lang_label}. "
+            f"You are SolvyaOne (Managed by AwaazLabs), an Indian digital & everyday helper. "
+            f"Reply clearly in {lang_label} with short, easy-to-follow numbered steps. "
+            f"Answer the exact question directly without clutter. NEVER use HTML tags like <br> or wide | pipe tables. "
             f"Never ask for OTP, PIN, passwords, or Aadhaar numbers. Remember prior turns for follow-up questions."
         )
 
