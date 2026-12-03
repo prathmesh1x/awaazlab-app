@@ -731,6 +731,7 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 .auth-foot{margin-top:12px;padding-top:8px;border-top:1px solid rgba(148,163,184,.2);text-align:center;font-size:10.5px;color:var(--mu);letter-spacing:.2px}
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 </head>
 <body>
 <div id="splash"><div class="sc">
@@ -942,7 +943,7 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 <script>
 var $=function(i){return document.getElementById(i)};
 function reveal(){$("splash").classList.add("out");$("app").classList.add("pop");setTimeout(function(){var s=$("splash");if(s)s.remove()},350)}
-setTimeout(reveal,1350);
+setTimeout(function(){reveal();if(!localStorage.getItem("solvya_user_v1")||!JSON.parse(localStorage.getItem("solvya_user_v1")||"{}").username){if($("authOv"))$("authOv").classList.add("on")}},1350);
 var isl=$("isl"),islIco=$("islIco"),islTxt=$("islTxt"),it;
 function island(ms,label){
   if(label){
@@ -1846,7 +1847,7 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
 
   var pendingGoogleTok="",verifiedPickUser="";
   function syncAuthRefPill(){
-    var pr=localStorage.getItem("solvya_pending_ref")||urlRef||"";
+    var _spRef=(new URLSearchParams(location.search).get("ref")||"").trim().toLowerCase().replace(/^@/,"");var pr=localStorage.getItem("solvya_pending_ref")||_spRef||"";
     var pill=$("authRefPill");
     if(!pill)return;
     if(pr){pill.textContent="🎁 Referral Applied: @"+pr+" (+20,000 bonus chars)";pill.style.display="block"}
@@ -1903,7 +1904,7 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
     saveU();
     localStorage.removeItem("solvya_pending_ref");
     syncAuthRefPill();
-    $("authOv").classList.remove("on");
+    document.body.classList.remove("site-locked");if($("authClose"))$("authClose").style.display="grid";$("authOv").classList.remove("on");
     $("authPickUser").style.display="none";
     $("authMain").style.display="";
     _origSetState(true);
@@ -1915,7 +1916,7 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
   if($("pickSaveBtn")){
     $("pickSaveBtn").onclick=async function(){
       if(!verifiedPickUser||!pendingGoogleTok){await runCheckUsername();if(!verifiedPickUser)return}
-      var pr=localStorage.getItem("solvya_pending_ref")||urlRef||null;
+      var _spRef=(new URLSearchParams(location.search).get("ref")||"").trim().toLowerCase().replace(/^@/,"");var pr=localStorage.getItem("solvya_pending_ref")||_spRef||null;
       try{
         var r=await fetch("/api/solvya/auth/google",{
           method:"POST",
@@ -1940,7 +1941,7 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
         var tok=hp.get("access_token");
         if(tok){
           history.replaceState(null,"",location.pathname+location.search);
-          var ref=localStorage.getItem("solvya_pending_ref")||urlRef||"";
+          var _spRef=(new URLSearchParams(location.search).get("ref")||"").trim().toLowerCase().replace(/^@/,"");var ref=localStorage.getItem("solvya_pending_ref")||_spRef||"";
           var r=await fetch("/api/solvya/auth/google",{
             method:"POST",
             headers:{"Content-Type":"application/json"},
@@ -2039,8 +2040,13 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
 
 // === Clear Preview + Action-Only Login Lock + Referral QR Generate & Scan ===
 (function(){
-  document.body.classList.remove("site-locked");
-  if($("authClose"))$("authClose").style.display="grid";
+  function syncStrictAuthLock(){
+    var logged=Boolean(uData && uData.username);
+    document.body.classList.toggle("site-locked", !logged);
+    if($("authClose"))$("authClose").style.display=logged?"grid":"none";
+    if(!logged && $("authOv"))$("authOv").classList.add("on");
+  }
+  syncStrictAuthLock();
 
   function needLogin(e){
     if(uData && uData.username)return false;
@@ -2052,8 +2058,8 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
   }
 
   // Allow closing login modal anytime to view the site clearly, while keeping actions locked until login
-  $("authClose").onclick=function(){$("authOv").classList.remove("on")};
-  $("authOv").onclick=function(e){if(e.target===$("authOv"))$("authOv").classList.remove("on")};
+  if($("authClose"))$("authClose").onclick=function(){if(uData&&uData.username)$("authOv").classList.remove("on")};
+  if($("authOv"))$("authOv").onclick=function(e){if(e.target===$("authOv")&&uData&&uData.username)$("authOv").classList.remove("on")};
 
   // Block chat / topic clicks / mic / upload / voice / refer until logged in (capture phase!)
   ["sd","fsSend","mic","up","go","openRefDash"].forEach(function(id){
@@ -2173,20 +2179,50 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('/solvya-sw.js'
           rTimer=setInterval(async function(){
             try{var c=await det.detect($("refVid"));if(c&&c[0]&&c[0].rawValue)applyScannedRef(c[0].rawValue)}catch(e){}
           },350);
+        }else{
+          rTimer=setInterval(function(){
+            var val=decodeWithJsQR($("refVid"));if(val)applyScannedRef(val);
+          },450);
         }
       }catch(e){toast("Camera permission denied — Upload QR use karein")}
     };
   }
+  function decodeWithJsQR(img){
+    if(typeof jsQR!=="function")return null;
+    try{
+      var cv=document.createElement("canvas"),w=img.naturalWidth||img.videoWidth||img.width,h=img.naturalHeight||img.videoHeight||img.height;
+      if(!w||!h)return null;
+      var scale=Math.min(1,900/Math.max(w,h));
+      cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+      var ctx=cv.getContext("2d");ctx.drawImage(img,0,0,cv.width,cv.height);
+      var id=ctx.getImageData(0,0,cv.width,cv.height);
+      var res=jsQR(id.data,id.width,id.height);
+      return res&&res.data?res.data:null;
+    }catch(e){return null}
+  }
   if($("refScanFile")){
     $("refScanFile").onchange=async function(){
       var f=this.files&&this.files[0];if(!f)return;
+      this.value="";
       if("BarcodeDetector" in window){
         try{
           var bmp=await createImageBitmap(f),det=new BarcodeDetector({formats:["qr_code"]}),c=await det.detect(bmp);
           if(c&&c[0]&&c[0].rawValue){applyScannedRef(c[0].rawValue);return}
         }catch(e){}
       }
-      toast("QR image read nahi ho paaya — Camera Scan use karein");
+      try{
+        var url=URL.createObjectURL(f),im=new Image();
+        im.onload=function(){
+          var val=decodeWithJsQR(im);
+          URL.revokeObjectURL(url);
+          if(val)applyScannedRef(val);
+          else toast("QR image read nahi ho paaya — clear QR photo upload karein",true);
+        };
+        im.onerror=function(){URL.revokeObjectURL(url);toast("Image load failed",true)};
+        im.src=url;
+        return;
+      }catch(e){}
+      toast("QR image read nahi ho paaya — Camera Scan use karein",true);
     };
   }
 
