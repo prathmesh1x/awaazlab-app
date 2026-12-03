@@ -943,7 +943,7 @@ body.study-on .sgrid button{border-color:rgba(14,165,233,.4)}
 <script>
 var $=function(i){return document.getElementById(i)};
 function reveal(){$("splash").classList.add("out");$("app").classList.add("pop");setTimeout(function(){var s=$("splash");if(s)s.remove()},350)}
-setTimeout(function(){reveal();if(!localStorage.getItem("solvya_user_v1")||!JSON.parse(localStorage.getItem("solvya_user_v1")||"{}").username){if($("authOv"))$("authOv").classList.add("on")}},1350);
+setTimeout(function(){reveal();var _su=null;try{_su=JSON.parse(localStorage.getItem("solvya_user_data")||"null")}catch(e){}var _ck=(document.cookie.match(/(?:^|; )solvya_un=([^;]+)/)||[])[1];if((!_su||!_su.username)&&!_ck){if($("authOv"))$("authOv").classList.add("on")}},1350);
 var isl=$("isl"),islIco=$("islIco"),islTxt=$("islTxt"),it;
 function island(ms,label){
   if(label){
@@ -1280,7 +1280,7 @@ var uData=(function(){
   }catch(e){}
   return {username:"",credits:STU_BASE,maxCredits:STU_BASE,lockUntil:0,refs:[]};
 })();
-function saveU(){try{localStorage.setItem("solvya_user_data",JSON.stringify(uData))}catch(e){}}
+function saveU(){try{localStorage.setItem("solvya_user_data",JSON.stringify(uData));if(uData&&uData.username){document.cookie="solvya_un="+encodeURIComponent(uData.username)+"; max-age=31536000; path=/; SameSite=Lax"}else{document.cookie="solvya_un=; max-age=0; path=/"}}catch(e){}}
 
 function syncIdentityUI(){
   var un=uData.username?("@"+uData.username):"";
@@ -1717,6 +1717,7 @@ var _m9=msSync;msSync=function(){_m9();mark()};mark();
   loadPublicConfig();
 
   // Refresh signed-in user credits/referrals from Supabase
+  if(!uData.username){var _ckm=document.cookie.match(/(?:^|; )solvya_un=([^;]+)/);if(_ckm&&_ckm[1]){uData.username=decodeURIComponent(_ckm[1]);saveU();if(typeof syncStrictAuthLock==="function")syncStrictAuthLock();if($("authOv"))$("authOv").classList.remove("on")}}
   if(uData && uData.username){
     fetch("/api/solvya/user/"+encodeURIComponent(uData.username))
       .then(function(r){return r.ok?r.json():null})
