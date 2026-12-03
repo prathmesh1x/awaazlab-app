@@ -914,6 +914,16 @@ async def serve_zara_admin():
     return FileResponse(STATIC_DIR / "zara-admin.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
+@app.get("/solvya-manifest.json")
+async def serve_solvya_manifest():
+    return FileResponse(STATIC_DIR / "solvya-manifest.json", media_type="application/manifest+json")
+
+
+@app.get("/solvya-sw.js")
+async def serve_solvya_sw():
+    return FileResponse(STATIC_DIR / "solvya-sw.js", media_type="application/javascript")
+
+
 @app.get("/zara-manifest.json")
 async def serve_zara_manifest():
     return FileResponse(STATIC_DIR / "zara-manifest.json", media_type="application/manifest+json")
