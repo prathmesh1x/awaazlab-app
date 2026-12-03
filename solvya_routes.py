@@ -29,6 +29,37 @@ SOLVYA_ADMIN_EMAIL = (os.getenv("SOLVYA_ADMIN_EMAIL") or os.getenv("ADMIN_EMAIL"
 SOLVYA_ADMIN_PASS = (os.getenv("SOLVYA_ADMIN_PASS") or "demo1234").strip()
 SOLVYA_SECRET = (os.getenv("SUPABASE_SERVICE_ROLE_KEY") or "solvya-local-secret-key").encode("utf-8")
 
+
+TEMP_MAIL_DOMAINS = {
+    "mailinator.com", "tempmail.com", "temp-mail.org", "guerrillamail.com", "10minutemail.com",
+    "yopmail.com", "trashmail.com", "sharklasers.com", "getnada.com", "dispostable.com",
+    "maildrop.cc", "mintemail.com", "mohmal.com", "fakeinbox.com", "throwawaymail.com"
+}
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for") or ""
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return (request.client.host if request.client else "") or "unknown"
+
+def _is_temp_email(email: str) -> bool:
+    if "@" not in email:
+        return False
+    dom = email.split("@", 1)[1].strip().lower()
+    return dom in TEMP_MAIL_DOMAINS or any(dom.endswith("." + d) for d in TEMP_MAIL_DOMAINS)
+
+async def _verify_active_token(token: Optional[str]) -> Dict[str, Any]:
+    if not _check_admin_token(token):
+        raise HTTPException(401, "Admin authorization required.")
+    ident = token.split(":", 1)[0]
+    if ident.startswith("team_qr:"):
+        qr_tok = ident.split(":", 1)[1]
+        st = await _load_state()
+        active = any((m.get("qr_tok") or "") == qr_tok for m in (st.get("team") or []))
+        if not active:
+            raise HTTPException(401, detail={"code": "TEAM_QR_REVOKED", "msg": "QR revoked. Logged out."})
+    return {"ident": ident}
+
 STU_BASE = 20000
 LOCK_MS = 3 * 3600 * 1000
 
@@ -400,7 +431,7 @@ async def chat_endpoint(req: ChatReq):
 
 
 @solvya_router.post("/auth/register")
-async def auth_register(req: AuthReq):
+async def auth_register(req: AuthReq, request: Request):
     un = "".join(c for c in req.username.strip().lower() if c.isalnum() or c == "_")
     if len(un) < 3 or len(req.password.strip()) < 4:
         raise HTTPException(400, "Username min 3 chars aur password min 4 chars rakhein.")
@@ -408,6 +439,9 @@ async def auth_register(req: AuthReq):
     if existing:
         raise HTTPException(409, "Yeh @username pehle se registered hai. Sign In karein.")
 
+    ip = _client_ip(request)
+    if _is_temp_email(req.username):
+        raise HTTPException(403, "Temporary / disposable email allowed nahi hai.")
     new_u = {
         "username": un,
         "password_hash": _hash_pw(req.password.strip()),
@@ -416,6 +450,7 @@ async def auth_register(req: AuthReq):
         "lock_until": 0,
         "refs": [],
         "referred_by": (req.ref_by or "").strip().lower() or None,
+        "signup_ip": ip,
     }
     await _upsert_user(new_u)
 
@@ -423,7 +458,7 @@ async def auth_register(req: AuthReq):
     ref_code = (req.ref_by or "").strip().lower().lstrip("@")
     if ref_code and ref_code != un:
         ref_u = await _get_user(ref_code)
-        if ref_u:
+        if ref_u and (ref_u.get("signup_ip") != ip or ip == "unknown"):
             pub = _public_user(ref_u)
             refs = list(pub["refs"])
             refs.insert(0, {"u": un, "t": int(time.time() * 1000)})
@@ -473,7 +508,10 @@ async def auth_google(request: Request):
         if r.status_code != 200:
             raise HTTPException(401, "Google session invalid.")
         g_user = r.json()
-    email = (g_user.get("email") or "student").split("@")[0]
+    raw_g_email = (g_user.get("email") or "").strip().lower()
+    if _is_temp_email(raw_g_email):
+        raise HTTPException(403, "Temporary / disposable email accounts blocked.")
+    email = (raw_g_email or "student").split("@")[0]
     un = "".join(c for c in email.lower() if c.isalnum() or c == "_")[:18] or "student"
     u = await _get_user(un)
     if not u:
@@ -536,8 +574,7 @@ async def _list_all_users() -> List[Dict[str, Any]]:
 
 @solvya_router.get("/admin/state")
 async def admin_get_state(x_solvya_admin: Optional[str] = Header(None)):
-    if not _check_admin_token(x_solvya_admin):
-        raise HTTPException(401, "Admin authorization required.")
+    await _verify_active_token(x_solvya_admin)
     st = await _load_state()
     st_out = dict(st)
     st_out["real_users"] = await _list_all_users()
@@ -546,8 +583,7 @@ async def admin_get_state(x_solvya_admin: Optional[str] = Header(None)):
 
 @solvya_router.post("/admin/user-action")
 async def admin_user_action(request: Request, x_solvya_admin: Optional[str] = Header(None)):
-    if not _check_admin_token(x_solvya_admin):
-        raise HTTPException(401, "Admin authorization required.")
+    await _verify_active_token(x_solvya_admin)
     body = await request.json()
     un = (body.get("username") or "").strip().lower()
     action = body.get("action")
@@ -569,8 +605,7 @@ async def admin_user_action(request: Request, x_solvya_admin: Optional[str] = He
 
 @solvya_router.post("/admin/state")
 async def admin_save_state(request: Request, x_solvya_admin: Optional[str] = Header(None)):
-    if not _check_admin_token(x_solvya_admin):
-        raise HTTPException(401, "Admin authorization required.")
+    await _verify_active_token(x_solvya_admin)
     payload = await request.json()
     if not isinstance(payload, dict):
         raise HTTPException(400, "Invalid state payload.")
@@ -612,10 +647,28 @@ async def admin_team_qr_login(request: Request):
     if not tok:
         raise HTTPException(400, "QR token missing.")
     st = await _load_state()
-    for m in (st.get("team") or []):
+    team = list(st.get("team") or [])
+    for m in team:
         if (m.get("qr_tok") or "") == tok:
+            m["last_login"] = int(time.time() * 1000)
+            m["active"] = True
+            await _save_state({"team": team})
             return {
-                "token": _sign_admin("team:" + (m.get("n") or "member")),
+                "token": _sign_admin("team_qr:" + tok),
                 "member": {"n": m.get("n", "Team"), "perms": m.get("perms") or ["dash"]},
             }
     raise HTTPException(401, "Yeh QR Code invalid ya revoke ho chuka hai.")
+
+
+@solvya_router.post("/report-bug")
+async def report_bug(request: Request):
+    body = await request.json()
+    msg = str(body.get("msg") or "").strip()[:300]
+    page = str(body.get("page") or "/")[:80]
+    if not msg:
+        return {"ok": True}
+    st = await _load_state()
+    bugs = list(st.get("bugs") or [])
+    bugs.insert(0, {"msg": msg, "page": page, "ts": int(time.time() * 1000)})
+    await _save_state({"bugs": bugs[:20]})
+    return {"ok": True}
