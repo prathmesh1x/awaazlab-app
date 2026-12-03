@@ -239,66 +239,86 @@ async def _call_ai(question: str, history: List[Dict[str, str]], mode: str, lang
             clean_hist.append({"role": role, "content": content[:2500]})
 
     max_tok = 950 if tier == "Pro" else (1200 if tier == "Max" else 650)
+    errors: List[str] = []
 
-    # 1. Groq (Fastest)
+    # 1. Groq (Fastest, tries multiple models)
     if GROQ_API_KEY:
-        try:
-            msgs = [{"role": "system", "content": sys_prompt}] + clean_hist + [{"role": "user", "content": question}]
-            model = "llama-3.1-8b-instant" if tier == "Lite" else "llama-3.3-70b-versatile"
-            async with httpx.AsyncClient(timeout=20.0) as client:
-                r = await client.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
-                    json={"model": model, "messages": msgs, "temperature": 0.55, "max_tokens": max_tok},
-                )
-                if r.status_code == 200:
-                    txt = r.json()["choices"][0]["message"]["content"].strip()
-                    return {"reply": txt, "model": f"Groq · {model}"}
-        except Exception:
-            pass
+        groq_models = (
+            ("llama-3.1-8b-instant", "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b")
+            if tier == "Lite"
+            else ("llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b", "llama-3.1-8b-instant")
+        )
+        msgs = [{"role": "system", "content": sys_prompt}] + clean_hist + [{"role": "user", "content": question}]
+        async with httpx.AsyncClient(timeout=18.0) as client:
+            for gm in groq_models:
+                try:
+                    r = await client.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
+                        json={"model": gm, "messages": msgs, "temperature": 0.55, "max_tokens": max_tok},
+                    )
+                    if r.status_code < 400:
+                        txt = ((r.json().get("choices") or [{}])[0].get("message") or {}).get("content", "").strip()
+                        if txt:
+                            return {"reply": txt, "model": "Groq Fast"}
+                    else:
+                        errors.append(f"groq:{gm}:{r.status_code}")
+                except Exception as ex:
+                    errors.append(f"groq:{gm}:{ex}")
 
-    # 2. Gemini (Fallback + Strong Hindi/Marathi)
+    # 2. Gemini (Tries all active Flash models)
     if GEMINI_API_KEY:
-        try:
-            contents = [
-                {"role": ("model" if m["role"] == "assistant" else "user"), "parts": [{"text": m["content"]}]}
-                for m in clean_hist
-            ]
-            contents.append({"role": "user", "parts": [{"text": question}]})
-            async with httpx.AsyncClient(timeout=25.0) as client:
-                r = await client.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}",
-                    headers={"Content-Type": "application/json"},
-                    json={
-                        "system_instruction": {"parts": [{"text": sys_prompt}]},
-                        "contents": contents,
-                        "generationConfig": {"maxOutputTokens": max_tok, "temperature": 0.55},
-                    },
-                )
-                if r.status_code == 200:
-                    data = r.json()
-                    txt = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    return {"reply": txt, "model": "Gemini 2.5 Flash"}
-        except Exception:
-            pass
+        contents = [
+            {"role": ("model" if m["role"] == "assistant" else "user"), "parts": [{"text": m["content"]}]}
+            for m in clean_hist
+        ]
+        contents.append({"role": "user", "parts": [{"text": question}]})
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            for model_id in ("gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.0-flash"):
+                try:
+                    r = await client.post(
+                        f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={GEMINI_API_KEY}",
+                        headers={"Content-Type": "application/json"},
+                        json={
+                            "system_instruction": {"parts": [{"text": sys_prompt}]},
+                            "contents": contents,
+                            "generationConfig": {"maxOutputTokens": max_tok, "temperature": 0.55},
+                        },
+                    )
+                    if r.status_code < 400:
+                        cands = r.json().get("candidates") or []
+                        if cands and cands[0].get("content", {}).get("parts"):
+                            txt = cands[0]["content"]["parts"][0].get("text", "").strip()
+                            if txt:
+                                return {"reply": txt, "model": "Gemini Flash"}
+                    else:
+                        errors.append(f"gemini:{model_id}:{r.status_code}")
+                except Exception as ex:
+                    errors.append(f"gemini:{model_id}:{ex}")
 
     # 3. Cloudflare Workers AI (Backup)
     if CF_ACCOUNT_ID and CF_API_TOKEN:
-        try:
-            msgs = [{"role": "system", "content": sys_prompt}] + clean_hist + [{"role": "user", "content": question}]
-            async with httpx.AsyncClient(timeout=25.0) as client:
-                r = await client.post(
-                    f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.1-8b-instruct",
-                    headers={"Authorization": f"Bearer {CF_API_TOKEN}", "Content-Type": "application/json"},
-                    json={"messages": msgs, "max_tokens": max_tok},
-                )
-                if r.status_code == 200:
-                    txt = r.json()["result"]["response"].strip()
-                    return {"reply": txt, "model": "Cloudflare Llama 3.1"}
-        except Exception:
-            pass
+        msgs = [{"role": "system", "content": sys_prompt}] + clean_hist + [{"role": "user", "content": question}]
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            for cm in ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct"):
+                try:
+                    r = await client.post(
+                        f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/{cm}",
+                        headers={"Authorization": f"Bearer {CF_API_TOKEN}", "Content-Type": "application/json"},
+                        json={"messages": msgs, "max_tokens": max_tok},
+                    )
+                    if r.status_code < 400:
+                        txt = ((r.json().get("result") or {}).get("response") or "").strip()
+                        if txt:
+                            return {"reply": txt, "model": "Cloudflare AI"}
+                    else:
+                        errors.append(f"cf:{cm}:{r.status_code}")
+                except Exception as ex:
+                    errors.append(f"cf:{cm}:{ex}")
 
-    raise HTTPException(503, "No AI API key configured on server (GROQ_API_KEY / GEMINI_API_KEY).")
+    if not (GROQ_API_KEY or GEMINI_API_KEY or (CF_ACCOUNT_ID and CF_API_TOKEN)):
+        raise HTTPException(503, "Server par GROQ_API_KEY ya GEMINI_API_KEY set nahi hai.")
+    raise HTTPException(503, f"AI providers unavailable ({', '.join(errors[:3])})")
 
 
 class ChatReq(BaseModel):
@@ -500,3 +520,14 @@ async def admin_save_state(request: Request, x_solvya_admin: Optional[str] = Hea
         raise HTTPException(400, "Invalid state payload.")
     saved = await _save_state(payload)
     return {"status": "ok", "state": saved}
+
+
+@solvya_router.get("/health")
+async def solvya_health():
+    return {
+        "ok": True,
+        "groq": bool(GROQ_API_KEY),
+        "gemini": bool(GEMINI_API_KEY),
+        "cloudflare": bool(CF_ACCOUNT_ID and CF_API_TOKEN),
+        "supabase": bool(SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY),
+    }
