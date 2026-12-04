@@ -1217,3 +1217,8 @@ async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)
         media_type=media_type,
         headers={"Content-Disposition": f'inline; filename="{req.char}.{ext}"'},
     )
+
+
+@app.get("/google56e3aa9d38dcb3eb.html")
+async def google_site_verify():
+    return PlainTextResponse("google-site-verification: google56e3aa9d38dcb3eb.html")
