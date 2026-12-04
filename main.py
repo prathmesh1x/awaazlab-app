@@ -1221,4 +1221,4 @@ async def synthesize_tts(req: TTSRequest, user: dict = Depends(get_current_user)
 
 @app.get("/google56e3aa9d38dcb3eb.html")
 async def google_site_verify():
-    return PlainTextResponse("google-site-verification: google56e3aa9d38dcb3eb.html")
+    return Response("google-site-verification: google56e3aa9d38dcb3eb.html", media_type="text/html")
